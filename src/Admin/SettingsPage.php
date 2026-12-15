@@ -22,8 +22,7 @@ final class SettingsPage {
 
 	#[Hook( 'admin_menu' )]
 	public function addMenu(): void {
-		add_menu_page( Plugin::NAME, 'Tomorrow®', self::CAPABILITY, Plugin::SLUG, $this->render( ... ), 'dashicons-admin-generic' );
-		add_options_page( Plugin::NAME, 'Tomorrow® Settings', self::CAPABILITY, 'admin.php?page=' . Plugin::SLUG );
+		add_options_page( Plugin::NAME, 'Tomorrow® Settings', self::CAPABILITY, Plugin::SLUG, $this->render( ... ) );
 	}
 
 	#[Hook( 'plugin_action_links_' . Plugin::BASENAME )]
@@ -33,7 +32,7 @@ final class SettingsPage {
 
 	#[Hook( 'admin_enqueue_scripts' )]
 	public function enqueue( string $page ): void {
-		if ( 'toplevel_page_' . Plugin::SLUG !== $page ) {
+		if ( 'settings_page_' . Plugin::SLUG !== $page ) {
 			return;
 		}
 
@@ -76,7 +75,7 @@ final class SettingsPage {
 	}
 
 	public static function url( Tab $tab = Tab::Content ): string {
-		return admin_url( 'admin.php?page=' . Plugin::SLUG . "&tab={$tab->value}" );
+		return admin_url( 'options-general.php?page=' . Plugin::SLUG . "&tab={$tab->value}" );
 	}
 
 	private function render(): void {
