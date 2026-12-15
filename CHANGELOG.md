@@ -4,6 +4,7 @@
 
 - Added: Features that can be set by the theme, a saved setting or a default
 - Added: Disable comments and pingbacks
+- Added: Security, dashboard, login, revision, emoji, image and test site features
 - Added: Features are set on the WordPress screen they belong to, such as comments under Settings > Reading
 - Added: Settings > Tomorrow®, with each feature's state, updates, an activity log, debug information and this site's PHP errors
 - Added: `wp tomorrow status`, `wp tomorrow feature` and `wp tomorrow channel`

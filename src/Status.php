@@ -34,7 +34,7 @@ final class Status {
 		$theme = wp_get_theme();
 
 		return [
-			'type'         => wp_get_environment_type(),
+			'type'         => Environment::current()->value,
 			'wordpress'    => get_bloginfo( 'version' ),
 			'php'          => PHP_VERSION,
 			'memory_limit' => WP_MEMORY_LIMIT,

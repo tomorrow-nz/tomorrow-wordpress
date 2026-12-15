@@ -4,7 +4,20 @@ namespace Tomorrow\WordPress;
 
 use ReflectionClass;
 use Throwable;
+use Tomorrow\WordPress\Features\BlockAuthorPages;
+use Tomorrow\WordPress\Features\BrandLogin;
+use Tomorrow\WordPress\Features\DisableApplicationPasswords;
 use Tomorrow\WordPress\Features\DisableComments;
+use Tomorrow\WordPress\Features\DisableFileEditor;
+use Tomorrow\WordPress\Features\DisableXmlRpc;
+use Tomorrow\WordPress\Features\EnvironmentBadge;
+use Tomorrow\WordPress\Features\HideTestSites;
+use Tomorrow\WordPress\Features\HideUsers;
+use Tomorrow\WordPress\Features\HideVersion;
+use Tomorrow\WordPress\Features\KeepFullSizeImages;
+use Tomorrow\WordPress\Features\LimitRevisions;
+use Tomorrow\WordPress\Features\RemoveEmoji;
+use Tomorrow\WordPress\Features\TidyDashboard;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -16,8 +29,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Features {
 
 	private const CLASSES = [
+		DisableXmlRpc::class,
+		HideUsers::class,
+		DisableFileEditor::class,
+		HideVersion::class,
+		DisableApplicationPasswords::class,
+		BlockAuthorPages::class,
+		EnvironmentBadge::class,
+		BrandLogin::class,
+		TidyDashboard::class,
+		LimitRevisions::class,
+		RemoveEmoji::class,
 		DisableComments::class,
+		HideTestSites::class,
+		KeepFullSizeImages::class,
 	];
+
+	/**
+	 * What the tomorrow/wordpress-bootstrap package already does, so switching it off here would change nothing.
+	 */
+	private const BOOTSTRAP = [ 'disable-xmlrpc', 'hide-users' ];
 
 	private static array $overrides = [];
 
@@ -40,6 +71,10 @@ final class Features {
 	 */
 	#[Hook( 'after_setup_theme', Hook::LAST )]
 	public function start(): void {
+		if ( class_exists( 'Tomorrow\TimberSite', false ) ) {
+			self::$overrides += array_fill_keys( self::BOOTSTRAP, true );
+		}
+
 		foreach ( array_filter( self::all(), self::isEnabled( ... ) ) as $class => $feature ) {
 			try {
 				Hook::register( new $class() );

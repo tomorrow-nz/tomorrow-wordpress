@@ -50,7 +50,7 @@ class FeaturesTest extends TestCase {
 
 	public function test_hooks_pass_as_many_arguments_as_the_method_takes(): void {
 		Filters\expectAdded( 'comments_open' )->once()->with( Mockery::type( 'array' ), PHP_INT_MAX, 2 );
-		Filters\expectAdded( 'init' )->once()->with( Mockery::type( 'array' ), PHP_INT_MAX, 0 );
+		Filters\expectAdded( 'feed_links_show_comments_feed' )->once()->with( Mockery::type( 'array' ), 10, 0 );
 
 		new Features()->start();
 	}
@@ -72,6 +72,9 @@ class FeaturesTest extends TestCase {
 		new Features()->start();
 		new Features()->start();
 
-		$this->assertSame( [ 'Disable comments could not start: broken' ], array_column( ActivityLog::all(), 'message' ) );
+		$messages = array_column( ActivityLog::all(), 'message' );
+
+		$this->assertContains( 'Disable comments could not start: broken', $messages );
+		$this->assertSame( array_unique( $messages ), $messages );
 	}
 }

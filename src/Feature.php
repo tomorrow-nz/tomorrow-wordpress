@@ -19,6 +19,7 @@ final readonly class Feature {
 		public string $label,
 		public string $description,
 		public Page $page,
+		public string $group,
 		public bool $default = false,
 	) {}
 

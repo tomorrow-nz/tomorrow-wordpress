@@ -5,6 +5,7 @@ namespace Tomorrow\WordPress\Admin;
 use Tomorrow\WordPress\Feature;
 use Tomorrow\WordPress\Features;
 use Tomorrow\WordPress\Hook;
+use Tomorrow\WordPress\Plugin;
 use Tomorrow\WordPress\Source;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -12,17 +13,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Adds each feature's checkbox to the WordPress settings screen it belongs on, which also saves it.
+ * Adds the features' checkboxes to the WordPress settings screens they belong on, one row per group. WordPress saves them.
  */
 final class FeatureFields {
 
 	#[Hook( 'admin_init' )]
 	public function register(): void {
-		foreach ( Features::all() as $feature ) {
-			add_settings_field( $feature->option(), $feature->label, $this->render( ... ), $feature->page->value, 'default', [ 'feature' => $feature ] );
+		$groups = [];
 
+		foreach ( Features::all() as $feature ) {
 			if ( Source::Theme !== Features::source( $feature ) ) {
 				register_setting( $feature->page->value, $feature->option(), [ 'sanitize_callback' => self::sanitise( ... ) ] );
+			}
+
+			$groups[ $feature->page->value ][ $feature->group ][] = $feature;
+		}
+
+		foreach ( $groups as $page => $rows ) {
+			foreach ( $rows as $group => $features ) {
+				add_settings_field( 'tomorrow-' . sanitize_key( $group ), $group, $this->render( ... ), $page, 'default', [ 'group' => $group, 'features' => $features ] );
 			}
 		}
 	}
@@ -35,12 +44,9 @@ final class FeatureFields {
 	}
 
 	/**
-	 * @param array{feature: Feature} $arguments
+	 * @param array{group: string, features: Feature[]} $row
 	 */
-	private function render( array $arguments ): void {
-		$feature = $arguments['feature'];
-		$locked  = Source::Theme === Features::source( $feature );
-
-		require dirname( __DIR__, 2 ) . '/views/feature.php';
+	private function render( array $row ): void {
+		require Plugin::path( 'views/features.php' );
 	}
 }

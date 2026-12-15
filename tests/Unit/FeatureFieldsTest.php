@@ -9,20 +9,37 @@ use Tomorrow\WordPress\Tests\TestCase;
 
 class FeatureFieldsTest extends TestCase {
 
-	public function test_comments_are_set_on_the_reading_screen(): void {
-		Functions\expect( 'add_settings_field' )->once()->with( 'tomorrow_wordpress_disable_comments', 'Disable comments', \Mockery::any(), 'reading', 'default', \Mockery::any() );
-		Functions\expect( 'register_setting' )->once()->with( 'reading', 'tomorrow_wordpress_disable_comments', \Mockery::any() );
+	private array $rows = [];
 
-		new FeatureFields()->register();
+	private array $settings = [];
+
+	protected function setUp(): void {
+		parent::setUp();
+
+		Functions\when( 'sanitize_key' )->alias( 'strtolower' );
+		Functions\when( 'add_settings_field' )->alias( function ( string $id, string $title, callable $render, string $page ): void {
+			$this->rows[] = "{$page}: {$title}";
+		} );
+		Functions\when( 'register_setting' )->alias( function ( string $page, string $option ): void {
+			$this->settings[ $option ] = $page;
+		} );
 	}
 
-	public function test_a_feature_the_theme_decides_is_shown_but_cannot_be_saved(): void {
+	public function test_features_share_a_row_with_their_group_on_the_screen_they_belong_to(): void {
+		new FeatureFields()->register();
+
+		$this->assertSame( [ 'general: Security', 'general: Dashboard', 'writing: Revisions', 'writing: Emoji', 'reading: Comments', 'reading: Test sites', 'media: Large images' ], $this->rows );
+		$this->assertSame( 'reading', $this->settings['tomorrow_wordpress_disable_comments'] );
+		$this->assertCount( count( Features::all() ), $this->settings );
+	}
+
+	public function test_a_feature_the_theme_decides_cannot_be_saved(): void {
 		Features::enable( 'disable-comments' );
 
-		Functions\expect( 'add_settings_field' )->once();
-		Functions\expect( 'register_setting' )->never();
-
 		new FeatureFields()->register();
+
+		$this->assertContains( 'reading: Comments', $this->rows );
+		$this->assertArrayNotHasKey( 'tomorrow_wordpress_disable_comments', $this->settings );
 	}
 
 	public function test_a_box_that_was_not_ticked_is_saved_as_off(): void {

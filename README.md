@@ -8,9 +8,22 @@ PHP 8.4 and WordPress 6.8.
 
 ## Features
 
-| Feature | Key | Where it is set | Default |
+| Feature | Key | Screen under Settings | Default |
 |---|---|---|---|
-| Disable comments and pingbacks, and hide existing ones. Product reviews are not affected | `disable-comments` | Settings > Reading | On |
+| Disable XML-RPC | `disable-xmlrpc` | General | On |
+| Hide the list of users from visitors | `hide-users` | General | On |
+| Disable the theme and plugin file editors | `disable-file-editor` | General | On |
+| Hide the WordPress version | `hide-version` | General | On |
+| Disable application passwords | `disable-application-passwords` | General | Off |
+| Turn off author pages | `block-author-pages` | General | Off |
+| Label test sites in the admin bar | `environment-badge` | General | On |
+| Show the site's own logo on the login screen | `brand-login` | General | Off |
+| Tidy the dashboard | `tidy-dashboard` | General | Off |
+| Keep only the last 20 revisions of each post | `limit-revisions` | Writing | Off |
+| Remove WordPress's emoji script | `remove-emoji` | Writing | Off |
+| Disable comments | `disable-comments` | Reading | On |
+| Keep test sites out of search engines | `hide-test-sites` | Reading | On |
+| Keep large images at full size | `keep-full-size-images` | Media | Off |
 
 **Settings > Tomorrow®** shows what is on, updates, an activity log, debug information and the site's recent PHP errors.
 
@@ -55,14 +68,15 @@ To stop a bad release spreading, promote the previous version to Early, then to 
 
 ## Adding a feature
 
-Add a class to `src/Features/`, describe it with `#[Feature]`, mark its methods with `#[Hook]`, and list it in `Features::CLASSES`. Its checkbox then appears on the screen named by `page`. New features default to off, so an update never changes how a site behaves.
+Add a class to `src/Features/`, describe it with `#[Feature]`, mark its methods with `#[Hook]`, and list it in `Features::CLASSES`. Its checkbox then appears on the screen named by `page`, in a row shared by everything in the same `group`. New features default to off, so an update never changes how a site behaves.
 
 ```php
 #[Feature(
 	key: 'remove-emoji',
 	label: 'Remove emoji scripts',
 	description: 'What it does, in a sentence the site owner will understand.',
-	page: Page::Reading,
+	page: Page::Writing,
+	group: 'Emoji',
 )]
 final class RemoveEmoji {
 

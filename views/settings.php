@@ -17,7 +17,7 @@ $status = Status::collect();
 $format = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 
 ?>
-<div class="wrap">
+<div class="wrap" style="max-width: 900px;">
 	<h1><?= esc_html( Plugin::NAME ) ?></h1>
 
 	<h2>Features</h2>
