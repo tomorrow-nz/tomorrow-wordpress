@@ -1,0 +1,17 @@
+#!/usr/bin/env php
+<?php
+// Make a signing key: the secret goes to the file named, the public half is printed for Keys::PUBLIC.
+
+$file = $argv[1] ?? exit( "Usage: bin/keygen <file for the secret key>\n" );
+
+if ( file_exists( $file ) ) {
+	exit( "{$file} already exists.\n" );
+}
+
+umask( 0077 );
+
+$pair = sodium_crypto_sign_keypair();
+
+file_put_contents( $file, base64_encode( sodium_crypto_sign_secretkey( $pair ) ) );
+
+echo base64_encode( sodium_crypto_sign_publickey( $pair ) ), "\n";

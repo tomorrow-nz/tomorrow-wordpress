@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: sodium
+          coverage: none
+
+      - name: Check the tag matches the plugin version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -q "^ \* Version: ${version}$" tomorrow-wordpress.php || { echo "tomorrow-wordpress.php is not at ${version}"; exit 1; }
+
+      - run: composer install --no-interaction --no-progress
+      - run: composer test
+
+      - name: Build the plugin zip
+        run: git archive --format=zip --prefix=tomorrow-wordpress/ -o tomorrow-wordpress.zip "${GITHUB_REF_NAME}"
+
+      - name: Publish the build, which no site installs until it is promoted
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v version="${GITHUB_REF_NAME#v}" '/^## /{found = index($0, "## " version " ") == 1} found' CHANGELOG.md > notes.md
+          gh release create "${GITHUB_REF_NAME}" tomorrow-wordpress.zip --notes-file notes.md --title "${GITHUB_REF_NAME}"

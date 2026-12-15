@@ -1,0 +1,110 @@
+#!/usr/bin/env php
+<?php
+// Sign a release and offer it to a channel's sites. Run on your own machine: GitHub never has the signing key.
+
+use Tomorrow\WordPress\Updates\Channel;
+use Tomorrow\WordPress\Updates\Keys;
+use Tomorrow\WordPress\Updates\Release;
+
+const EARLY_HOURS = 24;
+
+define( 'ABSPATH', __DIR__ );
+
+chdir( dirname( __DIR__ ) );
+
+require 'vendor/autoload.php';
+require 'bin/manifest.php';
+
+function fail( string $message ): never {
+	fwrite( STDERR, $message . "\n" );
+	exit( 1 );
+}
+
+function run( string $command, string ...$arguments ): string {
+	exec( vsprintf( $command, array_map( escapeshellarg( ... ), $arguments ) ), $output, $code );
+
+	return 0 === $code ? implode( "\n", $output ) : fail( 'Failed: ' . $command );
+}
+
+/**
+ * Compare GitHub's build with the same tag built here, so a tampered build is never signed.
+ */
+function download_build( string $version, string $folder ): string {
+	$zip = "{$folder}/tomorrow-wordpress.zip";
+
+	run( 'git fetch --quiet origin tag %s', "v{$version}" );
+	run( 'gh release download %s --pattern tomorrow-wordpress.zip --dir %s', "v{$version}", $folder );
+	run( 'git archive --format=zip --prefix=tomorrow-wordpress/ -o %s %s', "{$folder}/local.zip", "v{$version}" );
+	run( 'unzip -q %s -d %s', $zip, "{$folder}/github" );
+	run( 'unzip -q %s -d %s', "{$folder}/local.zip", "{$folder}/local" );
+	run( 'diff -r %s %s', "{$folder}/github", "{$folder}/local" );
+
+	return $zip;
+}
+
+/**
+ * Stable only takes what Early sites have been running for a day.
+ */
+function check_early( string $version, string $folder, bool $now ): void {
+	run( 'gh release download channels --pattern early.json --dir %s', $folder );
+
+	$manifest = file_get_contents( "{$folder}/early.json" );
+
+	Release::open( $manifest, Channel::Early, Keys::PUBLIC );
+
+	$early = json_decode( json_decode( $manifest, true )['release'], true );
+	$hours = ( time() - $early['signed_at'] ) / 3600;
+
+	if ( $version !== $early['version'] ) {
+		fail( "Early is on {$early['version']}, not {$version}." );
+	}
+
+	if ( $hours < EARLY_HOURS && ! $now ) {
+		fail( sprintf( '%s has been on Early for %.1f hours of %d. Add --now for an urgent fix.', $version, $hours, EARLY_HOURS ) );
+	}
+}
+
+$version = $argv[1] ?? '';
+$channel = Channel::tryFrom( $argv[2] ?? '' );
+
+if ( ! preg_match( '/^\d+\.\d+\.\d+$/', $version ) || ! $channel ) {
+	fail( 'Usage: TOMORROW_SIGNING_KEY=<file> bin/promote <version> <early|stable> [--now]' );
+}
+
+$key_file = getenv( 'TOMORROW_SIGNING_KEY' ) ?: '';
+
+if ( ! is_readable( $key_file ) ) {
+	fail( 'Set TOMORROW_SIGNING_KEY to the file holding the signing key.' );
+}
+
+$folder = trim( run( 'mktemp -d' ) );
+
+if ( Channel::Stable === $channel ) {
+	check_early( $version, $folder, in_array( '--now', $argv, true ) );
+}
+
+$zip    = download_build( $version, $folder );
+$plugin = run( 'git show %s:tomorrow-wordpress.php', "v{$version}" );
+
+preg_match( '/Requires at least: (\S+)/', $plugin, $requires );
+preg_match( '/Requires PHP: (\S+)/', $plugin, $requires_php );
+
+$manifest = sign_manifest( [
+	'channel'      => $channel->value,
+	'version'      => $version,
+	'sha256'       => hash_file( 'sha256', $zip ),
+	'requires'     => $requires[1],
+	'requires_php' => $requires_php[1],
+	'signed_at'    => time(),
+], base64_decode( trim( file_get_contents( $key_file ) ) ) );
+
+Release::open( $manifest, $channel, Keys::PUBLIC );
+
+$file = "{$folder}/{$channel->value}.json";
+
+file_put_contents( $file, $manifest );
+
+run( 'gh release view channels >/dev/null 2>&1 || gh release create channels --prerelease --title Channels --notes %s', 'What each update channel offers. Managed by bin/promote.' );
+run( 'gh release upload channels %s --clobber', $file );
+
+echo "{$version} is now on {$channel->name}.\n";
