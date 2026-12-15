@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-16)
 
 - Added: Timber, the bootstrap classes and the theme's own classes are loaded by the plugin when the theme has no copy of Timber
 - Added: A list of the site's packages, showing which are outdated
