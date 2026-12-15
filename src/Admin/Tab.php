@@ -13,9 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 enum Tab: string {
 
-	case Features = 'features';
-
 	case Updates = 'updates';
+
+	case Features = 'features';
 
 	case Packages = 'packages';
 
@@ -24,7 +24,7 @@ enum Tab: string {
 	public static function current(): self {
 		$tab = $_GET['tab'] ?? '';
 
-		return self::tryFrom( is_string( $tab ) ? $tab : '' ) ?? self::Features;
+		return self::tryFrom( is_string( $tab ) ? $tab : '' ) ?? self::Updates;
 	}
 
 	public function url(): string {

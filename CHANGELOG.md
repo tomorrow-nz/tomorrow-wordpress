@@ -5,7 +5,9 @@
 - Added: Timber, the bootstrap classes and the theme's own classes are loaded by the plugin when the theme has no copy of Timber
 - Added: A list of the site's packages, showing which are outdated
 - Added: The plugin cannot be deactivated from the dashboard while the theme runs on it
-- Changed: Settings > Tomorrow® is split into Features, Updates, Packages and Debugging tabs
+- Added: `bin/migrate-theme` moves a theme onto the plugin's packages
+- Changed: Updates wait for pages that are still loading, so visitors do not see an error
+- Changed: Settings > Tomorrow® is split into Updates, Features, Packages and Debugging tabs
 - Changed: The emoji script is removed by default, as the bootstrap package already did
 
 ## 0.1.2 (2026-12-16)

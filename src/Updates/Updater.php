@@ -4,6 +4,7 @@ namespace Tomorrow\WordPress\Updates;
 
 use RuntimeException;
 use Tomorrow\WordPress\Hook;
+use Tomorrow\WordPress\Library;
 use Tomorrow\WordPress\Markdown;
 use Tomorrow\WordPress\Plugin;
 use UnexpectedValueException;
@@ -23,6 +24,8 @@ final class Updater {
 	const CACHE_SECONDS = 300;
 
 	const TIMEOUT = 5;
+
+	const DRAIN_SECONDS = 5;
 
 	const HTTP_OK = 200;
 
@@ -99,6 +102,18 @@ final class Updater {
 	public function forget(): void {
 		delete_site_transient( self::CACHE_KEY );
 		delete_site_transient( 'update_plugins' );
+	}
+
+	/**
+	 * Once WordPress is turning visitors away, let pages already loading finish before the files they need are replaced.
+	 */
+	#[Hook( 'upgrader_pre_install', 20 )]
+	public function drain( mixed $response, array $extra ): mixed {
+		if ( Plugin::BASENAME === ( $extra['plugin'] ?? '' ) && Library::isLoaded() && is_file( ABSPATH . '.maintenance' ) ) {
+			sleep( self::DRAIN_SECONDS );
+		}
+
+		return $response;
 	}
 
 	/**

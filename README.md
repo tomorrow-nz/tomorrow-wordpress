@@ -94,7 +94,7 @@ composer test
 
 ## Packages for themes
 
-`lib/` holds Timber, phpdotenv, wp_mail, opening-hours and the `Tomorrow\` bootstrap classes. They load only when the active theme has no `vendor/timber/timber` of its own, along with the theme's `inc/` folder as `Tomorrow\`. A class in `inc/` wins over a bootstrap class of the same name.
+`lib/` holds Timber, phpdotenv, wp_mail, opening-hours and the `Tomorrow\` bootstrap classes. They load unless the active theme's `composer.json` asks for Timber or the bootstrap package and its `vendor` has them, along with the theme's `inc/` folder as `Tomorrow\`. A class in `inc/` wins over a bootstrap class of the same name.
 
 A theme that relies on this starts with:
 
@@ -107,5 +107,7 @@ if ( ! class_exists( Bootstrap::class ) ) {
 
 ( new Site );
 ```
+
+`bin/migrate-theme <theme folder>` makes that change. It keeps a copy of what it replaces, and leaves packages the plugin does not have in the theme's `composer.json`. Those themes load their own `vendor` after the check above. Try `--dry-run` first.
 
 To update the packages, run `composer update -d lib --no-dev` and commit `lib`. CI fails if `lib/vendor` is not what `lib/composer.lock` installs.

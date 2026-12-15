@@ -15,15 +15,20 @@ use Tomorrow\WordPress\Tests\TestCase;
 #[RunTestsInSeparateProcesses]
 class LibraryTest extends TestCase {
 
-	public function test_a_theme_with_its_own_timber_is_left_alone(): void {
-		$theme = sys_get_temp_dir() . '/' . uniqid( 'theme' );
+	public function test_a_theme_that_asks_for_its_own_timber_is_left_alone(): void {
+		foreach ( [ 'timber/timber', 'tomorrow/wordpress-bootstrap' ] as $package ) {
+			$this->load( $this->theme( [ $package => '*' ] ) );
 
-		mkdir( "{$theme}/vendor/timber/timber", recursive: true );
-		$this->load( $theme );
+			$this->assertFalse( Library::isLoaded() );
+			$this->assertFalse( class_exists( Timber::class ) );
+			$this->assertSame( [ 'activate_plugins' ], $this->deactivating( Plugin::BASENAME ) );
+		}
+	}
 
-		$this->assertFalse( Library::isLoaded() );
-		$this->assertFalse( class_exists( Timber::class ) );
-		$this->assertSame( [ 'activate_plugins' ], $this->deactivating( Plugin::BASENAME ) );
+	public function test_a_vendor_folder_left_behind_by_a_deploy_is_ignored(): void {
+		$this->load( $this->theme( [ 'stripe/stripe-php' => '*' ] ) );
+
+		$this->assertTrue( Library::isLoaded() );
 	}
 
 	public function test_a_theme_without_timber_gets_the_plugins_and_its_own_classes_win(): void {
@@ -43,6 +48,15 @@ class LibraryTest extends TestCase {
 
 		$this->assertSame( [ 'do_not_allow' ], $this->deactivating( Plugin::BASENAME ) );
 		$this->assertSame( [ 'activate_plugins' ], $this->deactivating( 'other/other.php' ) );
+	}
+
+	private function theme( array $require ): string {
+		$theme = sys_get_temp_dir() . '/' . uniqid( 'theme' );
+
+		mkdir( "{$theme}/vendor/timber/timber", recursive: true );
+		file_put_contents( "{$theme}/composer.json", json_encode( [ 'require' => $require ] ) );
+
+		return $theme;
 	}
 
 	private function load( string $theme ): void {

@@ -13,6 +13,8 @@ final class Library {
 
 	private const TIMBER = 'Timber\Timber';
 
+	private const PACKAGES = [ 'timber/timber', 'tomorrow/wordpress-bootstrap' ];
+
 	private static bool $loaded = false;
 
 	#[Hook( 'plugins_loaded', Hook::LAST )]
@@ -46,7 +48,18 @@ final class Library {
 		return self::$loaded && class_exists( self::TIMBER, false );
 	}
 
+	/**
+	 * Goes by composer.json as well as the folder: vendor is not in git, so a deploy leaves the old one behind.
+	 */
 	private static function themeHasTimber(): bool {
-		return is_dir( get_template_directory() . '/vendor/timber/timber' );
+		$theme = get_template_directory();
+
+		if ( ! is_dir( "{$theme}/vendor/timber/timber" ) || ! is_readable( "{$theme}/composer.json" ) ) {
+			return false;
+		}
+
+		$composer = json_decode( (string) file_get_contents( "{$theme}/composer.json" ), true );
+
+		return (bool) array_intersect( self::PACKAGES, array_keys( $composer['require'] ?? [] ) );
 	}
 }

@@ -46,6 +46,8 @@ final class Packages {
 
 		$installed = json_decode( (string) file_get_contents( $file ), true );
 
-		return array_map( fn ( array $package ): Package => new Package( $package['name'], $package['version'], $source ), $installed['packages'] ?? [] );
+		$used      = array_filter( $installed['packages'] ?? [], fn ( array $package ): bool => ! in_array( $package['name'], $installed['dev-package-names'] ?? [], true ) );
+
+		return array_map( fn ( array $package ): Package => new Package( $package['name'], $package['version'], $source ), array_values( $used ) );
 	}
 }
