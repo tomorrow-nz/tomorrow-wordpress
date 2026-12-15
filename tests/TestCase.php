@@ -21,9 +21,8 @@ abstract class TestCase extends BaseTestCase {
 
 		$this->options = [];
 
-		( new ReflectionClass( Features::class ) )->setStaticPropertyValue( 'overrides', [] );
+		new ReflectionClass( Features::class )->setStaticPropertyValue( 'overrides', [] );
 
-		Functions\stubTranslationFunctions();
 		Functions\when( 'get_option' )->alias( fn ( string $name, mixed $default = false ): mixed => $this->options[ $name ] ?? $default );
 		Functions\when( 'update_option' )->alias( function ( string $name, mixed $value ): bool {
 			$this->options[ $name ] = $value;

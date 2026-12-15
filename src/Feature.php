@@ -2,27 +2,23 @@
 
 namespace Tomorrow\WordPress;
 
+use Attribute;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * One thing the plugin does to a site, which can be switched on or off.
+ * Marks a class as something the plugin can switch on or off, and describes it for the settings page.
  */
-interface Feature {
+#[Attribute( Attribute::TARGET_CLASS )]
+final readonly class Feature {
 
-	public function key(): string;
-
-	public function label(): string;
-
-	public function description(): string;
-
-	public function tab(): Tab;
-
-	public function enabledByDefault(): bool;
-
-	/**
-	 * Add the feature's hooks. Runs once the theme has loaded, and only when the feature is on.
-	 */
-	public function register(): void;
+	public function __construct(
+		public string $key,
+		public string $label,
+		public string $description,
+		public Tab $tab,
+		public bool $default = false,
+	) {}
 }

@@ -11,7 +11,7 @@ final class Plugin {
 	const FILE = 'tomorrow-wordpress.php';
 
 	public static function init(): void {
-		Features::init();
+		Hook::register( new Features() );
 	}
 
 	public static function path( string $file = '' ): string {

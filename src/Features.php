@@ -2,6 +2,7 @@
 
 namespace Tomorrow\WordPress;
 
+use ReflectionClass;
 use Throwable;
 use Tomorrow\WordPress\Features\DisableComments;
 
@@ -22,10 +23,6 @@ final class Features {
 
 	private static array $overrides = [];
 
-	public static function init(): void {
-		add_action( 'after_setup_theme', [ self::class, 'start' ], PHP_INT_MAX );
-	}
-
 	/**
 	 * Keep a feature on from theme code, which locks its setting.
 	 */
@@ -41,64 +38,53 @@ final class Features {
 	}
 
 	/**
-	 * Start the features that are on. One that fails is logged and skipped, so it cannot take the site or the others down.
+	 * Start the features that are on, once the theme has had its say. One that fails is logged and skipped, so it cannot take the site down.
 	 */
-	public static function start(): void {
-		foreach ( self::all() as $feature ) {
-			if ( ! self::isEnabled( $feature ) ) {
-				continue;
+	#[Hook( 'after_setup_theme', Hook::LAST )]
+	public function start(): void {
+		foreach ( array_filter( self::all(), self::isEnabled( ... ) ) as $class => $feature ) {
+			try {
+				Hook::register( new $class() );
+			} catch ( Throwable $error ) {
+				error_log( "Tomorrow WordPress: \"{$feature->key}\" could not start: {$error->getMessage()}" );
 			}
-
-			self::run( $feature );
 		}
 	}
 
 	/**
-	 * @return array<string, Feature>
+	 * @return array<class-string, Feature>
 	 */
 	public static function all(): array {
-		$features = [];
+		return array_combine( self::CLASSES, array_map( self::describe( ... ), self::CLASSES ) );
+	}
 
-		foreach ( self::CLASSES as $class ) {
-			$feature = new $class();
-
-			$features[ $feature->key() ] = $feature;
-		}
-
-		return $features;
+	public static function find( string $key ): ?Feature {
+		return array_find( self::all(), fn ( Feature $feature ): bool => $feature->key === $key );
 	}
 
 	public static function isEnabled( Feature $feature ): bool {
-		return match ( self::source( $feature ) ) {
-			Source::Theme    => self::$overrides[ $feature->key() ],
-			Source::Setting  => (bool) self::saved()[ $feature->key() ],
-			Source::Standard => $feature->enabledByDefault(),
-		};
+		return self::$overrides[ $feature->key ] ?? self::saved()[ $feature->key ] ?? $feature->default;
 	}
 
 	public static function source( Feature $feature ): Source {
-		if ( isset( self::$overrides[ $feature->key() ] ) ) {
-			return Source::Theme;
-		}
-
-		return isset( self::saved()[ $feature->key() ] ) ? Source::Setting : Source::Standard;
+		return match ( true ) {
+			isset( self::$overrides[ $feature->key ] ) => Source::Theme,
+			isset( self::saved()[ $feature->key ] )    => Source::Setting,
+			default                                    => Source::Standard,
+		};
 	}
 
 	public static function save( Feature $feature, bool $enabled ): void {
-		update_option( self::OPTION, [ $feature->key() => $enabled ] + self::saved() );
+		update_option( self::OPTION, [ $feature->key => $enabled ] + self::saved() );
 	}
 
 	private static function saved(): array {
 		$saved = get_option( self::OPTION, [] );
 
-		return is_array( $saved ) ? $saved : [];
+		return is_array( $saved ) ? array_map( boolval( ... ), $saved ) : [];
 	}
 
-	private static function run( Feature $feature ): void {
-		try {
-			$feature->register();
-		} catch ( Throwable $error ) {
-			error_log( sprintf( 'Tomorrow WordPress: "%s" could not start: %s', $feature->key(), $error->getMessage() ) );
-		}
+	private static function describe( string $class ): Feature {
+		return new ReflectionClass( $class )->getAttributes( Feature::class )[0]->newInstance();
 	}
 }

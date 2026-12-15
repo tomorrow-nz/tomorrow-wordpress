@@ -13,9 +13,6 @@ enum Tab: string {
 	case Updates = 'updates';
 
 	public function label(): string {
-		return match ( $this ) {
-			self::Content => __( 'Content', 'tomorrow-wordpress' ),
-			self::Updates => __( 'Updates', 'tomorrow-wordpress' ),
-		};
+		return $this->name;
 	}
 }
