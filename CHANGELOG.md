@@ -4,3 +4,5 @@
 
 - Added: Features that can be set by the theme, a saved setting or a default
 - Added: Disable comments and pingbacks
+- Added: Settings page, with a record of who changed what
+- Added: `wp tomorrow status` and `wp tomorrow feature`

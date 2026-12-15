@@ -29,6 +29,7 @@ abstract class TestCase extends BaseTestCase {
 
 			return true;
 		} );
+		Functions\when( 'wp_get_current_user' )->justReturn( (object) [ 'user_login' => 'nick' ] );
 	}
 
 	protected function tearDown(): void {

@@ -1,0 +1,31 @@
+.tomorrow-settings {
+	max-width: 800px;
+}
+
+.tomorrow-feature {
+	display: flex;
+	gap: 12px;
+	padding: 20px 0;
+	border-bottom: 1px solid #dcdcde;
+}
+
+.tomorrow-feature input[type="checkbox"] {
+	flex-shrink: 0;
+	margin: 2px 0 0;
+}
+
+.tomorrow-feature label {
+	font-weight: 600;
+}
+
+.tomorrow-locked {
+	margin-left: 8px;
+	padding: 2px 8px;
+	border-radius: 3px;
+	background: #dcdcde;
+	font-size: 12px;
+}
+
+.tomorrow-settings h2 {
+	margin-top: 32px;
+}

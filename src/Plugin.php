@@ -2,19 +2,39 @@
 
 namespace Tomorrow\WordPress;
 
+use Tomorrow\WordPress\Admin\SettingsPage;
+use Tomorrow\WordPress\Cli\Command;
+use WP_CLI;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 final class Plugin {
 
-	const FILE = 'tomorrow-wordpress.php';
+	const NAME = 'Tomorrow® WordPress';
+
+	const SLUG = 'tomorrow-wordpress';
+
+	const BASENAME = self::SLUG . '/' . self::SLUG . '.php';
 
 	public static function init(): void {
-		Hook::register( new Features() );
+		array_map( Hook::register( ... ), [ new Features(), new SettingsPage() ] );
+
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			WP_CLI::add_command( 'tomorrow', Command::class );
+		}
 	}
 
-	public static function path( string $file = '' ): string {
+	public static function version(): string {
+		return get_file_data( self::path( self::SLUG . '.php' ), [ 'version' => 'Version' ] )['version'];
+	}
+
+	public static function path( string $file ): string {
 		return dirname( __DIR__ ) . '/' . $file;
+	}
+
+	public static function url( string $file ): string {
+		return plugins_url( $file, self::path( self::SLUG . '.php' ) );
 	}
 }

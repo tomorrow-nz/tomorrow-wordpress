@@ -76,6 +76,8 @@ final class Features {
 
 	public static function save( Feature $feature, bool $enabled ): void {
 		update_option( self::OPTION, [ $feature->key => $enabled ] + self::saved() );
+
+		Changes::record( $feature->label, $enabled ? 'On' : 'Off' );
 	}
 
 	private static function saved(): array {

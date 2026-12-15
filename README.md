@@ -26,6 +26,31 @@ if ( class_exists( Features::class ) ) {
 
 A theme must always work without this plugin, so keep the `class_exists()` check.
 
+## WP-CLI
+
+```bash
+wp tomorrow status                          # this site's state, as JSON
+wp tomorrow feature disable-comments off    # switch a feature on or off
+```
+
+## Adding a feature
+
+Add a class to `src/Features/`, describe it with `#[Feature]`, mark its methods with `#[Hook]`, and list it in `Features::CLASSES`. The settings page picks it up from there. New features default to off, so an update never changes how a site behaves.
+
+```php
+#[Feature(
+	key: 'remove-emoji',
+	label: 'Remove emoji scripts',
+	description: 'What it does, in a sentence the site owner will understand.',
+	tab: Tab::Content,
+)]
+final class RemoveEmoji {
+
+	#[Hook( 'init' )]
+	public function remove(): void {}
+}
+```
+
 ## Development
 
 ```bash
