@@ -1,0 +1,32 @@
+{
+    "name": "tomorrow/wordpress",
+    "description": "Site-wide behaviour for Tomorrow Studio's WordPress sites",
+    "license": "GPL-2.0-or-later",
+    "type": "wordpress-plugin",
+    "authors": [
+        {
+            "name": "Tomorrow Studio",
+            "homepage": "https://tomorrowstudio.co.nz"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Tomorrow\\WordPress\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tomorrow\\WordPress\\Tests\\": "tests/"
+        }
+    },
+    "require": {
+        "php": "^8.4"
+    },
+    "require-dev": {
+        "brain/monkey": "^2.6",
+        "phpunit/phpunit": "^11.5"
+    },
+    "scripts": {
+        "test": "phpunit"
+    }
+}
