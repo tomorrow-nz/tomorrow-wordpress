@@ -23,6 +23,7 @@ final class SettingsPage {
 	#[Hook( 'admin_menu' )]
 	public function addMenu(): void {
 		add_menu_page( Plugin::NAME, 'Tomorrow®', self::CAPABILITY, Plugin::SLUG, $this->render( ... ), 'dashicons-admin-generic' );
+		add_options_page( Plugin::NAME, 'Tomorrow® Settings', self::CAPABILITY, 'admin.php?page=' . Plugin::SLUG );
 	}
 
 	#[Hook( 'plugin_action_links_' . Plugin::BASENAME )]
