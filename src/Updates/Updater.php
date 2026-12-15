@@ -175,14 +175,14 @@ final class Updater {
 		$cached = get_site_transient( self::CACHE_KEY );
 
 		if ( is_string( $cached ) ) {
-			return $cached ?: throw new RuntimeException( 'GitHub could not be reached.' );
+			return $cached ?: throw new RuntimeException( 'No release was found on GitHub.' );
 		}
 
 		$manifest = $this->fetch();
 
 		set_site_transient( self::CACHE_KEY, $manifest, self::CACHE_SECONDS );
 
-		return $manifest ?: throw new RuntimeException( 'GitHub could not be reached.' );
+		return $manifest ?: throw new RuntimeException( 'No release was found on GitHub.' );
 	}
 
 	/**
