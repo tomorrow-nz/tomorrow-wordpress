@@ -68,7 +68,7 @@ final class Command {
 	 * ---
 	 */
 	public function channel( array $args ): void {
-		Channel::from( $args[0] )->choose();
+		update_option( Channel::OPTION, Channel::from( $args[0] )->value );
 
 		WP_CLI::success( "This site now follows {$args[0]}." );
 	}

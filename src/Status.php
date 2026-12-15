@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The plugin's state on this site, for checking a site from WP-CLI.
+ * The plugin's state on this site, for WP-CLI and the debug information on its settings page.
  */
 final class Status {
 
@@ -26,7 +26,30 @@ final class Status {
 			'last_checked'         => Updater::lastChecked(),
 			'features'             => array_map( self::feature( ... ), array_column( Features::all(), null, 'key' ) ),
 			'cron_overdue_minutes' => self::cronOverdue(),
+			'environment'          => self::environment(),
 		];
+	}
+
+	private static function environment(): array {
+		$theme = wp_get_theme();
+
+		return [
+			'type'         => wp_get_environment_type(),
+			'wordpress'    => get_bloginfo( 'version' ),
+			'php'          => PHP_VERSION,
+			'memory_limit' => WP_MEMORY_LIMIT,
+			'debug'        => WP_DEBUG,
+			'error_log'    => ErrorLog::path(),
+			'object_cache' => wp_using_ext_object_cache() ?? false,
+			'theme'        => trim( "{$theme->get( 'Name' )} {$theme->get( 'Version' )}" ),
+			'plugins'      => array_values( array_filter( array_map( self::pluginVersion( ... ), (array) get_option( 'active_plugins', [] ) ) ) ),
+		];
+	}
+
+	private static function pluginVersion( string $file ): string {
+		$path = WP_PLUGIN_DIR . "/{$file}";
+
+		return is_readable( $path ) ? trim( implode( ' ', get_file_data( $path, [ 'Plugin Name', 'Version' ] ) ) ) : '';
 	}
 
 	private static function feature( Feature $feature ): array {

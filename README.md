@@ -8,9 +8,11 @@ PHP 8.4 and WordPress 6.8.
 
 ## Features
 
-| Feature | Key | Default |
-|---|---|---|
-| Disable comments and pingbacks, and hide existing ones. Product reviews are not affected | `disable-comments` | On |
+| Feature | Key | Where it is set | Default |
+|---|---|---|---|
+| Disable comments and pingbacks, and hide existing ones. Product reviews are not affected | `disable-comments` | Settings > Reading | On |
+
+**Settings > Tomorrow®** shows what is on, updates, an activity log, debug information and the site's recent PHP errors.
 
 ### Setting a feature from the theme
 
@@ -53,14 +55,14 @@ To stop a bad release spreading, promote the previous version to Early, then to 
 
 ## Adding a feature
 
-Add a class to `src/Features/`, describe it with `#[Feature]`, mark its methods with `#[Hook]`, and list it in `Features::CLASSES`. The settings page picks it up from there. New features default to off, so an update never changes how a site behaves.
+Add a class to `src/Features/`, describe it with `#[Feature]`, mark its methods with `#[Hook]`, and list it in `Features::CLASSES`. Its checkbox then appears on the screen named by `page`. New features default to off, so an update never changes how a site behaves.
 
 ```php
 #[Feature(
 	key: 'remove-emoji',
 	label: 'Remove emoji scripts',
 	description: 'What it does, in a sentence the site owner will understand.',
-	tab: Tab::Content,
+	page: Page::Reading,
 )]
 final class RemoveEmoji {
 

@@ -4,7 +4,7 @@ namespace Tomorrow\WordPress\Features;
 
 use Tomorrow\WordPress\Feature;
 use Tomorrow\WordPress\Hook;
-use Tomorrow\WordPress\Tab;
+use Tomorrow\WordPress\Page;
 use WP_Admin_Bar;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	key: 'disable-comments',
 	label: 'Disable comments',
 	description: 'Blocks new comments and pingbacks everywhere, whatever each post says, and hides existing ones. Nothing is deleted. Product reviews are not affected.',
-	tab: Tab::Content,
+	page: Page::Reading,
 	default: true,
 )]
 final class DisableComments {

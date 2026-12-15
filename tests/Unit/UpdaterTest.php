@@ -151,10 +151,20 @@ class UpdaterTest extends TestCase {
 	public function test_the_channel_decides_where_to_look_and_github_is_not_told_the_site(): void {
 		$this->release['channel'] = 'early';
 
-		Channel::Early->choose();
+		$this->options[ Channel::OPTION ] = 'early';
 
 		$this->assertSame( '1.2.3', $this->offer()['version'] );
 		$this->assertSame( [ [ 'https://github.com/tomorrow-nz/tomorrow-wordpress/releases/download/channels/early.json', 'Tomorrow WordPress' ] ], $this->requests );
+	}
+
+	public function test_a_check_time_saved_in_local_time_is_corrected(): void {
+		$this->options['gmt_offset'] = 13;
+
+		$checked = time() - 60;
+
+		$this->assertSame( $checked, $this->updater->correctCheckTime( (object) [ 'last_checked' => $checked + 13 * HOUR_IN_SECONDS ] )->last_checked );
+		$this->assertSame( $checked, $this->updater->correctCheckTime( (object) [ 'last_checked' => $checked ] )->last_checked );
+		$this->assertFalse( $this->updater->correctCheckTime( false ) );
 	}
 
 	public function test_the_signed_file_is_handed_to_wordpress(): void {

@@ -1,14 +1,23 @@
 <?php
 
+use Tomorrow\WordPress\ActivityLog;
+use Tomorrow\WordPress\Autoloader;
+use Tomorrow\WordPress\Feature;
+use Tomorrow\WordPress\Features;
+use Tomorrow\WordPress\Updates\Channel;
+use Tomorrow\WordPress\Updates\Updater;
+
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-array_map( delete_option( ... ), [
-	'tomorrow_wordpress_features',
-	'tomorrow_wordpress_changes',
-	'tomorrow_wordpress_channel',
-] );
+require_once __DIR__ . '/src/Autoloader.php';
 
-delete_site_option( 'tomorrow_wordpress_auto_update_enabled' );
-delete_site_transient( 'tomorrow_wordpress_manifest' );
+Autoloader::register();
+
+array_map( fn ( Feature $feature ): bool => delete_option( $feature->option() ), Features::all() );
+
+delete_option( ActivityLog::OPTION );
+delete_option( Channel::OPTION );
+delete_site_option( Updater::ENABLED_OPTION );
+delete_site_transient( Updater::CACHE_KEY );

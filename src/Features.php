@@ -15,8 +15,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Features {
 
-	const OPTION = 'tomorrow_wordpress_features';
-
 	private const CLASSES = [
 		DisableComments::class,
 	];
@@ -46,7 +44,7 @@ final class Features {
 			try {
 				Hook::register( new $class() );
 			} catch ( Throwable $error ) {
-				error_log( "Tomorrow WordPress: \"{$feature->key}\" could not start: {$error->getMessage()}" );
+				ActivityLog::writeDaily( "{$feature->label} could not start: {$error->getMessage()}" );
 			}
 		}
 	}
@@ -62,28 +60,30 @@ final class Features {
 		return array_find( self::all(), fn ( Feature $feature ): bool => $feature->key === $key );
 	}
 
+	public static function findByOption( string $option ): ?Feature {
+		return array_find( self::all(), fn ( Feature $feature ): bool => $feature->option() === $option );
+	}
+
 	public static function isEnabled( Feature $feature ): bool {
-		return self::$overrides[ $feature->key ] ?? self::saved()[ $feature->key ] ?? $feature->default;
+		return self::$overrides[ $feature->key ] ?? self::saved( $feature ) ?? $feature->default;
 	}
 
 	public static function source( Feature $feature ): Source {
 		return match ( true ) {
 			isset( self::$overrides[ $feature->key ] ) => Source::Theme,
-			isset( self::saved()[ $feature->key ] )    => Source::Setting,
+			null !== self::saved( $feature )           => Source::Setting,
 			default                                    => Source::Standard,
 		};
 	}
 
 	public static function save( Feature $feature, bool $enabled ): void {
-		update_option( self::OPTION, [ $feature->key => $enabled ] + self::saved() );
-
-		Changes::record( $feature->label, $enabled ? 'On' : 'Off' );
+		update_option( $feature->option(), $enabled ? '1' : '0' );
 	}
 
-	private static function saved(): array {
-		$saved = get_option( self::OPTION, [] );
+	private static function saved( Feature $feature ): ?bool {
+		$saved = get_option( $feature->option(), null );
 
-		return is_array( $saved ) ? array_map( boolval( ... ), $saved ) : [];
+		return null === $saved ? null : (bool) $saved;
 	}
 
 	private static function describe( string $class ): Feature {

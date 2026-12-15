@@ -26,6 +26,12 @@ final class Updater {
 
 	const HTTP_OK = 200;
 
+	const CHANGED = 'tomorrow_release_changed';
+
+	const ALTERED = 'tomorrow_release_altered';
+
+	const ERRORS = [ self::CHANGED, self::ALTERED ];
+
 	const AUTO_UPDATES_OPTION = 'auto_update_plugins';
 
 	const ENABLED_OPTION = 'tomorrow_wordpress_auto_update_enabled';
@@ -71,7 +77,7 @@ final class Updater {
 		$release = $this->latest();
 
 		if ( $release?->package() !== $package ) {
-			return new WP_Error( 'tomorrow_release_changed', 'This update is no longer the latest signed release. Check for updates again.' );
+			return new WP_Error( self::CHANGED, 'This update is no longer the latest signed release. Check for updates again.' );
 		}
 
 		$file = download_url( $package );
@@ -82,7 +88,29 @@ final class Updater {
 
 		wp_delete_file( $file );
 
-		return new WP_Error( 'tomorrow_release_altered', 'The downloaded update is not the file Tomorrow Studio signed, so it was not installed.' );
+		return new WP_Error( self::ALTERED, 'The downloaded update is not the file Tomorrow Studio signed, so it was not installed.' );
+	}
+
+	/**
+	 * A new channel may offer a different release, so forget what the last one said.
+	 */
+	#[Hook( 'add_option_' . Channel::OPTION )]
+	#[Hook( 'update_option_' . Channel::OPTION )]
+	public function forget(): void {
+		delete_site_transient( self::CACHE_KEY );
+		delete_site_transient( 'update_plugins' );
+	}
+
+	/**
+	 * Advanced Forms Pro saves the last check in local time, hours ahead, which makes WordPress skip its next one.
+	 */
+	#[Hook( 'site_transient_update_plugins' )]
+	public function correctCheckTime( mixed $updates ): mixed {
+		if ( is_object( $updates ) && ( $updates->last_checked ?? 0 ) > time() ) {
+			$updates->last_checked -= (int) ( (float) get_option( 'gmt_offset' ) * HOUR_IN_SECONDS );
+		}
+
+		return $updates;
 	}
 
 	/**

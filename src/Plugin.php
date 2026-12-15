@@ -2,6 +2,7 @@
 
 namespace Tomorrow\WordPress;
 
+use Tomorrow\WordPress\Admin\FeatureFields;
 use Tomorrow\WordPress\Admin\SettingsPage;
 use Tomorrow\WordPress\Cli\Command;
 use Tomorrow\WordPress\Updates\Updater;
@@ -20,7 +21,13 @@ final class Plugin {
 	const BASENAME = self::SLUG . '/' . self::SLUG . '.php';
 
 	public static function init(): void {
-		array_map( Hook::register( ... ), [ new Features(), new SettingsPage(), new Updater() ] );
+		array_map( Hook::register( ... ), [
+			new Features(),
+			new ActivityLog(),
+			new FeatureFields(),
+			new SettingsPage(),
+			new Updater(),
+		] );
 
 		register_activation_hook( self::path( self::SLUG . '.php' ), Updater::enableOnce( ... ) );
 
@@ -35,9 +42,5 @@ final class Plugin {
 
 	public static function path( string $file ): string {
 		return dirname( __DIR__ ) . '/' . $file;
-	}
-
-	public static function url( string $file ): string {
-		return plugins_url( $file, self::path( self::SLUG . '.php' ) );
 	}
 }

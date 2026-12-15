@@ -2,8 +2,6 @@
 
 namespace Tomorrow\WordPress\Updates;
 
-use Tomorrow\WordPress\Changes;
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -21,18 +19,6 @@ enum Channel: string {
 
 	public static function current(): self {
 		return self::tryFrom( (string) get_option( self::OPTION, '' ) ) ?? self::Stable;
-	}
-
-	public function choose(): void {
-		if ( self::current() === $this ) {
-			return;
-		}
-
-		update_option( self::OPTION, $this->value );
-		delete_site_transient( Updater::CACHE_KEY );
-		delete_site_transient( 'update_plugins' );
-
-		Changes::record( 'Update channel', $this->name );
 	}
 
 	/**

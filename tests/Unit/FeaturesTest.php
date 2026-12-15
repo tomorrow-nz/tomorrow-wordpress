@@ -6,6 +6,7 @@ use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use Mockery;
 use RuntimeException;
+use Tomorrow\WordPress\ActivityLog;
 use Tomorrow\WordPress\Features;
 use Tomorrow\WordPress\Source;
 use Tomorrow\WordPress\Tests\TestCase;
@@ -40,20 +41,6 @@ class FeaturesTest extends TestCase {
 		$this->assertSame( Source::Theme, Features::source( $feature ) );
 	}
 
-	public function test_saving_one_feature_keeps_the_others(): void {
-		$this->options[ Features::OPTION ] = [ 'another' => false ];
-
-		Features::save( Features::find( self::KEY ), false );
-
-		$this->assertSame( [ self::KEY => false, 'another' => false ], $this->options[ Features::OPTION ] );
-	}
-
-	public function test_a_damaged_option_falls_back_to_the_defaults(): void {
-		$this->options[ Features::OPTION ] = 'broken';
-
-		$this->assertTrue( Features::isEnabled( Features::find( self::KEY ) ) );
-	}
-
 	public function test_every_feature_has_its_own_key(): void {
 		$keys = array_column( Features::all(), 'key' );
 
@@ -82,8 +69,9 @@ class FeaturesTest extends TestCase {
 
 	public function test_a_feature_that_fails_does_not_stop_the_site(): void {
 		Functions\when( 'add_filter' )->alias( fn () => throw new RuntimeException( 'broken' ) );
-		Functions\expect( 'error_log' )->once();
-
 		new Features()->start();
+		new Features()->start();
+
+		$this->assertSame( [ 'Disable comments could not start: broken' ], array_column( ActivityLog::all(), 'message' ) );
 	}
 }
