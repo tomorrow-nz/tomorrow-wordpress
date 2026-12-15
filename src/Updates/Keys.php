@@ -9,7 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Keys {
 
 	/**
-	 * Public keys a release may be signed with, base64 encoded: the everyday key and an offline spare. With none, nothing is ever installed.
+	 * Public keys a release may be signed with, base64 encoded: the everyday key, then the spare. With none, nothing is ever installed.
 	 */
-	const PUBLIC = [];
+	const PUBLIC = [
+		'jI5b+ZMCMBjY2hlu9XZZwIK1AWREnGQ4S9TgtvEqcjo=',
+		'ToZT9zGXXQHP9yjWYIsN4rJm439vBRJZpnUjOSTkAIk=',
+	];
 }

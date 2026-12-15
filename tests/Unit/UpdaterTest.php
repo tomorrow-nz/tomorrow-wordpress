@@ -7,6 +7,7 @@ use Mockery;
 use Tomorrow\WordPress\Plugin;
 use Tomorrow\WordPress\Tests\TestCase;
 use Tomorrow\WordPress\Updates\Channel;
+use Tomorrow\WordPress\Updates\Keys;
 use Tomorrow\WordPress\Updates\Updater;
 
 require_once dirname( __DIR__, 2 ) . '/bin/manifest.php';
@@ -102,6 +103,13 @@ class UpdaterTest extends TestCase {
 		$this->transients[ Updater::CACHE_KEY ] = json_encode( $envelope );
 
 		$this->assertFalse( $this->offer() );
+	}
+
+	public function test_the_shipped_keys_are_two_different_public_keys(): void {
+		$keys = array_map( base64_decode( ... ), Keys::PUBLIC );
+
+		$this->assertCount( 2, array_unique( $keys ) );
+		$this->assertSame( [ SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES ], array_unique( array_map( strlen( ... ), $keys ) ) );
 	}
 
 	public function test_nothing_is_trusted_without_a_key(): void {
