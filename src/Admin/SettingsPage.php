@@ -8,6 +8,7 @@ use Tomorrow\WordPress\Hook;
 use Tomorrow\WordPress\Plugin;
 use Tomorrow\WordPress\Source;
 use Tomorrow\WordPress\Tab;
+use Tomorrow\WordPress\Updates\Channel;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -49,6 +50,10 @@ final class SettingsPage {
 		$tab = $this->tab( $_POST['tab'] ?? '' );
 
 		$this->save( $tab, (array) ( $_POST['features'] ?? [] ) );
+
+		if ( Tab::Updates === $tab ) {
+			Channel::tryFrom( (string) ( $_POST['channel'] ?? '' ) )?->choose();
+		}
 
 		wp_safe_redirect( add_query_arg( 'saved', 1, self::url( $tab ) ) );
 		exit;

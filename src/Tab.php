@@ -9,4 +9,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 enum Tab: string {
 
 	case Content = 'content';
+
+	case Updates = 'updates';
 }

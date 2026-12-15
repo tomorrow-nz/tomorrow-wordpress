@@ -4,6 +4,7 @@ namespace Tomorrow\WordPress;
 
 use Tomorrow\WordPress\Admin\SettingsPage;
 use Tomorrow\WordPress\Cli\Command;
+use Tomorrow\WordPress\Updates\Updater;
 use WP_CLI;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -19,7 +20,9 @@ final class Plugin {
 	const BASENAME = self::SLUG . '/' . self::SLUG . '.php';
 
 	public static function init(): void {
-		array_map( Hook::register( ... ), [ new Features(), new SettingsPage() ] );
+		array_map( Hook::register( ... ), [ new Features(), new SettingsPage(), new Updater() ] );
+
+		register_activation_hook( self::path( self::SLUG . '.php' ), Updater::enableOnce( ... ) );
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			WP_CLI::add_command( 'tomorrow', Command::class );

@@ -6,3 +6,4 @@
 - Added: Disable comments and pingbacks
 - Added: Settings page, with a record of who changed what
 - Added: `wp tomorrow status` and `wp tomorrow feature`
+- Added: Signed updates from GitHub, on a Stable or Early channel

@@ -5,6 +5,7 @@ namespace Tomorrow\WordPress\Cli;
 use Tomorrow\WordPress\Features;
 use Tomorrow\WordPress\Source;
 use Tomorrow\WordPress\Status;
+use Tomorrow\WordPress\Updates\Channel;
 use WP_CLI;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -51,5 +52,24 @@ final class Command {
 		Features::save( $feature, 'on' === $state );
 
 		WP_CLI::success( "{$feature->label}: {$state}." );
+	}
+
+	/**
+	 * Choose which releases this site receives.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <channel>
+	 * : The channel to follow.
+	 * ---
+	 * options:
+	 *   - stable
+	 *   - early
+	 * ---
+	 */
+	public function channel( array $args ): void {
+		Channel::from( $args[0] )->choose();
+
+		WP_CLI::success( "This site now follows {$args[0]}." );
 	}
 }

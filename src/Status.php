@@ -2,6 +2,9 @@
 
 namespace Tomorrow\WordPress;
 
+use Tomorrow\WordPress\Updates\Channel;
+use Tomorrow\WordPress\Updates\Updater;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -12,8 +15,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Status {
 
 	public static function collect(): array {
+		[ 'release' => $release, 'error' => $error ] = new Updater()->check();
+
 		return [
 			'version'              => Plugin::version(),
+			'channel'              => Channel::current()->value,
+			'latest'               => $release?->version,
+			'update_error'         => $error,
+			'auto_update'          => Updater::isAutomatic(),
+			'last_checked'         => Updater::lastChecked(),
 			'features'             => array_map( self::feature( ... ), array_column( Features::all(), null, 'key' ) ),
 			'cron_overdue_minutes' => self::cronOverdue(),
 		];

@@ -47,6 +47,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</div>
 		<?php endforeach ?>
 
+		<?php if ( Tab::Updates === $current ) : ?>
+			<?php require Plugin::path( 'views/updates.php' ) ?>
+		<?php endif ?>
+
 		<?php submit_button() ?>
 	</form>
 </div>

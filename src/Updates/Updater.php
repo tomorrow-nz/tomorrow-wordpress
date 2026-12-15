@@ -1,0 +1,199 @@
+<?php
+
+namespace Tomorrow\WordPress\Updates;
+
+use RuntimeException;
+use Tomorrow\WordPress\Hook;
+use Tomorrow\WordPress\Markdown;
+use Tomorrow\WordPress\Plugin;
+use UnexpectedValueException;
+use WP_Error;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Updates the plugin through WordPress's own update screen and background updates, installing only what Tomorrow Studio has signed.
+ */
+final class Updater {
+
+	const CACHE_KEY = 'tomorrow_wordpress_manifest';
+
+	const CACHE_SECONDS = 300;
+
+	const TIMEOUT = 5;
+
+	const HTTP_OK = 200;
+
+	const AUTO_UPDATES_OPTION = 'auto_update_plugins';
+
+	const ENABLED_OPTION = 'tomorrow_wordpress_auto_update_enabled';
+
+	/**
+	 * @param string[] $keys
+	 */
+	public function __construct(
+		private readonly array $keys = Keys::PUBLIC,
+	) {}
+
+	/**
+	 * Answer WordPress's update check with the channel's latest release.
+	 */
+	#[Hook( 'update_plugins_github.com' )]
+	public function offer( mixed $update, array $plugin, string $file ): mixed {
+		if ( Plugin::BASENAME !== $file ) {
+			return $update;
+		}
+
+		$release = $this->latest();
+
+		return $release ? [
+			'id'           => Release::REPOSITORY,
+			'slug'         => Plugin::SLUG,
+			'version'      => $release->version,
+			'url'          => $release->url(),
+			'package'      => $release->package(),
+			'requires'     => $release->requires,
+			'requires_php' => $release->requires_php,
+		] : $update;
+	}
+
+	/**
+	 * Download our own update ourselves, and refuse it unless it is exactly the file that was signed.
+	 */
+	#[Hook( 'upgrader_pre_download', Hook::LAST )]
+	public function download( mixed $reply, string $package, object $upgrader, array $extra ): mixed {
+		if ( Plugin::BASENAME !== ( $extra['plugin'] ?? '' ) ) {
+			return $reply;
+		}
+
+		$release = $this->latest();
+
+		if ( $release?->package() !== $package ) {
+			return new WP_Error( 'tomorrow_release_changed', 'This update is no longer the latest signed release. Check for updates again.' );
+		}
+
+		$file = download_url( $package );
+
+		if ( is_wp_error( $file ) || hash_equals( $release->sha256, hash_file( 'sha256', $file ) ) ) {
+			return $file;
+		}
+
+		wp_delete_file( $file );
+
+		return new WP_Error( 'tomorrow_release_altered', 'The downloaded update is not the file Tomorrow Studio signed, so it was not installed.' );
+	}
+
+	/**
+	 * WordPress forgets a plugin with no update waiting, and with it the auto-update toggle and "View details" link; keep it listed.
+	 */
+	#[Hook( 'site_transient_update_plugins' )]
+	public function keepListed( mixed $updates ): mixed {
+		if ( ! is_object( $updates ) || isset( $updates->response[ Plugin::BASENAME ] ) || isset( $updates->no_update[ Plugin::BASENAME ] ) ) {
+			return $updates;
+		}
+
+		$updates->no_update = [
+			Plugin::BASENAME => (object) [
+				'id'          => Release::REPOSITORY,
+				'slug'        => Plugin::SLUG,
+				'plugin'      => Plugin::BASENAME,
+				'new_version' => Plugin::version(),
+				'url'         => Release::REPOSITORY,
+				'package'     => '',
+			],
+		] + (array) ( $updates->no_update ?? [] );
+
+		return $updates;
+	}
+
+	/**
+	 * Fill the "View details" window from the changelog, since WordPress.org knows nothing of the plugin.
+	 */
+	#[Hook( 'plugins_api' )]
+	public function details( mixed $result, string $action, object $args ): mixed {
+		if ( 'plugin_information' !== $action || Plugin::SLUG !== ( $args->slug ?? '' ) ) {
+			return $result;
+		}
+
+		return (object) [
+			'name'          => Plugin::NAME,
+			'slug'          => Plugin::SLUG,
+			'version'       => $this->latest()?->version ?? Plugin::version(),
+			'author'        => '<a href="https://tomorrowstudio.co.nz">Tomorrow Studio</a>',
+			'homepage'      => Release::REPOSITORY,
+			'download_link' => '',
+			'sections'      => [ 'changelog' => self::changelog() ],
+		];
+	}
+
+	/**
+	 * Turn auto-updates on the first time the plugin is activated; after that the toggle on the Plugins screen decides.
+	 */
+	public static function enableOnce(): void {
+		if ( get_site_option( self::ENABLED_OPTION ) ) {
+			return;
+		}
+
+		$enabled = (array) get_site_option( self::AUTO_UPDATES_OPTION, [] );
+
+		update_site_option( self::AUTO_UPDATES_OPTION, array_values( array_unique( [ ...$enabled, Plugin::BASENAME ] ) ) );
+		update_site_option( self::ENABLED_OPTION, 1 );
+	}
+
+	public static function isAutomatic(): bool {
+		return in_array( Plugin::BASENAME, (array) get_site_option( self::AUTO_UPDATES_OPTION, [] ), true );
+	}
+
+	public static function lastChecked(): ?int {
+		return get_site_transient( 'update_plugins' )->last_checked ?? null;
+	}
+
+	public static function changelog(): string {
+		return Markdown::toHtml( str_replace( '# Changelog', '', (string) file_get_contents( Plugin::path( 'CHANGELOG.md' ) ) ) );
+	}
+
+	public function latest(): ?Release {
+		return $this->check()['release'];
+	}
+
+	/**
+	 * The channel's release, or why there is none. The signature is checked on every read, so a tampered cache gains nothing.
+	 *
+	 * @return array{release: ?Release, error: ?string}
+	 */
+	public function check(): array {
+		try {
+			return [ 'release' => Release::open( $this->manifest(), Channel::current(), $this->keys ), 'error' => null ];
+		} catch ( UnexpectedValueException | RuntimeException $error ) {
+			return [ 'release' => null, 'error' => $error->getMessage() ];
+		}
+	}
+
+	private function manifest(): string {
+		$cached = get_site_transient( self::CACHE_KEY );
+
+		if ( is_string( $cached ) ) {
+			return $cached ?: throw new RuntimeException( 'GitHub could not be reached.' );
+		}
+
+		$manifest = $this->fetch();
+
+		set_site_transient( self::CACHE_KEY, $manifest, self::CACHE_SECONDS );
+
+		return $manifest ?: throw new RuntimeException( 'GitHub could not be reached.' );
+	}
+
+	/**
+	 * Asks under the plugin's own name: WordPress's default user agent would tell GitHub the site's address.
+	 */
+	private function fetch(): string {
+		$response = wp_remote_get( Channel::current()->url(), [
+			'timeout'    => self::TIMEOUT,
+			'user-agent' => 'Tomorrow WordPress',
+		] );
+
+		return self::HTTP_OK === wp_remote_retrieve_response_code( $response ) ? wp_remote_retrieve_body( $response ) : '';
+	}
+}
