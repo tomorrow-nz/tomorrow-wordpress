@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (2026-12-16)
+
+- Fixed: New releases being missed for a while because GitHub caches the update file
+
 ## 0.1.1 (2026-12-16)
 
 - Changed: Nothing on the site. This is the first release sent out as an automatic update
