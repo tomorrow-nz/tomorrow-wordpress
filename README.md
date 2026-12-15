@@ -20,7 +20,7 @@ PHP 8.4 and WordPress 6.8.
 | Show the site's own logo on the login screen | `brand-login` | General | Off |
 | Tidy the dashboard | `tidy-dashboard` | General | Off |
 | Keep only the last 20 revisions of each post | `limit-revisions` | Writing | Off |
-| Remove WordPress's emoji script | `remove-emoji` | Writing | Off |
+| Remove WordPress's emoji script | `remove-emoji` | Writing | On |
 | Disable comments | `disable-comments` | Reading | On |
 | Keep test sites out of search engines | `hide-test-sites` | Reading | On |
 | Keep large images at full size | `keep-full-size-images` | Media | Off |
@@ -91,3 +91,21 @@ final class RemoveEmoji {
 composer install
 composer test
 ```
+
+## Packages for themes
+
+`lib/` holds Timber, phpdotenv, wp_mail, opening-hours and the `Tomorrow\` bootstrap classes. They load only when the active theme has no `vendor/timber/timber` of its own, along with the theme's `inc/` folder as `Tomorrow\`. A class in `inc/` wins over a bootstrap class of the same name.
+
+A theme that relies on this starts with:
+
+```php
+if ( ! class_exists( Bootstrap::class ) ) {
+	add_action( 'template_redirect', fn () => wp_die( 'This site needs the Tomorrow® WordPress plugin.', '', [ 'response' => 503 ] ) );
+
+	return;
+}
+
+( new Site );
+```
+
+To update the packages, run `composer update -d lib --no-dev` and commit `lib`. CI fails if `lib/vendor` is not what `lib/composer.lock` installs.

@@ -7,25 +7,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Loads the plugin's classes without Composer, so the plugin runs from a plain checkout.
+ * Loads classes without Composer, so the plugin runs from a plain checkout.
  */
 final class Autoloader {
 
-	const PREFIX = __NAMESPACE__ . '\\';
+	/**
+	 * Load a namespace from the first of these folders that has the class.
+	 */
+	public static function register( string $prefix, string ...$folders ): void {
+		spl_autoload_register( function ( string $class ) use ( $prefix, $folders ): void {
+			if ( ! str_starts_with( $class, $prefix ) ) {
+				return;
+			}
 
-	public static function register(): void {
-		spl_autoload_register( [ self::class, 'load' ] );
-	}
+			$path = '/' . str_replace( '\\', '/', substr( $class, strlen( $prefix ) ) ) . '.php';
+			$file = array_find( array_map( fn ( string $folder ): string => $folder . $path, $folders ), fn ( string $file ): bool => is_file( $file ) );
 
-	public static function load( string $class ): void {
-		if ( ! str_starts_with( $class, self::PREFIX ) ) {
-			return;
-		}
-
-		$file = __DIR__ . '/' . str_replace( '\\', '/', substr( $class, strlen( self::PREFIX ) ) ) . '.php';
-
-		if ( is_file( $file ) ) {
-			require_once $file;
-		}
+			if ( $file ) {
+				require_once $file;
+			}
+		} );
 	}
 }

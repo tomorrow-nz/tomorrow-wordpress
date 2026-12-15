@@ -1,0 +1,57 @@
+<?php
+
+namespace Tomorrow\WordPress\Tests\Unit;
+
+use Brain\Monkey\Functions;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use ReflectionClass;
+use Timber\Timber;
+use Tomorrow\Retailer;
+use Tomorrow\Search;
+use Tomorrow\WordPress\Library;
+use Tomorrow\WordPress\Plugin;
+use Tomorrow\WordPress\Tests\TestCase;
+
+#[RunTestsInSeparateProcesses]
+class LibraryTest extends TestCase {
+
+	public function test_a_theme_with_its_own_timber_is_left_alone(): void {
+		$theme = sys_get_temp_dir() . '/' . uniqid( 'theme' );
+
+		mkdir( "{$theme}/vendor/timber/timber", recursive: true );
+		$this->load( $theme );
+
+		$this->assertFalse( Library::isLoaded() );
+		$this->assertFalse( class_exists( Timber::class ) );
+		$this->assertSame( [ 'activate_plugins' ], $this->deactivating( Plugin::BASENAME ) );
+	}
+
+	public function test_a_theme_without_timber_gets_the_plugins_and_its_own_classes_win(): void {
+		$this->load( dirname( __DIR__ ) . '/fixtures/theme' );
+
+		$this->assertTrue( Library::isLoaded() );
+		$this->assertTrue( class_exists( Timber::class ) );
+		$this->assertSame( 'theme', Search::FROM );
+		$this->assertStringEndsWith( 'lib/bootstrap/Retailer.php', new ReflectionClass( Retailer::class )->getFileName() );
+	}
+
+	public function test_the_plugin_cannot_be_deactivated_once_the_theme_uses_it(): void {
+		$this->load( dirname( __DIR__ ) . '/fixtures/theme' );
+		$this->assertSame( [ 'activate_plugins' ], $this->deactivating( Plugin::BASENAME ) );
+
+		class_exists( Timber::class );
+
+		$this->assertSame( [ 'do_not_allow' ], $this->deactivating( Plugin::BASENAME ) );
+		$this->assertSame( [ 'activate_plugins' ], $this->deactivating( 'other/other.php' ) );
+	}
+
+	private function load( string $theme ): void {
+		Functions\when( 'get_template_directory' )->justReturn( $theme );
+
+		new Library()->load();
+	}
+
+	private function deactivating( string $plugin ): array {
+		return new Library()->keepActive( [ 'activate_plugins' ], 'deactivate_plugin', 1, [ $plugin ] );
+	}
+}

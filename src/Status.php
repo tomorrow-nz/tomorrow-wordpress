@@ -2,6 +2,7 @@
 
 namespace Tomorrow\WordPress;
 
+use Tomorrow\WordPress\Packages\Packages;
 use Tomorrow\WordPress\Updates\Channel;
 use Tomorrow\WordPress\Updates\Updater;
 
@@ -25,6 +26,8 @@ final class Status {
 			'auto_update'          => Updater::isAutomatic(),
 			'last_checked'         => Updater::lastChecked(),
 			'features'             => array_map( self::feature( ... ), array_column( Features::all(), null, 'key' ) ),
+			'packages_from_plugin' => Library::isLoaded(),
+			'packages'             => array_column( Packages::installed(), 'version', 'name' ),
 			'cron_overdue_minutes' => self::cronOverdue(),
 			'environment'          => self::environment(),
 		];

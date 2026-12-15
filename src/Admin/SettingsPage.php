@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Settings > Tomorrow®: what is on and where to change it, updates, debug information and logs.
+ * Settings > Tomorrow®: features, updates, packages and debugging, each on its own tab.
  */
 final class SettingsPage {
 

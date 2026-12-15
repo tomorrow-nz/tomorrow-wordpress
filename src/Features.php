@@ -46,9 +46,9 @@ final class Features {
 	];
 
 	/**
-	 * What the tomorrow/wordpress-bootstrap package already does, so switching it off here would change nothing.
+	 * What a theme's own copy of tomorrow/wordpress-bootstrap already does, so switching it off here would change nothing.
 	 */
-	private const BOOTSTRAP = [ 'disable-xmlrpc', 'hide-users' ];
+	private const BOOTSTRAP = [ 'disable-xmlrpc', 'hide-users', 'remove-emoji' ];
 
 	private static array $overrides = [];
 
@@ -71,7 +71,7 @@ final class Features {
 	 */
 	#[Hook( 'after_setup_theme', Hook::LAST )]
 	public function start(): void {
-		if ( class_exists( 'Tomorrow\TimberSite', false ) ) {
+		if ( class_exists( 'Tomorrow\TimberSite', false ) && ! Library::isLoaded() ) {
 			self::$overrides += array_fill_keys( self::BOOTSTRAP, true );
 		}
 

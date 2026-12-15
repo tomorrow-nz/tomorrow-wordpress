@@ -16,6 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	description: 'Every current browser shows emoji without it, so pages load a little faster.',
 	page: Page::Writing,
 	group: 'Emoji',
+	default: true,
 )]
 final class RemoveEmoji {
 

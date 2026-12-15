@@ -22,6 +22,7 @@ final class Plugin {
 
 	public static function init(): void {
 		array_map( Hook::register( ... ), [
+			new Library(),
 			new Features(),
 			new ActivityLog(),
 			new FeatureFields(),

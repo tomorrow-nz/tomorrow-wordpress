@@ -21,6 +21,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/src/Autoloader.php';
 
-Autoloader::register();
+Autoloader::register( 'Tomorrow\\WordPress\\', __DIR__ . '/src' );
 
 Plugin::init();

@@ -20,3 +20,9 @@ jobs:
           coverage: none
       - run: composer install --no-interaction --no-progress
       - run: composer test
+
+      - name: Check the bundled packages are the published ones
+        run: |
+          rm -rf lib/vendor
+          composer install -d lib --no-dev --no-interaction --no-progress
+          test -z "$(git status --porcelain lib)" || { git status --porcelain lib | head; exit 1; }
