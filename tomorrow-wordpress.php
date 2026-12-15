@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Tomorrow® WordPress
  * Description: Site-wide settings for websites built by Tomorrow Studio.
- * Version: 0.1.0
+ * Version: 0.1.1
  * Author: Tomorrow Studio
  * Author URI: https://tomorrowstudio.co.nz
  * Requires at least: 6.8

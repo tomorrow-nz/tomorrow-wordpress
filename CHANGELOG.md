@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 (2026-12-16)
+
+- Changed: Nothing on the site. This is the first release sent out as an automatic update
+
 ## 0.1.0 (2026-12-16)
 
 - Added: Features that can be set by the theme, a saved setting or a default
