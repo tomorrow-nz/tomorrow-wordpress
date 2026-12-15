@@ -154,7 +154,17 @@ class UpdaterTest extends TestCase {
 		$this->options[ Channel::OPTION ] = 'early';
 
 		$this->assertSame( '1.2.3', $this->offer()['version'] );
-		$this->assertSame( [ [ 'https://github.com/tomorrow-nz/tomorrow-wordpress/releases/download/channels/early.json', 'Tomorrow WordPress' ] ], $this->requests );
+
+		[ $url, $user_agent ] = $this->requests[0];
+
+		$this->assertSame( 'https://github.com/tomorrow-nz/tomorrow-wordpress/releases/download/channels/early.json', strtok( $url, '?' ) );
+		$this->assertSame( 'Tomorrow WordPress', $user_agent );
+	}
+
+	public function test_each_check_gets_past_githubs_cache(): void {
+		$this->offer();
+
+		$this->assertMatchesRegularExpression( '/\.json\?t=\d+$/', $this->requests[0][0] );
 	}
 
 	public function test_a_check_time_saved_in_local_time_is_corrected(): void {

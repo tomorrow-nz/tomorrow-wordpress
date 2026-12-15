@@ -217,7 +217,8 @@ final class Updater {
 	 * Asks under the plugin's own name: WordPress's default user agent would tell GitHub the site's address.
 	 */
 	private function fetch(): string {
-		$response = wp_remote_get( Channel::current()->url(), [
+		// GitHub caches the plain address, which hides a new release.
+		$response = wp_remote_get( Channel::current()->url() . '?t=' . time(), [
 			'timeout'    => self::TIMEOUT,
 			'user-agent' => 'Tomorrow WordPress',
 		] );
