@@ -6,6 +6,7 @@ use ReflectionClass;
 use Throwable;
 use Tomorrow\WordPress\Features\BlockAuthorPages;
 use Tomorrow\WordPress\Features\BrandLogin;
+use Tomorrow\WordPress\Features\CleanSvgUploads;
 use Tomorrow\WordPress\Features\DisableApplicationPasswords;
 use Tomorrow\WordPress\Features\DisableComments;
 use Tomorrow\WordPress\Features\DisableFileEditor;
@@ -43,6 +44,7 @@ final class Features {
 		DisableComments::class,
 		HideTestSites::class,
 		KeepFullSizeImages::class,
+		CleanSvgUploads::class,
 	];
 
 	/**

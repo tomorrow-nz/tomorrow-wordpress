@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added: SVG files are cleaned of scripts as they are uploaded, and refused if they cannot be read. On by default
+
 ## 0.2.0 (2026-12-16)
 
 - Added: Timber, the bootstrap classes and the theme's own classes are loaded by the plugin when the theme has no copy of Timber

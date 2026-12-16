@@ -24,6 +24,7 @@ PHP 8.4 and WordPress 6.8.
 | Disable comments | `disable-comments` | Reading | On |
 | Keep test sites out of search engines | `hide-test-sites` | Reading | On |
 | Keep large images at full size | `keep-full-size-images` | Media | Off |
+| Clean SVG files as they are uploaded | `clean-svg-uploads` | Media | On |
 
 **Settings > Tomorrow®** shows what is on, updates, an activity log, debug information and the site's recent PHP errors.
 
@@ -94,7 +95,7 @@ composer test
 
 ## Packages for themes
 
-`lib/` holds Timber, phpdotenv, wp_mail, opening-hours and the `Tomorrow\` bootstrap classes. They load unless the active theme's `composer.json` asks for Timber or the bootstrap package and its `vendor` has them, along with the theme's `inc/` folder as `Tomorrow\`. A class in `inc/` wins over a bootstrap class of the same name.
+`lib/` holds Timber, phpdotenv, wp_mail, opening-hours, svg-sanitize and the `Tomorrow\` bootstrap classes. They load unless the active theme's `composer.json` asks for Timber or the bootstrap package and its `vendor` has them, along with the theme's `inc/` folder as `Tomorrow\`. A class in `inc/` wins over a bootstrap class of the same name.
 
 A theme that relies on this starts with:
 

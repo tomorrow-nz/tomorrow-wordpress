@@ -28,7 +28,7 @@ class FeatureFieldsTest extends TestCase {
 	public function test_features_share_a_row_with_their_group_on_the_screen_they_belong_to(): void {
 		new FeatureFields()->register();
 
-		$this->assertSame( [ 'general: Security', 'general: Dashboard', 'writing: Revisions', 'writing: Emoji', 'reading: Comments', 'reading: Test sites', 'media: Large images' ], $this->rows );
+		$this->assertSame( [ 'general: Security', 'general: Dashboard', 'writing: Revisions', 'writing: Emoji', 'reading: Comments', 'reading: Test sites', 'media: Large images', 'media: SVG images' ], $this->rows );
 		$this->assertSame( 'reading', $this->settings['tomorrow_wordpress_disable_comments'] );
 		$this->assertCount( count( Features::all() ), $this->settings );
 	}
