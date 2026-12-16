@@ -28,7 +28,7 @@ class FeatureFieldsTest extends TestCase {
 	public function test_features_share_a_row_with_their_group_on_the_screen_they_belong_to(): void {
 		new FeatureFields()->register();
 
-		$this->assertSame( [ 'general: Security', 'general: Dashboard', 'general: Email', 'writing: Revisions', 'writing: Emoji', 'writing: Editor', 'reading: Comments', 'reading: Test sites', 'media: Large images', 'media: SVG images' ], $this->rows );
+		$this->assertSame( [ 'general: Security', 'general: Signing in', 'general: Dashboard', 'general: Test sites', 'writing: Content', 'reading: Content', 'reading: Test sites', 'media: Uploads' ], $this->rows );
 		$this->assertSame( 'reading', $this->settings['tomorrow_wordpress_disable_comments'] );
 		$this->assertSame( 'general', $this->settings['tomorrow_wordpress_move_login_value'] );
 		$this->assertCount( count( Features::all() ) + 1, $this->settings );
@@ -39,7 +39,7 @@ class FeatureFieldsTest extends TestCase {
 
 		new FeatureFields()->register();
 
-		$this->assertContains( 'reading: Comments', $this->rows );
+		$this->assertContains( 'reading: Content', $this->rows );
 		$this->assertArrayNotHasKey( 'tomorrow_wordpress_disable_comments', $this->settings );
 	}
 

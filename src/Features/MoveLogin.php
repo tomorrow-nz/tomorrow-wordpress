@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	label: 'Move the login address',
 	description: 'Signing in moves from /wp-login.php to the address below, and the old address and the dashboard show "not found" to anyone signed out. Left empty, it uses the address from WPS Hide Login, or /login. Takes over from WPS Hide Login, which can then be deleted.',
 	page: Page::General,
-	group: 'Security',
+	group: 'Signing in',
 	input: 'Login address',
 	replaces: 'wps-hide-login/wps-hide-login.php',
 )]

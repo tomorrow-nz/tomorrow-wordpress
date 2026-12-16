@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	label: 'Disable application passwords',
 	description: 'Leave this off if another service signs in to this site, such as a CRM or an automation tool.',
 	page: Page::General,
-	group: 'Security',
+	group: 'Signing in',
 )]
 final class DisableApplicationPasswords {
 

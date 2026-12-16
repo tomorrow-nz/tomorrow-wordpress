@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	label: 'Hold email on local copies',
 	description: 'A copy of the site on a developer\'s machine keeps its email instead of sending it, so a test never reaches a real person. Read it under Settings › Tomorrow® › Debugging. Staging and the live site send as usual.',
 	page: Page::General,
-	group: 'Email',
+	group: 'Test sites',
 )]
 final class HoldLocalEmail {
 

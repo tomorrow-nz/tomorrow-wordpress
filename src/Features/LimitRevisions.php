@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	label: 'Keep only the last 20 revisions of each post',
 	description: 'Older revisions are removed the next time a post is saved, which keeps the database small.',
 	page: Page::Writing,
-	group: 'Revisions',
+	group: 'Content',
 )]
 final class LimitRevisions {
 

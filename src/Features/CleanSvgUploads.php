@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	label: 'Clean SVG files as they are uploaded',
 	description: 'An SVG can carry scripts that run for anyone who opens it. This strips them out, and refuses a file it cannot read.',
 	page: Page::Media,
-	group: 'SVG images',
+	group: 'Uploads',
 	default: true,
 )]
 final class CleanSvgUploads {

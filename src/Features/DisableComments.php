@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	label: 'Disable comments',
 	description: 'Blocks new comments and pingbacks everywhere, whatever each post says, and hides existing ones. Nothing is deleted. Product reviews are not affected.',
 	page: Page::Reading,
-	group: 'Comments',
+	group: 'Content',
 	default: true,
 )]
 final class DisableComments {

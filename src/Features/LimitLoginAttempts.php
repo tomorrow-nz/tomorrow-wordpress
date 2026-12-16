@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	label: 'Limit password guessing',
 	description: 'After 5 wrong passwords for a username from one address, signing in as them from there is refused for 15 minutes.',
 	page: Page::General,
-	group: 'Security',
+	group: 'Signing in',
 )]
 final class LimitLoginAttempts {
 

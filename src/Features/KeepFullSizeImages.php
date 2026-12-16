@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	label: 'Keep large images at full size',
 	description: 'WordPress shrinks anything over 2560 pixels when it is uploaded. Turn this on if the theme resizes images itself.',
 	page: Page::Media,
-	group: 'Large images',
+	group: 'Uploads',
 )]
 final class KeepFullSizeImages {
 

@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	label: 'Label test sites in the admin bar',
 	description: 'Shows "Local" or "Staging" so nobody mistakes a copy for the live site. Nothing shows on the live site.',
 	page: Page::General,
-	group: 'Dashboard',
+	group: 'Test sites',
 	default: true,
 )]
 final class EnvironmentBadge {

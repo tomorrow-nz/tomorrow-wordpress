@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	label: 'Use the classic editor',
 	description: 'Switches the block editor off for every post type. Takes over from the Classic Editor plugin, which can then be deleted.',
 	page: Page::Writing,
-	group: 'Editor',
+	group: 'Content',
 	replaces: 'classic-editor/classic-editor.php',
 )]
 final class ClassicEditor {

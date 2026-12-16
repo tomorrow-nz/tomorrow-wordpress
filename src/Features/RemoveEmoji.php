@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	label: 'Remove WordPress\'s emoji script',
 	description: 'Every current browser shows emoji without it, so pages load a little faster.',
 	page: Page::Writing,
-	group: 'Emoji',
+	group: 'Content',
 	default: true,
 )]
 final class RemoveEmoji {
