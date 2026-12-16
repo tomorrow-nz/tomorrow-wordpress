@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.7 (2026-12-16)
+
+- Added: The plugin says which WordPress it was tested with, so update screens and "View details" show its compatibility along with the WordPress and PHP it needs
+
 ## 0.2.6 (2026-12-16)
 
 - Added: "View details" on the Plugins screen has the Tomorrow banner, a description and the list of features
