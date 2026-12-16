@@ -99,6 +99,10 @@ composer install
 composer test
 ```
 
+## Support tab
+
+Settings > Tomorrow® > Support emails `support@tomorrowstudio.co.nz` about a problem. It is sent as the site's admin address with replies going to whoever wrote it, and carries their steps, the page, up to five screenshots, their browser, and (unless unticked) site details and the end of the error log. `src/Support` builds the email; `src/Admin/SupportForm.php` handles the form.
+
 ## Packages for themes
 
 `lib/` holds Timber, phpdotenv, opening-hours, svg-sanitize and the `Tomorrow\` bootstrap classes. They load unless the active theme's `composer.json` asks for Timber or the bootstrap package and its `vendor` has them, along with the theme's `inc/` folder as `Tomorrow\`. A class in `inc/` wins over a bootstrap class of the same name.

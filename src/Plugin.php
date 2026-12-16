@@ -4,6 +4,7 @@ namespace Tomorrow\WordPress;
 
 use Tomorrow\WordPress\Admin\FeatureFields;
 use Tomorrow\WordPress\Admin\SettingsPage;
+use Tomorrow\WordPress\Admin\SupportForm;
 use Tomorrow\WordPress\Cli\Command;
 use Tomorrow\WordPress\Updates\Updater;
 use WP_CLI;
@@ -27,6 +28,7 @@ final class Plugin {
 			new ActivityLog(),
 			new FeatureFields(),
 			new SettingsPage(),
+			new SupportForm(),
 			new Updater(),
 		] );
 

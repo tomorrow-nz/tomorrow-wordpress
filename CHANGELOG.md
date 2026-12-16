@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added: A Support tab that emails the studio about a problem, sent as the site's admin address, with steps, the page, screenshots, the reporter's browser, site details and the end of the error log
 - Changed: `WP_Mail` is now the plugin's own class, with the same calls, so the anthonybudd/wp_mail package is no longer bundled. HTML is set as the content type only while that email sends
 
 ## 0.2.7 (2026-12-16)

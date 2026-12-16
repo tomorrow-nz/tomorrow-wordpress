@@ -21,6 +21,8 @@ enum Tab: string {
 
 	case Debugging = 'debugging';
 
+	case Support = 'support';
+
 	public static function current(): self {
 		$tab = $_GET['tab'] ?? '';
 
