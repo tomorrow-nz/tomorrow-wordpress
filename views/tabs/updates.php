@@ -61,4 +61,4 @@ $format = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 
 <h2>Changelog</h2>
 
-<?= Updater::changelog() // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by Markdown::toHtml(). ?>
+<?php require Plugin::path( 'views/changelog.php' ) ?>
