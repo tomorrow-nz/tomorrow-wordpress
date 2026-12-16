@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3 (2026-12-16)
+
+- Added: Move the login address, in place of WPS Hide Login. Off until switched on, and it keeps the address a site already used
+- Added: A feature can have a text box as well as its checkbox
+
 ## 0.2.2 (2026-12-16)
 
 - Added: Hold email on test sites, with the held email listed under Debugging
