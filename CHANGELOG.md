@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5 (2026-12-16)
+
+- Changed: Features are grouped as Security, Signing in, Dashboard, Content, Uploads and Test sites, on the Features tab and on the settings screens. The Features tab also says what each one does
+
 ## 0.2.4 (2026-12-16)
 
 - Changed: The classic editor and login address features switch themselves on where Classic Editor or WPS Hide Login is active, so those plugins can be deleted with nothing changing
