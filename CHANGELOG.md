@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 (2026-12-16)
 
 - Added: SVG files are cleaned of scripts as they are uploaded, and refused if they cannot be read. On by default
 
