@@ -3,6 +3,7 @@
 namespace Tomorrow\WordPress\Updates;
 
 use RuntimeException;
+use Tomorrow\WordPress\Changelog;
 use Tomorrow\WordPress\Hook;
 use Tomorrow\WordPress\Library;
 use Tomorrow\WordPress\Markdown;
@@ -65,6 +66,7 @@ final class Updater {
 			'package'      => $release->package(),
 			'requires'     => $release->requires,
 			'requires_php' => $release->requires_php,
+			'tested'       => $release->tested,
 		] : $update;
 	}
 
@@ -167,6 +169,10 @@ final class Updater {
 			'author'        => '<a href="https://tomorrowstudio.co.nz">Tomorrow Studio</a>',
 			'homepage'      => Release::REPOSITORY,
 			'download_link' => '',
+			'requires'      => Plugin::header( 'Requires at least' ),
+			'requires_php'  => Plugin::header( 'Requires PHP' ),
+			'tested'        => Plugin::header( 'Tested up to' ),
+			'last_updated'  => Changelog::releases()[0]['date'] ?? '',
 			'banners'       => [
 				'low'  => Plugin::url( 'assets/banner-772x250.png' ),
 				'high' => Plugin::url( 'assets/banner-1544x500.png' ),

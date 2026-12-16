@@ -88,6 +88,7 @@ $plugin = run( 'git show %s:tomorrow-wordpress.php', "v{$version}" );
 
 preg_match( '/Requires at least: (\S+)/', $plugin, $requires );
 preg_match( '/Requires PHP: (\S+)/', $plugin, $requires_php );
+preg_match( '/Tested up to: (\S+)/', $plugin, $tested );
 
 $manifest = sign_manifest( [
 	'channel'      => $channel->value,
@@ -95,6 +96,7 @@ $manifest = sign_manifest( [
 	'sha256'       => hash_file( 'sha256', $zip ),
 	'requires'     => $requires[1],
 	'requires_php' => $requires_php[1],
+	'tested'       => $tested[1] ?? '',
 	'signed_at'    => time(),
 ], base64_decode( trim( file_get_contents( $key_file ) ) ) );
 

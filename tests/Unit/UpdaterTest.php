@@ -45,6 +45,7 @@ class UpdaterTest extends TestCase {
 			'sha256'       => hash( 'sha256', self::CONTENTS ),
 			'requires'     => '6.8',
 			'requires_php' => '8.4',
+			'tested'       => '7.2',
 		];
 
 		Mockery::mock( 'overload:WP_Error' );
@@ -80,6 +81,26 @@ class UpdaterTest extends TestCase {
 
 		$this->assertSame( '1.2.3', $update['version'] );
 		$this->assertSame( self::PACKAGE, $update['package'] );
+	}
+
+	public function test_the_offer_says_what_the_release_needs_and_was_tested_with(): void {
+		$update = $this->offer();
+
+		$this->assertSame( '6.8', $update['requires'] );
+		$this->assertSame( '8.4', $update['requires_php'] );
+		$this->assertSame( '7.2', $update['tested'] );
+	}
+
+	public function test_a_release_signed_before_tested_versions_were_recorded_is_still_offered(): void {
+		unset( $this->release['tested'] );
+
+		$this->assertSame( '', $this->offer()['tested'] );
+	}
+
+	public function test_the_plugin_header_says_which_wordpress_it_was_tested_with(): void {
+		$header = file_get_contents( dirname( __DIR__, 2 ) . '/tomorrow-wordpress.php' );
+
+		$this->assertMatchesRegularExpression( '/^ \* Tested up to: \d+\.\d+$/m', $header );
 	}
 
 	public function test_other_plugins_are_left_alone(): void {

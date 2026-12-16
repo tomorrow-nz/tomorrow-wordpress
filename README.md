@@ -64,7 +64,7 @@ Each site follows a channel. **Early** gets a release first; **Stable** gets it 
 
 ### Releasing
 
-1. Set the version in `tomorrow-wordpress.php` and date its entry in `CHANGELOG.md`, then push to `main`.
+1. Set the version in `tomorrow-wordpress.php` and date its entry in `CHANGELOG.md`, then push to `main`. `Tested up to` in the same header is the newest WordPress the plugin has been run on; raise it once a site on that version has been checked. `bin/release` warns when a newer WordPress is out.
 2. `bin/release 1.2.3` tags it, and GitHub builds the zip. No site installs it yet.
 3. `TOMORROW_SIGNING_KEY=<file> bin/promote 1.2.3 early` checks GitHub's build against your own copy, signs it and offers it to Early sites.
 4. A day later, `bin/promote 1.2.3 stable` does the same for everyone else. `--now` skips the wait for an urgent fix.

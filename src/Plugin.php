@@ -38,7 +38,14 @@ final class Plugin {
 	}
 
 	public static function version(): string {
-		return get_file_data( self::path( self::SLUG . '.php' ), [ 'version' => 'Version' ] )['version'];
+		return self::header( 'Version' );
+	}
+
+	/**
+	 * A line from the plugin's own header, such as "Tested up to", which WordPress does not read for us.
+	 */
+	public static function header( string $name ): string {
+		return get_file_data( self::path( self::SLUG . '.php' ), [ 'value' => $name ] )['value'];
 	}
 
 	public static function path( string $file ): string {

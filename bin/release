@@ -17,6 +17,10 @@ grep -q "^ \* Version: ${version}$" tomorrow-wordpress.php || fail "tomorrow-wor
 grep -qE "^## ${version} \([0-9]{4}-" CHANGELOG.md || fail "CHANGELOG.md has no dated entry for ${version}."
 ! grep -q "const PUBLIC = \[\];" src/Updates/Keys.php || fail "There is no public key in src/Updates/Keys.php, so sites could never update."
 
+latest=$(curl -fsS --max-time 10 https://api.wordpress.org/core/version-check/1.7/ | php -r 'echo implode( ".", array_slice( explode( ".", json_decode( stream_get_contents( STDIN ), true )["offers"][0]["current"] ?? "" ), 0, 2 ) );' || true)
+tested=$(sed -n 's/^ \* Tested up to: //p' tomorrow-wordpress.php)
+[[ -z "$latest" || "$latest" == "$tested" ]] || echo "Warning: WordPress ${latest} is out and this is tested up to ${tested}. Test on ${latest}, then update the header."
+
 composer test
 
 git tag "v${version}"

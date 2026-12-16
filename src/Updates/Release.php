@@ -28,6 +28,7 @@ final readonly class Release {
 		public string $sha256,
 		public string $requires,
 		public string $requires_php,
+		public string $tested,
 	) {}
 
 	/**
@@ -52,7 +53,7 @@ final readonly class Release {
 			throw new UnexpectedValueException( 'The release is incomplete.' );
 		}
 
-		return new self( $release['version'], $release['sha256'], $release['requires'] ?? '', $release['requires_php'] ?? '' );
+		return new self( $release['version'], $release['sha256'], $release['requires'] ?? '', $release['requires_php'] ?? '', $release['tested'] ?? '' );
 	}
 
 	public function package(): string {
