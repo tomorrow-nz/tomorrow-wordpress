@@ -21,6 +21,7 @@ use Tomorrow\WordPress\Features\HoldTestEmail;
 use Tomorrow\WordPress\Features\KeepFullSizeImages;
 use Tomorrow\WordPress\Features\LimitLoginAttempts;
 use Tomorrow\WordPress\Features\LimitRevisions;
+use Tomorrow\WordPress\Features\MoveLogin;
 use Tomorrow\WordPress\Features\RemoveEmoji;
 use Tomorrow\WordPress\Features\SecurityHeaders;
 use Tomorrow\WordPress\Features\TidyDashboard;
@@ -42,6 +43,7 @@ final class Features {
 		DisableApplicationPasswords::class,
 		BlockAuthorPages::class,
 		LimitLoginAttempts::class,
+		MoveLogin::class,
 		SecurityHeaders::class,
 		EnvironmentBadge::class,
 		BrandLogin::class,

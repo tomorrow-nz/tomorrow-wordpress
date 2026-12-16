@@ -27,6 +27,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<strong>Set by the theme.</strong>
 				<?php endif ?>
 			</p>
+
+			<?php if ( $feature->input ) : ?>
+				<p>
+					<label>
+						<?= esc_html( $feature->input ) ?>
+						<input type="text" class="regular-text" name="<?= esc_attr( $feature->inputOption() ) ?>" value="<?= esc_attr( $feature->value() ) ?>">
+					</label>
+				</p>
+			<?php endif ?>
 		</div>
 	<?php endforeach ?>
 </fieldset>

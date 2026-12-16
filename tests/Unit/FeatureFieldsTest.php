@@ -30,7 +30,8 @@ class FeatureFieldsTest extends TestCase {
 
 		$this->assertSame( [ 'general: Security', 'general: Dashboard', 'general: Email', 'writing: Revisions', 'writing: Emoji', 'writing: Editor', 'reading: Comments', 'reading: Test sites', 'media: Large images', 'media: SVG images' ], $this->rows );
 		$this->assertSame( 'reading', $this->settings['tomorrow_wordpress_disable_comments'] );
-		$this->assertCount( count( Features::all() ), $this->settings );
+		$this->assertSame( 'general', $this->settings['tomorrow_wordpress_move_login_value'] );
+		$this->assertCount( count( Features::all() ) + 1, $this->settings );
 	}
 
 	public function test_a_feature_the_theme_decides_cannot_be_saved(): void {

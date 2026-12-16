@@ -17,6 +17,7 @@ PHP 8.4 and WordPress 6.8.
 | Disable application passwords | `disable-application-passwords` | General | Off |
 | Turn off author pages | `block-author-pages` | General | Off |
 | Limit password guessing | `limit-login-attempts` | General | Off |
+| Move the login address | `move-login` | General | Off |
 | Send security headers | `security-headers` | General | Off |
 | Label test sites in the admin bar | `environment-badge` | General | On |
 | Show the site's own logo on the login screen | `brand-login` | General | Off |
@@ -74,7 +75,7 @@ To stop a bad release spreading, promote the previous version to Early, then to 
 
 ## Adding a feature
 
-Add a class to `src/Features/`, describe it with `#[Feature]`, mark its methods with `#[Hook]`, and list it in `Features::CLASSES`. Its checkbox then appears on the screen named by `page`, in a row shared by everything in the same `group`. New features default to off, so an update never changes how a site behaves.
+Add a class to `src/Features/`, describe it with `#[Feature]`, mark its methods with `#[Hook]`, and list it in `Features::CLASSES`. Its checkbox then appears on the screen named by `page`, in a row shared by everything in the same `group`. New features default to off, so an update never changes how a site behaves. Give the attribute `input: 'Label'` for a text box under the checkbox; read it with `Features::find( 'key' )->value()`.
 
 ```php
 #[Feature(

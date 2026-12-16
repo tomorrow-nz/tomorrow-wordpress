@@ -26,6 +26,10 @@ final class FeatureFields {
 				register_setting( $feature->page->value, $feature->option(), [ 'sanitize_callback' => self::sanitise( ... ) ] );
 			}
 
+			if ( $feature->input ) {
+				register_setting( $feature->page->value, $feature->inputOption(), [ 'sanitize_callback' => 'sanitize_text_field' ] );
+			}
+
 			$groups[ $feature->page->value ][ $feature->group ][] = $feature;
 		}
 
