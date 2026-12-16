@@ -16,17 +16,17 @@ One plugin for every studio site, updating itself from GitHub. It carries site-w
 
 ## State
 
-- 0.2.0 is published to Early. Nothing is on Stable, which needs 24 hours on Early first.
+- 0.2.1 is on Early and Stable. Until a live site has the plugin, releases go to both at once with `--now`; after that Stable waits 24 hours on Early.
 - Background updates work locally and on a staging server with the PHP cache on.
-- Seven local themes and one staging site ran the same with and without Composer. All were put back.
+- Seven local themes and one staging site ran the same with and without Composer, and were put back. One staging site has since been moved over for good.
 - No live site has the plugin.
 - Not tested: form submissions, email, payments, or a site left on the plugin's packages for more than a few minutes.
 
 ## Next
 
-1. With Nick's yes, move one staging site over and leave it there. Then a site with the retailer portal, and one that keeps its own packages.
+1. With Nick's yes, move a staging site with the retailer portal, and one that keeps its own packages.
 2. Our own site first on live, then the rest in groups.
-3. SVG cleaning, then reporting issues to Support, then folding in Tomorrow Forms.
+3. Reporting issues to Support, then folding in Tomorrow Forms. SVG cleaning shipped in 0.2.1.
 
 ## Things that will catch you out
 
