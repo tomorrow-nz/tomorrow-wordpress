@@ -152,7 +152,7 @@ final class Updater {
 	}
 
 	/**
-	 * Fill the "View details" window from the changelog, since WordPress.org knows nothing of the plugin.
+	 * Fill the "View details" window ourselves, since WordPress.org knows nothing of the plugin.
 	 */
 	#[Hook( 'plugins_api' )]
 	public function details( mixed $result, string $action, object $args ): mixed {
@@ -167,8 +167,24 @@ final class Updater {
 			'author'        => '<a href="https://tomorrowstudio.co.nz">Tomorrow Studio</a>',
 			'homepage'      => Release::REPOSITORY,
 			'download_link' => '',
-			'sections'      => [ 'changelog' => self::changelog() ],
+			'banners'       => [
+				'low'  => Plugin::url( 'assets/banner-772x250.png' ),
+				'high' => Plugin::url( 'assets/banner-1544x500.png' ),
+			],
+			'sections'      => [
+				'description' => self::view( 'description' ),
+				'features'    => self::view( 'features' ),
+				'changelog'   => self::changelog(),
+			],
 		];
+	}
+
+	private static function view( string $name ): string {
+		ob_start();
+
+		require Plugin::path( "views/details/{$name}.php" );
+
+		return (string) ob_get_clean();
 	}
 
 	/**

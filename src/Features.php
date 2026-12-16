@@ -132,14 +132,30 @@ final class Features {
 	}
 
 	/**
-	 * Switch on a feature whose old plugin is running, and save it, so the feature carries on once that plugin is deleted.
+	 * Switch on a feature whose old plugin is running, then deactivate that plugin. One somebody switched off is left alone.
 	 */
 	private static function takeOver( Feature $feature ): void {
-		$running = in_array( $feature->replaces, (array) get_option( 'active_plugins', [] ), true );
+		if ( ! $feature->replaces || ! in_array( $feature->replaces, (array) get_option( 'active_plugins', [] ), true ) ) {
+			return;
+		}
 
-		if ( $feature->replaces && $running && null === self::saved( $feature ) ) {
+		if ( null === self::saved( $feature ) ) {
 			self::save( $feature, true );
 		}
+
+		if ( self::isEnabled( $feature ) ) {
+			self::deactivate( $feature );
+		}
+	}
+
+	private static function deactivate( Feature $feature ): void {
+		if ( ! function_exists( 'deactivate_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		deactivate_plugins( $feature->replaces );
+
+		ActivityLog::write( sprintf( 'Deactivated %s: %s does its job now', dirname( $feature->replaces ), $feature->label ) );
 	}
 
 	private static function saved( Feature $feature ): ?bool {

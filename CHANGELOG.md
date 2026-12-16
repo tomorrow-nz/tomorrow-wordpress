@@ -2,6 +2,8 @@
 
 ## 0.2.6 (2026-12-16)
 
+- Added: "View details" on the Plugins screen has the Tomorrow banner, a description and the list of features
+- Changed: Classic Editor and WPS Hide Login are deactivated once the plugin's own feature has taken over from them, and the Debugging tab records it
 - Changed: The changelog on the Updates tab shows each release as a card, with its date, a label for each kind of change and a mark on the installed version
 
 ## 0.2.5 (2026-12-16)

@@ -44,4 +44,8 @@ final class Plugin {
 	public static function path( string $file ): string {
 		return dirname( __DIR__ ) . '/' . $file;
 	}
+
+	public static function url( string $file ): string {
+		return plugins_url( $file, self::path( self::SLUG . '.php' ) );
+	}
 }

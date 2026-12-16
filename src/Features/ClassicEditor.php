@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 #[Feature(
 	key: 'classic-editor',
 	label: 'Use the classic editor',
-	description: 'Switches the block editor off for every post type. Takes over from the Classic Editor plugin, which can then be deleted.',
+	description: 'Switches the block editor off for every post type. Takes over from the Classic Editor plugin, which it deactivates.',
 	page: Page::Writing,
 	group: 'Content',
 	replaces: 'classic-editor/classic-editor.php',

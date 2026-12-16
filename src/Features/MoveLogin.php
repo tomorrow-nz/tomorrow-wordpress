@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 #[Feature(
 	key: 'move-login',
 	label: 'Move the login address',
-	description: 'Signing in moves from /wp-login.php to the address below, and the old address and the dashboard show "not found" to anyone signed out. Left empty, it uses the address from WPS Hide Login, or /login. Takes over from WPS Hide Login, which can then be deleted.',
+	description: 'Signing in moves from /wp-login.php to the address below, and the old address and the dashboard show "not found" to anyone signed out. Left empty, it uses the address from WPS Hide Login, or /login. Takes over from WPS Hide Login, which it deactivates.',
 	page: Page::General,
 	group: 'Signing in',
 	input: 'Login address',

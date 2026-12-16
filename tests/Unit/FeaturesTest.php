@@ -47,16 +47,33 @@ class FeaturesTest extends TestCase {
 		new Features()->start();
 		$this->assertFalse( Features::isEnabled( $feature ) );
 
+		$deactivated = [];
+		Functions\when( 'deactivate_plugins' )->alias( function ( string $plugin ) use ( &$deactivated ): void {
+			$deactivated[] = $plugin;
+		} );
+
 		$this->options['active_plugins'] = [ 'classic-editor/classic-editor.php' ];
 		new Features()->start();
 		$this->options['active_plugins'] = [];
 
 		$this->assertTrue( Features::isEnabled( $feature ) );
 		$this->assertSame( Source::Setting, Features::source( $feature ) );
+		$this->assertSame( [ 'classic-editor/classic-editor.php' ], $deactivated );
+		$this->assertContains( 'Deactivated classic-editor: Use the classic editor does its job now', array_column( ActivityLog::all(), 'message' ) );
+	}
+
+	public function test_a_site_already_on_the_feature_has_the_old_plugin_deactivated(): void {
+		Functions\expect( 'deactivate_plugins' )->once()->with( 'wps-hide-login/wps-hide-login.php' );
+
+		Features::save( Features::find( 'move-login' ), true );
+		$this->options['active_plugins'] = [ 'wps-hide-login/wps-hide-login.php' ];
+		new Features()->start();
 	}
 
 	public function test_a_feature_someone_switched_off_does_not_take_over(): void {
 		$feature = Features::find( 'move-login' );
+
+		Functions\expect( 'deactivate_plugins' )->never();
 
 		Features::save( $feature, false );
 		$this->options['active_plugins'] = [ 'wps-hide-login/wps-hide-login.php' ];
