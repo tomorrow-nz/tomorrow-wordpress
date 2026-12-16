@@ -16,11 +16,16 @@ PHP 8.4 and WordPress 6.8.
 | Hide the WordPress version | `hide-version` | General | On |
 | Disable application passwords | `disable-application-passwords` | General | Off |
 | Turn off author pages | `block-author-pages` | General | Off |
+| Limit password guessing | `limit-login-attempts` | General | Off |
+| Send security headers | `security-headers` | General | Off |
 | Label test sites in the admin bar | `environment-badge` | General | On |
 | Show the site's own logo on the login screen | `brand-login` | General | Off |
 | Tidy the dashboard | `tidy-dashboard` | General | Off |
+| Hide the ACF field editor | `hide-acf` | General | Off |
+| Hold email on test sites | `hold-test-email` | General | Off |
 | Keep only the last 20 revisions of each post | `limit-revisions` | Writing | Off |
 | Remove WordPress's emoji script | `remove-emoji` | Writing | On |
+| Use the classic editor | `classic-editor` | Writing | Off |
 | Disable comments | `disable-comments` | Reading | On |
 | Keep test sites out of search engines | `hide-test-sites` | Reading | On |
 | Keep large images at full size | `keep-full-size-images` | Media | Off |

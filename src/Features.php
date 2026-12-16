@@ -6,18 +6,23 @@ use ReflectionClass;
 use Throwable;
 use Tomorrow\WordPress\Features\BlockAuthorPages;
 use Tomorrow\WordPress\Features\BrandLogin;
+use Tomorrow\WordPress\Features\ClassicEditor;
 use Tomorrow\WordPress\Features\CleanSvgUploads;
 use Tomorrow\WordPress\Features\DisableApplicationPasswords;
 use Tomorrow\WordPress\Features\DisableComments;
 use Tomorrow\WordPress\Features\DisableFileEditor;
 use Tomorrow\WordPress\Features\DisableXmlRpc;
 use Tomorrow\WordPress\Features\EnvironmentBadge;
+use Tomorrow\WordPress\Features\HideAcf;
 use Tomorrow\WordPress\Features\HideTestSites;
 use Tomorrow\WordPress\Features\HideUsers;
 use Tomorrow\WordPress\Features\HideVersion;
+use Tomorrow\WordPress\Features\HoldTestEmail;
 use Tomorrow\WordPress\Features\KeepFullSizeImages;
+use Tomorrow\WordPress\Features\LimitLoginAttempts;
 use Tomorrow\WordPress\Features\LimitRevisions;
 use Tomorrow\WordPress\Features\RemoveEmoji;
+use Tomorrow\WordPress\Features\SecurityHeaders;
 use Tomorrow\WordPress\Features\TidyDashboard;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -36,11 +41,16 @@ final class Features {
 		HideVersion::class,
 		DisableApplicationPasswords::class,
 		BlockAuthorPages::class,
+		LimitLoginAttempts::class,
+		SecurityHeaders::class,
 		EnvironmentBadge::class,
 		BrandLogin::class,
 		TidyDashboard::class,
+		HideAcf::class,
+		HoldTestEmail::class,
 		LimitRevisions::class,
 		RemoveEmoji::class,
+		ClassicEditor::class,
 		DisableComments::class,
 		HideTestSites::class,
 		KeepFullSizeImages::class,

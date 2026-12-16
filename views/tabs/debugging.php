@@ -2,6 +2,7 @@
 
 use Tomorrow\WordPress\ActivityLog;
 use Tomorrow\WordPress\ErrorLog;
+use Tomorrow\WordPress\Features\HoldTestEmail;
 use Tomorrow\WordPress\Status;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -35,6 +36,34 @@ $format = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 	</table>
 <?php else : ?>
 	<p>Nothing yet.</p>
+<?php endif ?>
+
+<?php if ( HoldTestEmail::held() ) : ?>
+	<h2>Held email</h2>
+
+	<table class="widefat striped">
+		<thead>
+			<tr>
+				<th scope="col">When</th>
+				<th scope="col">To</th>
+				<th scope="col">Email</th>
+			</tr>
+		</thead>
+		<tbody>
+			<?php foreach ( HoldTestEmail::held() as $email ) : ?>
+				<tr>
+					<td><?= esc_html( wp_date( $format, $email['time'] ) ) ?></td>
+					<td><?= esc_html( $email['to'] ) ?></td>
+					<td>
+						<details>
+							<summary><?= esc_html( $email['subject'] ) ?></summary>
+							<pre style="white-space: pre-wrap;"><?= esc_html( $email['message'] ) ?></pre>
+						</details>
+					</td>
+				</tr>
+			<?php endforeach ?>
+		</tbody>
+	</table>
 <?php endif ?>
 
 <h2><label for="tomorrow-errors">PHP errors</label></h2>
