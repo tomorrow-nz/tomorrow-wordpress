@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.4 (2026-12-16)
+
+- Changed: The classic editor and login address features switch themselves on where Classic Editor or WPS Hide Login is active, so those plugins can be deleted with nothing changing
+- Changed: Holding email now only applies to a copy on a developer's machine, as `hold-local-email`. Staging always sends
+- Fixed: A site that set Classic Editor to use blocks by default keeps the block editor
+
 ## 0.2.3 (2026-12-16)
 
 - Added: Move the login address, in place of WPS Hide Login. Off until switched on, and it keeps the address a site already used
