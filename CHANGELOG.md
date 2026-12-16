@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6 (2026-12-16)
+
+- Changed: The changelog on the Updates tab shows each release as a card, with its date, a label for each kind of change and a mark on the installed version
+
 ## 0.2.5 (2026-12-16)
 
 - Changed: Features are grouped as Security, Signing in, Dashboard, Content, Uploads and Test sites, on the Features tab and on the settings screens. The Features tab also says what each one does
