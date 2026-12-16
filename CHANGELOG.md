@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.2 (2026-12-16)
+
+- Added: Hold email on test sites, with the held email listed under Debugging
+- Added: Use the classic editor, in place of the Classic Editor plugin
+- Added: Hide the ACF field editor on the staging and live sites
+- Added: Limit password guessing
+- Added: Send security headers
+- Changed: Nothing on a site until one of these is switched on
+
 ## 0.2.1 (2026-12-16)
 
 - Added: SVG files are cleaned of scripts as they are uploaded, and refused if they cannot be read. On by default
