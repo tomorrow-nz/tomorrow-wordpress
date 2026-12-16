@@ -17,16 +17,16 @@ PHP 8.4 and WordPress 6.8.
 | Disable application passwords | `disable-application-passwords` | General | Off |
 | Turn off author pages | `block-author-pages` | General | Off |
 | Limit password guessing | `limit-login-attempts` | General | Off |
-| Move the login address | `move-login` | General | Off |
+| Move the login address | `move-login` | General | Off, or on where WPS Hide Login is active |
 | Send security headers | `security-headers` | General | Off |
 | Label test sites in the admin bar | `environment-badge` | General | On |
 | Show the site's own logo on the login screen | `brand-login` | General | Off |
 | Tidy the dashboard | `tidy-dashboard` | General | Off |
 | Hide the ACF field editor | `hide-acf` | General | Off |
-| Hold email on test sites | `hold-test-email` | General | Off |
+| Hold email on local copies | `hold-local-email` | General | Off |
 | Keep only the last 20 revisions of each post | `limit-revisions` | Writing | Off |
 | Remove WordPress's emoji script | `remove-emoji` | Writing | On |
-| Use the classic editor | `classic-editor` | Writing | Off |
+| Use the classic editor | `classic-editor` | Writing | Off, or on where Classic Editor is active |
 | Disable comments | `disable-comments` | Reading | On |
 | Keep test sites out of search engines | `hide-test-sites` | Reading | On |
 | Keep large images at full size | `keep-full-size-images` | Media | Off |
@@ -75,7 +75,7 @@ To stop a bad release spreading, promote the previous version to Early, then to 
 
 ## Adding a feature
 
-Add a class to `src/Features/`, describe it with `#[Feature]`, mark its methods with `#[Hook]`, and list it in `Features::CLASSES`. Its checkbox then appears on the screen named by `page`, in a row shared by everything in the same `group`. New features default to off, so an update never changes how a site behaves. Give the attribute `input: 'Label'` for a text box under the checkbox; read it with `Features::find( 'key' )->value()`.
+Add a class to `src/Features/`, describe it with `#[Feature]`, mark its methods with `#[Hook]`, and list it in `Features::CLASSES`. Its checkbox then appears on the screen named by `page`, in a row shared by everything in the same `group`. New features default to off, so an update never changes how a site behaves. Give the attribute `replaces: 'folder/file.php'` and the feature switches itself on where that plugin is active, and stays on after the plugin is deleted. Give the attribute `input: 'Label'` for a text box under the checkbox; read it with `Features::find( 'key' )->value()`.
 
 ```php
 #[Feature(

@@ -22,6 +22,7 @@ final readonly class Feature {
 		public string $group,
 		public bool $default = false,
 		public ?string $input = null,
+		public ?string $replaces = null,
 	) {}
 
 	public function option(): string {

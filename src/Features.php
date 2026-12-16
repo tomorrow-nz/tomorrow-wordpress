@@ -17,7 +17,7 @@ use Tomorrow\WordPress\Features\HideAcf;
 use Tomorrow\WordPress\Features\HideTestSites;
 use Tomorrow\WordPress\Features\HideUsers;
 use Tomorrow\WordPress\Features\HideVersion;
-use Tomorrow\WordPress\Features\HoldTestEmail;
+use Tomorrow\WordPress\Features\HoldLocalEmail;
 use Tomorrow\WordPress\Features\KeepFullSizeImages;
 use Tomorrow\WordPress\Features\LimitLoginAttempts;
 use Tomorrow\WordPress\Features\LimitRevisions;
@@ -49,7 +49,7 @@ final class Features {
 		BrandLogin::class,
 		TidyDashboard::class,
 		HideAcf::class,
-		HoldTestEmail::class,
+		HoldLocalEmail::class,
 		LimitRevisions::class,
 		RemoveEmoji::class,
 		ClassicEditor::class,
@@ -89,6 +89,8 @@ final class Features {
 			self::$overrides += array_fill_keys( self::BOOTSTRAP, true );
 		}
 
+		array_map( self::takeOver( ... ), self::all() );
+
 		foreach ( array_filter( self::all(), self::isEnabled( ... ) ) as $class => $feature ) {
 			try {
 				Hook::register( new $class() );
@@ -127,6 +129,17 @@ final class Features {
 
 	public static function save( Feature $feature, bool $enabled ): void {
 		update_option( $feature->option(), $enabled ? '1' : '0' );
+	}
+
+	/**
+	 * Switch on a feature whose old plugin is running, and save it, so the feature carries on once that plugin is deleted.
+	 */
+	private static function takeOver( Feature $feature ): void {
+		$running = in_array( $feature->replaces, (array) get_option( 'active_plugins', [] ), true );
+
+		if ( $feature->replaces && $running && null === self::saved( $feature ) ) {
+			self::save( $feature, true );
+		}
 	}
 
 	private static function saved( Feature $feature ): ?bool {

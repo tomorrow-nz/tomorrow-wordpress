@@ -12,13 +12,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 #[Feature(
-	key: 'hold-test-email',
-	label: 'Hold email on test sites',
-	description: 'Local and staging copies keep their email instead of sending it, so a test never reaches a real person. Read it under Settings › Tomorrow® › Debugging. The live site sends as usual.',
+	key: 'hold-local-email',
+	label: 'Hold email on local copies',
+	description: 'A copy of the site on a developer\'s machine keeps its email instead of sending it, so a test never reaches a real person. Read it under Settings › Tomorrow® › Debugging. Staging and the live site send as usual.',
 	page: Page::General,
 	group: 'Email',
 )]
-final class HoldTestEmail {
+final class HoldLocalEmail {
 
 	const OPTION = 'tomorrow_wordpress_held_email';
 
@@ -26,7 +26,7 @@ final class HoldTestEmail {
 
 	#[Hook( 'pre_wp_mail', Hook::LAST )]
 	public function hold( ?bool $sent, array $mail ): ?bool {
-		if ( Environment::Production === Environment::current() ) {
+		if ( Environment::Local !== Environment::current() ) {
 			return $sent;
 		}
 

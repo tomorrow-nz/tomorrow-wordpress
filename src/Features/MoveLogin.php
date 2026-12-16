@@ -2,7 +2,6 @@
 
 namespace Tomorrow\WordPress\Features;
 
-use RuntimeException;
 use Tomorrow\WordPress\Feature;
 use Tomorrow\WordPress\Features;
 use Tomorrow\WordPress\Hook;
@@ -15,10 +14,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 #[Feature(
 	key: 'move-login',
 	label: 'Move the login address',
-	description: 'Signing in moves from /wp-login.php to the address below, and the old address and the dashboard show "not found" to anyone signed out. Left empty, it uses the address from WPS Hide Login, or /login. Remove WPS Hide Login first.',
+	description: 'Signing in moves from /wp-login.php to the address below, and the old address and the dashboard show "not found" to anyone signed out. Left empty, it uses the address from WPS Hide Login, or /login. Takes over from WPS Hide Login, which can then be deleted.',
 	page: Page::General,
 	group: 'Security',
 	input: 'Login address',
+	replaces: 'wps-hide-login/wps-hide-login.php',
 )]
 final class MoveLogin {
 
@@ -32,17 +32,11 @@ final class MoveLogin {
 
 	private const OPEN_TO_VISITORS = [ 'admin-ajax.php', 'admin-post.php' ];
 
-	public function __construct() {
-		if ( defined( 'WPS_HIDE_LOGIN_VERSION' ) ) {
-			throw new RuntimeException( 'WPS Hide Login is still active.' );
-		}
-	}
-
 	#[Hook( 'site_url' )]
 	#[Hook( 'network_site_url' )]
 	#[Hook( 'wp_redirect' )]
 	public function rewrite( string $url ): string {
-		if ( ! str_contains( $url, self::LOGIN ) || str_contains( $url, 'action=postpass' ) ) {
+		if ( self::oldPluginRuns() || ! str_contains( $url, self::LOGIN ) || str_contains( $url, 'action=postpass' ) ) {
 			return $url;
 		}
 
@@ -53,7 +47,7 @@ final class MoveLogin {
 
 	#[Hook( 'wp_loaded' )]
 	public function route(): void {
-		if ( self::isPostPassword() || wp_doing_cron() || defined( 'WP_CLI' ) ) {
+		if ( self::oldPluginRuns() || self::isPostPassword() || wp_doing_cron() || defined( 'WP_CLI' ) ) {
 			return;
 		}
 
@@ -68,6 +62,10 @@ final class MoveLogin {
 
 	#[Hook( 'init' )]
 	public function keepAddressSecret(): void {
+		if ( self::oldPluginRuns() ) {
+			return;
+		}
+
 		remove_action( 'template_redirect', 'wp_redirect_admin_locations', 1000 );
 	}
 
@@ -75,6 +73,13 @@ final class MoveLogin {
 		$chosen = Features::find( self::KEY )->value() ?: (string) get_option( self::OLD_PLUGIN_OPTION, '' );
 
 		return user_trailingslashit( home_url( sanitize_title_with_dashes( $chosen ) ?: self::FALLBACK ) );
+	}
+
+	/**
+	 * WPS Hide Login does the same job with the same address, so it is left to it until it is removed.
+	 */
+	private static function oldPluginRuns(): bool {
+		return defined( 'WPS_HIDE_LOGIN_VERSION' );
 	}
 
 	private static function showLogin(): never {

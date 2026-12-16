@@ -4,7 +4,6 @@ namespace Tomorrow\WordPress\Tests\Unit;
 
 use Brain\Monkey\Functions;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
-use RuntimeException;
 use Tomorrow\WordPress\Features;
 use Tomorrow\WordPress\Features\MoveLogin;
 use Tomorrow\WordPress\Tests\TestCase;
@@ -48,11 +47,9 @@ class MoveLoginTest extends TestCase {
 	}
 
 	#[RunInSeparateProcess]
-	public function test_it_does_not_start_beside_wps_hide_login(): void {
+	public function test_it_leaves_the_work_to_wps_hide_login_while_that_is_running(): void {
 		define( 'WPS_HIDE_LOGIN_VERSION', '1.9.22' );
 
-		$this->expectException( RuntimeException::class );
-
-		new MoveLogin();
+		$this->assertSame( 'https://example.nz/wp-login.php', new MoveLogin()->rewrite( 'https://example.nz/wp-login.php' ) );
 	}
 }

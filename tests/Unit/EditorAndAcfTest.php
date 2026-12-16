@@ -17,7 +17,13 @@ class EditorAndAcfTest extends TestCase {
 	}
 
 	public function test_the_block_editor_is_switched_off(): void {
-		$this->assertFalse( new ClassicEditor()->useClassic() );
+		$this->assertFalse( new ClassicEditor()->useClassic( true ) );
+	}
+
+	public function test_a_site_that_set_classic_editor_to_blocks_keeps_them(): void {
+		$this->options['classic-editor-replace'] = 'block';
+
+		$this->assertTrue( new ClassicEditor()->useClassic( true ) );
 	}
 
 	public function test_acf_field_editing_is_hidden_on_staging_and_live(): void {

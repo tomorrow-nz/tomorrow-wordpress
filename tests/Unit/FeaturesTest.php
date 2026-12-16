@@ -41,6 +41,30 @@ class FeaturesTest extends TestCase {
 		$this->assertSame( Source::Theme, Features::source( $feature ) );
 	}
 
+	public function test_a_feature_takes_over_from_the_plugin_it_replaces_and_stays_on_once_that_is_gone(): void {
+		$feature = Features::find( 'classic-editor' );
+
+		new Features()->start();
+		$this->assertFalse( Features::isEnabled( $feature ) );
+
+		$this->options['active_plugins'] = [ 'classic-editor/classic-editor.php' ];
+		new Features()->start();
+		$this->options['active_plugins'] = [];
+
+		$this->assertTrue( Features::isEnabled( $feature ) );
+		$this->assertSame( Source::Setting, Features::source( $feature ) );
+	}
+
+	public function test_a_feature_someone_switched_off_does_not_take_over(): void {
+		$feature = Features::find( 'move-login' );
+
+		Features::save( $feature, false );
+		$this->options['active_plugins'] = [ 'wps-hide-login/wps-hide-login.php' ];
+		new Features()->start();
+
+		$this->assertFalse( Features::isEnabled( $feature ) );
+	}
+
 	public function test_every_feature_has_its_own_key(): void {
 		$keys = array_column( Features::all(), 'key' );
 

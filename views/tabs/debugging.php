@@ -2,7 +2,7 @@
 
 use Tomorrow\WordPress\ActivityLog;
 use Tomorrow\WordPress\ErrorLog;
-use Tomorrow\WordPress\Features\HoldTestEmail;
+use Tomorrow\WordPress\Features\HoldLocalEmail;
 use Tomorrow\WordPress\Status;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -38,7 +38,7 @@ $format = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 	<p>Nothing yet.</p>
 <?php endif ?>
 
-<?php if ( HoldTestEmail::held() ) : ?>
+<?php if ( HoldLocalEmail::held() ) : ?>
 	<h2>Held email</h2>
 
 	<table class="widefat striped">
@@ -50,7 +50,7 @@ $format = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 			</tr>
 		</thead>
 		<tbody>
-			<?php foreach ( HoldTestEmail::held() as $email ) : ?>
+			<?php foreach ( HoldLocalEmail::held() as $email ) : ?>
 				<tr>
 					<td><?= esc_html( wp_date( $format, $email['time'] ) ) ?></td>
 					<td><?= esc_html( $email['to'] ) ?></td>
