@@ -6,7 +6,6 @@
     "type": "project",
     "require": {
         "php": "^8.4",
-        "anthonybudd/wp_mail": "^2.0",
         "enshrined/svg-sanitize": "^1.1",
         "spatie/opening-hours": "^4.2",
         "timber/timber": "^2.5",

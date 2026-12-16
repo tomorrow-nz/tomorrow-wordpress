@@ -7,18 +7,9 @@
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'dev' => false,
+        'dev' => true,
     ),
     'versions' => array(
-        'anthonybudd/wp_mail' => array(
-            'pretty_version' => 'v2.0',
-            'version' => '2.0.0.0',
-            'reference' => '73fbca77190dfe0af7d40d82eaa7a9f46890d8f0',
-            'type' => 'library',
-            'install_path' => __DIR__ . '/../anthonybudd/wp_mail',
-            'aliases' => array(),
-            'dev_requirement' => false,
-        ),
         'enshrined/svg-sanitize' => array(
             'pretty_version' => '1.1.1',
             'version' => '1.1.1.0',

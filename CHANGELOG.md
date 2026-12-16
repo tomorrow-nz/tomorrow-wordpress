@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Changed: `WP_Mail` is now the plugin's own class, with the same calls, so the anthonybudd/wp_mail package is no longer bundled. HTML is set as the content type only while that email sends
+
 ## 0.2.7 (2026-12-16)
 
 - Added: The plugin says which WordPress it was tested with, so update screens and "View details" show its compatibility along with the WordPress and PHP it needs

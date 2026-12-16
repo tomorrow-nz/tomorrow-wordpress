@@ -4,42 +4,8 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "390a61d93e4492f14c090efe97dbd973",
+    "content-hash": "cdf75d36adc05158ce5477850116d60e",
     "packages": [
-        {
-            "name": "anthonybudd/wp_mail",
-            "version": "v2.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/anthonybudd/WP_Mail.git",
-                "reference": "73fbca77190dfe0af7d40d82eaa7a9f46890d8f0"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/anthonybudd/WP_Mail/zipball/73fbca77190dfe0af7d40d82eaa7a9f46890d8f0",
-                "reference": "73fbca77190dfe0af7d40d82eaa7a9f46890d8f0",
-                "shasum": ""
-            },
-            "type": "library",
-            "autoload": {
-                "files": [
-                    "src/WP_Mail.php"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "authors": [
-                {
-                    "name": "Anthony Budd",
-                    "email": "anthonybudd94@gmail.com"
-                }
-            ],
-            "support": {
-                "issues": "https://github.com/anthonybudd/WP_Mail/issues",
-                "source": "https://github.com/anthonybudd/WP_Mail/tree/v2.0"
-            },
-            "time": "2018-03-10T17:56:17+00:00",
-            "published-time": "2018-03-10T20:49:06+00:00"
-        },
         {
             "name": "enshrined/svg-sanitize",
             "version": "1.1.1",

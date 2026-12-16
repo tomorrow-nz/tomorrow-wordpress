@@ -44,7 +44,7 @@ function rewrite_functions( string $code, string $class, bool $keeps_vendor ): s
 $theme = realpath( $argv[1] ?? '' ) ?: fail( 'Usage: bin/migrate-theme <theme folder> [--dry-run]' );
 
 $composer = read_json( "{$theme}/composer.json" ) ?: fail( 'This theme has no composer.json.' );
-$provided = [ 'tomorrow/wordpress-bootstrap', ...array_column( read_json( dirname( __DIR__ ) . '/lib/composer.lock' )['packages'], 'name' ) ];
+$provided = [ 'tomorrow/wordpress-bootstrap', 'anthonybudd/wp_mail', ...array_column( read_json( dirname( __DIR__ ) . '/lib/composer.lock' )['packages'], 'name' ) ];
 $required = array_filter( array_keys( $composer['require'] ?? [] ), fn ( string $name ): bool => str_contains( $name, '/' ) );
 $own      = array_values( array_diff( $required, $provided ) );
 $moving   = array_values( array_intersect( $required, $provided ) );

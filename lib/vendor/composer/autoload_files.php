@@ -14,5 +14,4 @@ return array(
     'ffecb95d45175fd40f75be8a23b34f90' => $vendorDir . '/twig/twig/src/Resources/debug.php',
     'c7baa00073ee9c61edf148c51917cfb4' => $vendorDir . '/twig/twig/src/Resources/escaper.php',
     'f844ccf1d25df8663951193c3fc307c8' => $vendorDir . '/twig/twig/src/Resources/string_loader.php',
-    'ad1caa44c8b5bb0e72c7cc6d744bea62' => $vendorDir . '/anthonybudd/wp_mail/src/WP_Mail.php',
 );

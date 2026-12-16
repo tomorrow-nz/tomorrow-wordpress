@@ -13,6 +13,8 @@ final class Library {
 
 	private const TIMBER = 'Timber\Timber';
 
+	private const MAIL = 'WP_Mail';
+
 	private const PACKAGES = [ 'timber/timber', 'tomorrow/wordpress-bootstrap' ];
 
 	private static bool $loaded = false;
@@ -24,6 +26,10 @@ final class Library {
 		}
 
 		require_once Plugin::path( 'lib/vendor/autoload.php' );
+
+		if ( ! class_exists( self::MAIL, false ) ) {
+			require_once Plugin::path( 'lib/WP_Mail.php' );
+		}
 
 		Autoloader::register( 'Tomorrow\\', get_template_directory() . '/inc', Plugin::path( 'lib/bootstrap' ) );
 
