@@ -16,7 +16,7 @@ One plugin for every studio site, updating itself from GitHub. It carries site-w
 
 ## State
 
-- 0.2.6 is on Early and Stable. Until a live site has the plugin, releases go to both at once with `--now`; after that Stable waits 24 hours on Early.
+- 0.2.7 is on Early and Stable. Until a live site has the plugin, releases go to both at once with `--now`; after that Stable waits 24 hours on Early.
 - Background updates work locally and on a staging server with the PHP cache on.
 - Seven local themes and one staging site ran the same with and without Composer, and were put back. One staging site has since been moved over for good.
 - No live site has the plugin.
