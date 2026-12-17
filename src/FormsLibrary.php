@@ -17,6 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class FormsLibrary {
 
+	const PACKAGE = 'tomorrow/forms';
+
 	private const PREFIX = 'Tomorrow\\Forms\\';
 
 	private const SOURCE = 'lib/vendor/tomorrow/forms/src';
@@ -26,8 +28,6 @@ final class FormsLibrary {
 	private const ADVANCED_FORMS = 'AF';
 
 	private const OWN_PLUGIN = 'Tomorrow\Forms\Autoloader';
-
-	private const ACF = 'ACF';
 
 	private const ACF_NEEDED = '6.8';
 
@@ -46,7 +46,7 @@ final class FormsLibrary {
 	}
 
 	/**
-	 * A theme that switches the forms off in code keeps its own classes under their namespace.
+	 * A theme that switches the forms off in code gets its own classes under their namespace first. The functions it was given still find theirs.
 	 */
 	#[Hook( 'init', Hook::FIRST )]
 	public function standDown(): void {
@@ -55,8 +55,7 @@ final class FormsLibrary {
 		}
 
 		spl_autoload_unregister( self::$loader );
-
-		self::$loader = null;
+		spl_autoload_register( self::$loader );
 	}
 
 	/**
@@ -86,7 +85,7 @@ final class FormsLibrary {
 	}
 
 	public static function start(): void {
-		if ( self::$started || self::isRunningElsewhere() || ! class_exists( self::ACF ) ) {
+		if ( self::$started || self::isRunningElsewhere() || ! self::canRun() ) {
 			return;
 		}
 
@@ -94,6 +93,10 @@ final class FormsLibrary {
 		Forms::init();
 
 		self::$started = true;
+	}
+
+	public static function isStarted(): bool {
+		return self::$started;
 	}
 
 	public static function stop(): void {

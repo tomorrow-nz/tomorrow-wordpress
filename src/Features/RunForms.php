@@ -34,6 +34,15 @@ final class RunForms implements TakesOver {
 		FormsLibrary::start();
 	}
 
+	#[Hook( 'admin_notices' )]
+	public function warn(): void {
+		if ( FormsLibrary::canRun() || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		printf( '<div class="notice notice-warning"><p>%s</p></div>', esc_html( 'Use Tomorrow Forms is switched on, but the forms are not running: they need ACF Pro 6.8 or later.' ) );
+	}
+
 	/**
 	 * Advanced Forms only goes once someone switches this on and the forms can run, so an update never swaps a site's forms.
 	 */

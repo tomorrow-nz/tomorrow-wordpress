@@ -3,7 +3,9 @@
 namespace Tomorrow\WordPress\Tests\Unit;
 
 use Brain\Monkey\Functions;
+use Closure;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use ReflectionFunction;
 use stdClass;
 use Tomorrow\Forms\Forms;
 use Tomorrow\Forms\Retention\Retention;
@@ -23,13 +25,18 @@ class FormsLibraryTest extends TestCase {
 
 	private const CALLED_ON_START = [ 'add_shortcode' ];
 
-	private const WITHOUT_ACF = [ 'test_forms_start_once_a_theme_that_carries_acf_has_loaded_it' ];
+	private const OTHER_ACF = [
+		'test_forms_start_once_a_theme_that_carries_acf_has_loaded_it' => null,
+		'test_the_forms_stay_off_on_an_acf_pro_too_old_for_them'       => '6.7.2',
+	];
 
 	protected function setUp(): void {
 		parent::setUp();
 
-		if ( ! in_array( $this->name(), self::WITHOUT_ACF, true ) ) {
-			class_alias( stdClass::class, 'ACF' );
+		$acf = array_key_exists( $this->name(), self::OTHER_ACF ) ? self::OTHER_ACF[ $this->name() ] : '6.8.13';
+
+		if ( null !== $acf ) {
+			$this->acfPro( $acf );
 		}
 
 		Functions\stubs( self::CALLED_ON_START );
@@ -61,7 +68,24 @@ class FormsLibraryTest extends TestCase {
 		$this->assertTrue( class_exists( Submission::class ) );
 	}
 
-	public function test_a_theme_that_switches_the_forms_off_in_code_keeps_them_from_starting(): void {
+	public function test_a_theme_that_switches_the_forms_off_in_code_gets_its_own_classes_first(): void {
+		$library = new FormsLibrary();
+
+		Features::save( Features::find( self::KEY ), true );
+		$library->defineSaved();
+		$this->assertSame( 'Tomorrow\\Forms\\', $this->prefix( spl_autoload_functions()[0] ) );
+
+		Features::disable( self::KEY );
+		$library->standDown();
+
+		$loaders = spl_autoload_functions();
+
+		$this->assertNotSame( 'Tomorrow\\Forms\\', $this->prefix( $loaders[0] ) );
+		$this->assertSame( 'Tomorrow\\Forms\\', $this->prefix( end( $loaders ) ) );
+		$this->assertFalse( has_action( 'acf/init', [ Forms::class, 'registerForms' ] ) );
+	}
+
+	public function test_the_functions_a_theme_was_given_still_find_their_classes_once_it_switches_the_forms_off(): void {
 		$library = new FormsLibrary();
 
 		Features::save( Features::find( self::KEY ), true );
@@ -69,7 +93,15 @@ class FormsLibraryTest extends TestCase {
 		Features::disable( self::KEY );
 		$library->standDown();
 
-		$this->assertFalse( class_exists( Submission::class ) );
+		$this->assertTrue( function_exists( self::THEME_FUNCTION ) );
+		$this->assertTrue( class_exists( Submission::class ) );
+	}
+
+	public function test_the_forms_stay_off_on_an_acf_pro_too_old_for_them(): void {
+		$this->started();
+
+		$this->assertFalse( FormsLibrary::isStarted() );
+		$this->assertFalse( has_action( 'acf/init', [ Forms::class, 'registerForms' ] ) );
 	}
 
 	public function test_the_forms_wait_while_advanced_forms_is_still_running(): void {
@@ -104,10 +136,11 @@ class FormsLibraryTest extends TestCase {
 		FormsLibrary::start();
 		$this->assertFalse( has_action( 'acf/init', [ Forms::class, 'registerForms' ] ) );
 
-		class_alias( stdClass::class, 'ACF' );
+		$this->acfPro( '6.8.0' );
 		FormsLibrary::start();
 
 		$this->assertNotFalse( has_action( 'acf/init', [ Forms::class, 'registerForms' ] ) );
+		$this->assertTrue( FormsLibrary::isStarted() );
 	}
 
 	public function test_deactivating_the_plugin_stops_the_daily_clean_up_of_old_entries(): void {
@@ -139,6 +172,16 @@ class FormsLibraryTest extends TestCase {
 
 		$library->switchedOff( 'blogname', 'Old', '' );
 		$library->switchedOff( Features::find( self::KEY )->option(), '0', '1' );
+	}
+
+	private function acfPro( string $version ): void {
+		class_alias( stdClass::class, 'ACF' );
+		define( 'ACF_PRO', true );
+		define( 'ACF_VERSION', $version );
+	}
+
+	private function prefix( mixed $loader ): string {
+		return $loader instanceof Closure ? (string) ( new ReflectionFunction( $loader )->getStaticVariables()['prefix'] ?? '' ) : '';
 	}
 
 	private function started(): FormsLibrary {

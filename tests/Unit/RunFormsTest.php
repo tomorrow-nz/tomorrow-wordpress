@@ -6,6 +6,7 @@ use Brain\Monkey\Functions;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Tomorrow\WordPress\ActivityLog;
 use Tomorrow\WordPress\Features;
+use Tomorrow\WordPress\Features\RunForms;
 use Tomorrow\WordPress\Tests\TestCase;
 
 #[RunTestsInSeparateProcesses]
@@ -44,6 +45,27 @@ class RunFormsTest extends TestCase {
 
 	public function test_advanced_forms_stays_on_an_acf_pro_too_old_for_the_forms(): void {
 		$this->assertSame( [], $this->deactivated( [ self::ADVANCED_FORMS ], acf: '6.7.2' ) );
+	}
+
+	public function test_an_administrator_is_told_when_the_forms_are_on_but_cannot_run(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+		Functions\when( 'esc_html' )->returnArg();
+
+		ob_start();
+		new RunForms()->warn();
+
+		$this->assertStringContainsString( 'Use Tomorrow Forms is switched on, but the forms are not running: they need ACF Pro 6.8 or later.', (string) ob_get_clean() );
+	}
+
+	public function test_nothing_is_said_while_the_forms_can_run(): void {
+		$this->acfPro( '6.8.0' );
+
+		Functions\when( 'current_user_can' )->justReturn( true );
+
+		ob_start();
+		new RunForms()->warn();
+
+		$this->assertSame( '', ob_get_clean() );
 	}
 
 	public function test_a_theme_that_switches_the_forms_on_deactivates_advanced_forms(): void {
