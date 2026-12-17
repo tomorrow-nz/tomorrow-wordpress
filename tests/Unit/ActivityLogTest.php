@@ -2,6 +2,8 @@
 
 namespace Tomorrow\WordPress\Tests\Unit;
 
+use Brain\Monkey\Functions;
+use Error;
 use Tomorrow\WordPress\ActivityLog;
 use Tomorrow\WordPress\Tests\TestCase;
 use Tomorrow\WordPress\Updates\Channel;
@@ -30,6 +32,15 @@ class ActivityLogTest extends TestCase {
 		new ActivityLog()->settingChanged( 'blogname', 'A site', 'Another' );
 		new ActivityLog()->updateRefused( 'http_404', 'Not found' );
 		new ActivityLog()->updated( (object) [], [ 'action' => 'update', 'plugins' => [ 'akismet/akismet.php' ] ] );
+
+		$this->assertSame( [], $this->messages() );
+	}
+
+	public function test_an_option_another_plugin_saves_while_plugins_load_does_not_look_up_the_user(): void {
+		Functions\when( 'wp_get_current_user' )->alias( fn () => throw new Error( 'Call to undefined function wp_get_current_user()' ) );
+
+		new ActivityLog()->settingAdded( '_transient_another_plugin_installed', '1' );
+		new ActivityLog()->settingChanged( '_transient_timeout_another_plugin_installed', 1, 2 );
 
 		$this->assertSame( [], $this->messages() );
 	}

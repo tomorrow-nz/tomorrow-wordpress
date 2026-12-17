@@ -32,7 +32,13 @@ final class ActivityLog {
 	#[Hook( 'updated_option' )]
 	public function settingChanged( string $option, mixed $before, mixed $value ): void {
 		$feature = Features::findByOption( $option );
-		$user    = wp_get_current_user()->user_login ?: 'WP-CLI';
+
+		// Other plugins save options while plugins load, before WordPress can say who is signed in.
+		if ( ! $feature && Channel::OPTION !== $option ) {
+			return;
+		}
+
+		$user = wp_get_current_user()->user_login ?: 'WP-CLI';
 
 		if ( $feature ) {
 			self::write( "{$feature->label}: " . ( $value ? 'on' : 'off' ), $user );
