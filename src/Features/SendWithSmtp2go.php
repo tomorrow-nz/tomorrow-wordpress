@@ -4,6 +4,8 @@ namespace Tomorrow\WordPress\Features;
 
 use PHPMailer\PHPMailer\PHPMailer;
 use Tomorrow\WordPress\ActivityLog;
+use Tomorrow\WordPress\Check;
+use Tomorrow\WordPress\CheckResult;
 use Tomorrow\WordPress\Feature;
 use Tomorrow\WordPress\Features;
 use Tomorrow\WordPress\Field;
@@ -12,6 +14,7 @@ use Tomorrow\WordPress\Hook;
 use Tomorrow\WordPress\Page;
 use Tomorrow\WordPress\Secret;
 use Tomorrow\WordPress\Site;
+use Tomorrow\WordPress\Smtp2go\Key;
 use Tomorrow\WordPress\Smtp2go\Mailer;
 use Tomorrow\WordPress\Smtp2go\OldKey;
 use Tomorrow\WordPress\Smtp2go\Option;
@@ -60,6 +63,8 @@ final class SendWithSmtp2go implements TakesOver {
 	private const CHECK = 'tomorrow_wordpress_smtp2go_sender_';
 
 	private const CHECK_LIFE = 300;
+
+	private const KEY_CHECK = 'tomorrow_wordpress_smtp2go_key_';
 
 	private const OLD_PLUGIN_OPTIONS = [
 		self::FROM_ADDRESS => 'smtp2go_from_address',
@@ -110,6 +115,24 @@ final class SendWithSmtp2go implements TakesOver {
 	#[Hook( 'wp_mail_failed' )]
 	public function noteFailure( object $error ): void {
 		ActivityLog::writeDaily( "An email could not be sent. {$error->get_error_message()}" );
+	}
+
+	/**
+	 * Tell administrators when SMTP2GO will not take email under the site's key, which nothing else shows until an email fails.
+	 */
+	#[Hook( 'admin_notices' )]
+	public function warnOfKey(): void {
+		if ( ! self::hasKey() || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$check = self::keyCheck();
+
+		if ( CheckResult::Failed !== $check->result ) {
+			return;
+		}
+
+		printf( '<div class="notice notice-error"><p>Email is not being sent. %s <a href="%s">Check the key under Settings &rsaquo; Email</a>.</p></div>', esc_html( $check->message ), esc_url( Page::Email->url() ) );
 	}
 
 	/**
@@ -166,6 +189,22 @@ final class SendWithSmtp2go implements TakesOver {
 	 */
 	private static function carried( mixed $theirs ): string {
 		return is_bool( $theirs ) ? ( $theirs ? '1' : '' ) : (string) $theirs;
+	}
+
+	/**
+	 * A key that may send is asked about once an hour, any other answer again within minutes.
+	 */
+	private static function keyCheck(): Check {
+		$name  = self::KEY_CHECK . md5( self::apiKey() );
+		$check = get_transient( $name );
+
+		if ( ! $check instanceof Check ) {
+			$check = Key::check( self::apiKey() );
+
+			set_transient( $name, $check, CheckResult::Passed === $check->result ? HOUR_IN_SECONDS : self::CHECK_LIFE );
+		}
+
+		return $check;
 	}
 
 	/**
