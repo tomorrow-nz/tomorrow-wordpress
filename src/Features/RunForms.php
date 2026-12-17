@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	key: self::KEY,
 	label: 'Use Tomorrow Forms',
 	description: 'Runs the site\'s forms from this plugin.',
-	help: 'Takes over from Advanced Forms, which it deactivates. Forms, entries and theme code stay as they are. Needs ACF Pro.',
+	help: 'Takes over from Advanced Forms, which it deactivates. Forms, entries and theme code stay as they are. Needs ACF Pro 6.8 or later: Advanced Forms stays until the site has it.',
 	page: Page::General,
 	group: 'Forms',
 	replaces: [ 'advanced-forms-pro/advanced-forms.php', 'advanced-forms/advanced-forms.php', 'tomorrow-forms/tomorrow-forms.php' ],
@@ -35,9 +35,9 @@ final class RunForms implements TakesOver {
 	}
 
 	/**
-	 * Advanced Forms only goes once someone switches this on, so an update never swaps a site's forms.
+	 * Advanced Forms only goes once someone switches this on and the forms can run, so an update never swaps a site's forms.
 	 */
 	public static function adopt(): bool {
-		return Features::isEnabled( Features::find( self::KEY ) );
+		return Features::isEnabled( Features::find( self::KEY ) ) && FormsLibrary::canRun();
 	}
 }

@@ -6,7 +6,8 @@ use Brain\Monkey\Functions;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use ReflectionClass;
 use Timber\Timber;
-use Tomorrow\Forms\Autoloader as FormsAutoloader;
+use Tomorrow\Forms\Emails;
+use Tomorrow\Forms\Forms;
 use Tomorrow\Retailer;
 use Tomorrow\Search;
 use Tomorrow\WordPress\Library;
@@ -41,20 +42,17 @@ class LibraryTest extends TestCase {
 		$this->assertStringEndsWith( 'lib/bootstrap/Retailer.php', new ReflectionClass( Retailer::class )->getFileName() );
 	}
 
-	public function test_the_forms_own_plugin_keeps_loading_its_classes_ahead_of_the_copy_carried_here(): void {
-		require Plugin::path( 'lib/vendor/tomorrow/forms/src/Autoloader.php' );
-
-		FormsAutoloader::register();
-
+	public function test_the_packages_do_not_hand_out_the_forms_carried_here(): void {
 		$this->load( dirname( __DIR__ ) . '/fixtures/theme' );
 
-		$this->assertSame( [ FormsAutoloader::class, 'load' ], spl_autoload_functions()[0] );
+		$this->assertFalse( class_exists( Forms::class ) );
+		$this->assertSame( [], array_filter( array_keys( require Plugin::path( 'lib/vendor/composer/autoload_classmap.php' ) ), fn ( string $class ): bool => str_starts_with( $class, 'Tomorrow\\Forms\\' ) ) );
 	}
 
-	public function test_without_the_forms_own_plugin_nothing_is_put_ahead_of_the_packages(): void {
+	public function test_a_themes_own_classes_under_the_forms_namespace_are_its_own(): void {
 		$this->load( dirname( __DIR__ ) . '/fixtures/theme' );
 
-		$this->assertNotContains( [ FormsAutoloader::class, 'load' ], spl_autoload_functions() );
+		$this->assertSame( 'theme', Emails::FROM );
 	}
 
 	public function test_the_plugin_cannot_be_deactivated_once_the_theme_uses_it(): void {

@@ -3,10 +3,12 @@
 namespace Tomorrow\WordPress\Tests\Unit;
 
 use Brain\Monkey\Functions;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Tomorrow\WordPress\ActivityLog;
 use Tomorrow\WordPress\Features;
 use Tomorrow\WordPress\Tests\TestCase;
 
+#[RunTestsInSeparateProcesses]
 class RunFormsTest extends TestCase {
 
 	private const KEY = 'forms';
@@ -36,7 +38,17 @@ class RunFormsTest extends TestCase {
 		$this->assertSame( $plugins, $this->deactivated( $plugins ) );
 	}
 
+	public function test_advanced_forms_stays_on_a_site_without_acf_pro(): void {
+		$this->assertSame( [], $this->deactivated( [ self::ADVANCED_FORMS ], acf: null ) );
+	}
+
+	public function test_advanced_forms_stays_on_an_acf_pro_too_old_for_the_forms(): void {
+		$this->assertSame( [], $this->deactivated( [ self::ADVANCED_FORMS ], acf: '6.7.2' ) );
+	}
+
 	public function test_a_theme_that_switches_the_forms_on_deactivates_advanced_forms(): void {
+		$this->acfPro( '6.8.0' );
+
 		Functions\expect( 'deactivate_plugins' )->once()->with( self::ADVANCED_FORMS );
 
 		Features::enable( self::KEY );
@@ -44,7 +56,16 @@ class RunFormsTest extends TestCase {
 		new Features()->start();
 	}
 
-	private function deactivated( array $active ): array {
+	private function acfPro( string $version ): void {
+		define( 'ACF_PRO', true );
+		define( 'ACF_VERSION', $version );
+	}
+
+	private function deactivated( array $active, ?string $acf = '6.8.13' ): array {
+		if ( null !== $acf ) {
+			$this->acfPro( $acf );
+		}
+
 		$deactivated = [];
 		Functions\when( 'deactivate_plugins' )->alias( function ( string $plugin ) use ( &$deactivated ): void {
 			$deactivated[] = $plugin;

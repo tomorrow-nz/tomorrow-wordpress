@@ -38,6 +38,7 @@ final class Plugin {
 		] );
 
 		register_activation_hook( self::path( self::SLUG . '.php' ), Updater::enableOnce( ... ) );
+		register_deactivation_hook( self::path( self::SLUG . '.php' ), FormsLibrary::stop( ... ) );
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			WP_CLI::add_command( 'tomorrow', Command::class );

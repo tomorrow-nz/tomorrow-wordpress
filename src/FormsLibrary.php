@@ -2,6 +2,8 @@
 
 namespace Tomorrow\WordPress;
 
+use Closure;
+use Composer\Autoload\ClassLoader;
 use Tomorrow\Forms\Forms;
 use Tomorrow\Forms\Retention\Retention;
 use Tomorrow\WordPress\Features\RunForms;
@@ -19,22 +21,42 @@ final class FormsLibrary {
 
 	private const SOURCE = 'lib/vendor/tomorrow/forms/src';
 
+	private const FUNCTIONS = [ 'functions.php', 'compat.php' ];
+
 	private const ADVANCED_FORMS = 'AF';
 
 	private const OWN_PLUGIN = 'Tomorrow\Forms\Autoloader';
 
-	private const OWN_LOADER = [ self::OWN_PLUGIN, 'load' ];
+	private const ACF = 'ACF';
+
+	private const ACF_NEEDED = '6.8';
+
+	private static ?Closure $loader = null;
 
 	private static bool $started = false;
 
 	/**
-	 * Start forms switched on in the settings before the theme loads, so the theme finds their functions.
+	 * Give the theme the functions of forms switched on in the settings before it loads, as Advanced Forms did.
 	 */
 	#[Hook( 'plugins_loaded' )]
-	public function startSaved(): void {
-		if ( Features::isEnabled( Features::find( RunForms::KEY ) ) ) {
-			self::start();
+	public function defineSaved(): void {
+		if ( self::isWanted() && ! self::isRunningElsewhere() ) {
+			self::load();
 		}
+	}
+
+	/**
+	 * A theme that switches the forms off in code keeps its own classes under their namespace.
+	 */
+	#[Hook( 'init', Hook::FIRST )]
+	public function standDown(): void {
+		if ( null === self::$loader || self::isWanted() ) {
+			return;
+		}
+
+		spl_autoload_unregister( self::$loader );
+
+		self::$loader = null;
 	}
 
 	/**
@@ -42,34 +64,58 @@ final class FormsLibrary {
 	 */
 	#[Hook( 'updated_option' )]
 	public function switchedOff( string $option, mixed $old, mixed $new ): void {
-		if ( $new || ! self::$started || Features::find( RunForms::KEY )->option() !== $option ) {
+		if ( $new || Features::find( RunForms::KEY )->option() !== $option ) {
 			return;
 		}
 
-		Retention::unschedule();
+		self::stop();
 	}
 
 	/**
-	 * Put the forms' own plugin back ahead of the packages' autoloader, which would hand it the copy carried here.
+	 * Take the forms out of the packages' autoloader, so a site only meets their classes once it runs them.
 	 */
-	public static function deferToOwnPlugin(): void {
-		if ( ! class_exists( self::OWN_PLUGIN, false ) ) {
-			return;
-		}
+	public static function withhold( ClassLoader $packages ): void {
+		$packages->setPsr4( self::PREFIX, [] );
+	}
 
-		spl_autoload_unregister( self::OWN_LOADER );
-		spl_autoload_register( self::OWN_LOADER, true, true );
+	/**
+	 * Whether the site has the ACF Pro the forms are built on.
+	 */
+	public static function canRun(): bool {
+		return defined( 'ACF_PRO' ) && defined( 'ACF_VERSION' ) && version_compare( ACF_VERSION, self::ACF_NEEDED, '>=' );
 	}
 
 	public static function start(): void {
-		if ( self::$started || self::isRunningElsewhere() ) {
+		if ( self::$started || self::isRunningElsewhere() || ! class_exists( self::ACF ) ) {
 			return;
 		}
 
-		Autoloader::register( self::PREFIX, Plugin::path( self::SOURCE ) );
+		self::load();
 		Forms::init();
 
 		self::$started = true;
+	}
+
+	public static function stop(): void {
+		if ( self::$started ) {
+			Retention::unschedule();
+		}
+	}
+
+	private static function load(): void {
+		if ( null === self::$loader ) {
+			self::$loader = Autoloader::loader( self::PREFIX, Plugin::path( self::SOURCE ) );
+
+			spl_autoload_register( self::$loader, true, true );
+		}
+
+		foreach ( self::FUNCTIONS as $file ) {
+			require_once Plugin::path( self::SOURCE . "/{$file}" );
+		}
+	}
+
+	private static function isWanted(): bool {
+		return Features::isEnabled( Features::find( RunForms::KEY ) );
 	}
 
 	private static function isRunningElsewhere(): bool {
