@@ -710,16 +710,16 @@
         },
         {
             "name": "tomorrow/forms",
-            "version": "v0.20.0",
+            "version": "v0.20.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/tomorrow-nz/tomorrow-forms.git",
-                "reference": "ef68d3143018874b0fac1f343f26eb5344994d64"
+                "reference": "b43d4748adfc52efab19363abe5701aa2b1b3e78"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/tomorrow-nz/tomorrow-forms/zipball/ef68d3143018874b0fac1f343f26eb5344994d64",
-                "reference": "ef68d3143018874b0fac1f343f26eb5344994d64",
+                "url": "https://api.github.com/repos/tomorrow-nz/tomorrow-forms/zipball/b43d4748adfc52efab19363abe5701aa2b1b3e78",
+                "reference": "b43d4748adfc52efab19363abe5701aa2b1b3e78",
                 "shasum": ""
             },
             "require": {
@@ -754,10 +754,10 @@
             ],
             "support": {
                 "issues": "https://github.com/tomorrow-nz/tomorrow-forms/issues",
-                "source": "https://github.com/tomorrow-nz/tomorrow-forms/tree/v0.20.0"
+                "source": "https://github.com/tomorrow-nz/tomorrow-forms/tree/v0.20.1"
             },
-            "time": "2026-12-17T20:25:35+00:00",
-            "published-time": "2026-12-17T20:27:33+00:00"
+            "time": "2026-12-17T20:47:43+00:00",
+            "published-time": "2026-12-17T20:55:55+00:00"
         },
         {
             "name": "twig/twig",

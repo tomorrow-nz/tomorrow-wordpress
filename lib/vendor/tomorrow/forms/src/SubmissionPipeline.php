@@ -3,6 +3,7 @@
 namespace Tomorrow\Forms;
 
 use Tomorrow\Forms\Preview\Preview;
+use Tomorrow\Forms\Retention\EntryFiles;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -69,7 +70,8 @@ final class SubmissionPipeline {
 
 		// A handler that could not save (the entry, an edited post) fails the submission: no notifications go out.
 		if ( $submission->failed() ) {
-			Uploads::discard( $stored );
+			// An entry or post saved before the failure may already hold these files.
+			Uploads::discard( EntryFiles::unused( $stored ) );
 
 			return $submission;
 		}

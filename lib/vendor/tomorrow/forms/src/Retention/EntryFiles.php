@@ -26,6 +26,16 @@ final class EntryFiles {
 
 	private const OPTION_VALUE = 'option_value';
 
+	private const ANSWER_TYPES = [ 'file', 'image', 'gallery' ];
+
+	private const REFERENCE_PREFIX = '_';
+
+	private const UPLOAD_WINDOW = 3600;
+
+	private const LISTINGS = [ 'ids=', 'include=', '"ids":', '"id":', '"mediaId":' ];
+
+	private const LISTED = '/\b(?:ids|include)\s*=\s*["\']?(?:\d+\s*,\s*)*%1$d\b|"ids":\[(?:"?\d+"?\s*,\s*)*"?%1$d\b|"(?:id|mediaId)":"?%1$d\b/';
+
 	/**
 	 * Record the attachments this request's submission stored on the entry it created.
 	 */
@@ -67,10 +77,72 @@ final class EntryFiles {
 		return $deletable;
 	}
 
+	/**
+	 * The attachments nothing saved points to, which is none of them when a lookup fails.
+	 */
+	public static function unused( array $attachment_ids ): array {
+		$attachment_ids = array_values( array_filter( array_map( 'intval', $attachment_ids ) ) );
+
+		if ( ! $attachment_ids ) {
+			return [];
+		}
+
+		return array_values( array_diff( $attachment_ids, self::referenced( $attachment_ids, $attachment_ids ) ) );
+	}
+
 	private static function recorded( int $entry_id ): array {
 		$recorded = get_post_meta( $entry_id, self::META, true );
 
-		return is_array( $recorded ) ? array_filter( array_map( 'intval', $recorded ) ) : [];
+		return is_array( $recorded ) ? array_filter( array_map( 'intval', $recorded ) ) : self::answered( $entry_id );
+	}
+
+	/**
+	 * The files in the answers of an entry saved without a record of its uploads, as another forms plugin left them.
+	 * Only one stored within the hour of the entry counts: an older file was picked from the library, not uploaded.
+	 */
+	private static function answered( int $entry_id ): array {
+		$files = [];
+
+		foreach ( (array) get_post_meta( $entry_id ) as $key => $values ) {
+			if ( ! self::isUploadAnswer( (string) $key, $values[0] ?? null ) ) {
+				continue;
+			}
+
+			$answer = (array) get_post_meta( $entry_id, substr( (string) $key, strlen( self::REFERENCE_PREFIX ) ), true );
+
+			array_push( $files, ...array_map( 'intval', array_filter( $answer, is_numeric( ... ) ) ) );
+		}
+
+		$entry = $files ? get_post( $entry_id ) : null;
+
+		return array_values( array_unique( array_filter( $files, fn( int $attachment_id ): bool => self::arrivedWith( $entry, $attachment_id ) ) ) );
+	}
+
+	/**
+	 * ACF stores the key of an answer's field beside it, under the answer's own name with an underscore in front.
+	 */
+	private static function isUploadAnswer( string $key, mixed $reference ): bool {
+		if ( ! str_starts_with( $key, self::REFERENCE_PREFIX ) || ! is_string( $reference ) || ! str_starts_with( $reference, 'field_' ) ) {
+			return false;
+		}
+
+		$field = acf_get_field( $reference );
+
+		return is_array( $field ) && in_array( $field['type'] ?? '', self::ANSWER_TYPES, true );
+	}
+
+	private static function arrivedWith( ?object $entry, int $attachment_id ): bool {
+		$attachment = $attachment_id > 0 ? get_post( $attachment_id ) : null;
+
+		if ( ! $entry || ! $attachment ) {
+			return false;
+		}
+
+		return abs( self::storedAt( $entry ) - self::storedAt( $attachment ) ) <= self::UPLOAD_WINDOW;
+	}
+
+	private static function storedAt( object $post ): int {
+		return (int) strtotime( "{$post->post_date_gmt} UTC" );
 	}
 
 	/**
@@ -97,7 +169,7 @@ final class EntryFiles {
 				...self::storedValues( 'termmeta', self::META_VALUE, $attachment_ids ),
 				...self::storedValues( 'options', self::OPTION_VALUE, $attachment_ids ),
 			];
-			$placed = array_filter( $attachment_ids, fn( int $attachment_id ): bool => self::isInContent( $attachment_id ) || self::isLinked( $attachment_id, $ignored_posts ) );
+			$placed = array_filter( $attachment_ids, fn( int $attachment_id ): bool => self::isInContent( $attachment_id ) || self::isListed( $attachment_id ) || self::isLinked( $attachment_id, $ignored_posts ) );
 		} catch ( RuntimeException ) {
 			// A lookup that failed proves nothing, so every file is kept.
 			return $attachment_ids;
@@ -121,6 +193,24 @@ final class EntryFiles {
 			'revision',
 			...array_map( fn( string $pattern ): string => '%' . $wpdb->esc_like( $pattern ) . '%', array_values( $patterns ) )
 		) );
+	}
+
+	/**
+	 * Whether any post's content names the file by its ID alone, as a gallery or playlist shortcode and a block's settings do.
+	 */
+	private static function isListed( int $attachment_id ): bool {
+		global $wpdb;
+
+		$likes    = implode( ' OR ', array_fill( 0, count( self::LISTINGS ), 'post_content LIKE %s' ) );
+		$contents = self::found( $wpdb->prepare(
+			"SELECT post_content FROM {$wpdb->posts} WHERE post_type NOT IN (%s, %s) AND post_content LIKE %s AND ( {$likes} )",
+			self::ATTACHMENT,
+			'revision',
+			'%' . $wpdb->esc_like( (string) $attachment_id ) . '%',
+			...array_map( fn( string $listing ): string => '%' . $wpdb->esc_like( $listing ) . '%', self::LISTINGS )
+		) );
+
+		return array_any( $contents, fn( mixed $content ): bool => 1 === preg_match( sprintf( self::LISTED, $attachment_id ), (string) $content ) );
 	}
 
 	/**

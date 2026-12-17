@@ -77,6 +77,13 @@ final class FormRepository {
 	}
 
 	/**
+	 * Whether visitors may be shown the form: one defined in code, or a saved one that is published.
+	 */
+	public static function isLive( Form $form ): bool {
+		return ( self::$registered[ $form->key ] ?? null ) === $form || self::LIVE_STATUS === get_post_status( $form->postId );
+	}
+
+	/**
 	 * The published af_form post holding a key, as af_form_post_from_key() returned it.
 	 */
 	public static function post( string $key ): ?object {

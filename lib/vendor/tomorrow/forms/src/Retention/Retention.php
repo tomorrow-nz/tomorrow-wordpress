@@ -22,6 +22,8 @@ final class Retention {
 
 	const RECURRENCE = 'daily';
 
+	const FIRST_RUN_DELAY = 86400;
+
 	const BATCH = 200;
 
 	const FOLLOW_UP_DELAY = 60;
@@ -46,12 +48,15 @@ final class Retention {
 		return $form;
 	}
 
+	/**
+	 * The first clean-up waits a day, so a site whose entries are older than the period can set its own first.
+	 */
 	public static function schedule(): void {
 		if ( wp_next_scheduled( self::CRON_HOOK ) ) {
 			return;
 		}
 
-		wp_schedule_event( time(), self::RECURRENCE, self::CRON_HOOK );
+		wp_schedule_event( time() + self::FIRST_RUN_DELAY, self::RECURRENCE, self::CRON_HOOK );
 	}
 
 	public static function unschedule(): void {

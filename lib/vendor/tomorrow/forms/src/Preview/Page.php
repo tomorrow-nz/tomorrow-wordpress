@@ -128,7 +128,7 @@ final class Page {
 
 		wp_enqueue_style( self::STYLE_HANDLE, Forms::url( self::STYLE_PATH ), [], (string) filemtime( Forms::path( self::STYLE_PATH ) ) );
 
-		self::$html = Renderer::render( $form->postId );
+		self::$html = Renderer::preview( $form );
 
 		add_filter( 'pre_get_document_title', [ self::class, 'title' ] );
 		add_action( 'wp_footer', [ self::class, 'printBanner' ] );

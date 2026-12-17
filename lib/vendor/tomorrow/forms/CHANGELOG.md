@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.20.1 (2026-12-18)
+
+- Changed: The first clean-up of old entries runs a day after the forms start, leaving time to set "Delete entries after" on a site that already holds older entries
+- Changed: An embed renders a saved form only while it is published; a drafted or binned form embedded by its ID prints nothing. The preview page still shows a draft
+- Fixed: An expired entry's upload was deleted while a gallery or playlist shortcode, or a block's settings, still listed the file by its ID
+- Fixed: An expired entry saved by Advanced Forms was deleted without the files uploaded with it
+- Fixed: A required answer shown only when a file in the same group is uploaded was not asked for
+- Fixed: An error a theme added late in `af/form/submission` deleted the uploads the saved entry or post already pointed to
+
 ## 0.20.0 (2026-12-18)
 
 - Changed: Entries older than 90 days are now deleted, with the files uploaded with them, on a site whose "Delete entries after" setting is blank. Enter 0 there, or on a form's Entries tab, to keep entries forever

@@ -33,15 +33,15 @@ final class Validator {
 	public static function validate( Submission $submission, array $uploads = [] ): void {
 		acf_reset_validation_errors();
 
-		foreach ( array_filter( Nested::flat( $submission->fields ), self::takesInput( ... ) ) as $field ) {
+		foreach ( array_filter( Nested::flat( $submission->fields, [], $uploads ), self::takesInput( ... ) ) as $field ) {
 			self::validateField( $submission, $field, $uploads[ $field['key'] ] ?? $uploads[ Nested::inputName( $field ) ] ?? null );
 		}
 
-		self::collectAcfErrors( $submission );
+		self::collectAcfErrors( $submission, $uploads );
 
 		Hooks::action( self::VALIDATE_HOOK, $submission->form, $submission->form->toArray(), $submission->args );
 
-		self::collectAcfErrors( $submission );
+		self::collectAcfErrors( $submission, $uploads );
 	}
 
 	/**
@@ -201,8 +201,8 @@ final class Validator {
 	/**
 	 * ACF keys its errors by input name; anything not tied to a submitted field becomes a form-level error.
 	 */
-	private static function collectAcfErrors( Submission $submission ): void {
-		$fields = Nested::flat( $submission->fields );
+	private static function collectAcfErrors( Submission $submission, array $uploads ): void {
+		$fields = Nested::flat( $submission->fields, [], $uploads );
 		$known  = array_combine( array_map( Nested::inputName( ... ), $fields ), array_column( $fields, Nested::ERROR_KEY ) );
 
 		foreach ( acf_get_validation_errors() ?: [] as $error ) {

@@ -22,11 +22,11 @@ final class Nested {
 	 * A sub-field in a row is addressed as repeater/row/sub-field, which is how the browser finds it again.
 	 * Given what was posted, the inputs in a row are named with the row's own key, as the form printed them.
 	 */
-	public static function flat( array $fields, array $posted = [] ): array {
+	public static function flat( array $fields, array $posted = [], array $uploads = [] ): array {
 		$flat = [];
 
 		foreach ( $fields as $field ) {
-			array_push( $flat, ...self::walk( [ $field ], '', $field['key'], [], $posted ) );
+			array_push( $flat, ...self::walk( [ $field ], '', $field['key'], [], $posted, $uploads ) );
 		}
 
 		return $flat;
@@ -39,7 +39,7 @@ final class Nested {
 	/**
 	 * The path is the keys from the top-level field down, kept only while every step is a group.
 	 */
-	private static function walk( array $fields, string $scope, string $root, ?array $path, array $posted ): array {
+	private static function walk( array $fields, string $scope, string $root, ?array $path, array $posted, array $uploads = [] ): array {
 		$flat = [];
 
 		foreach ( $fields as $field ) {
@@ -52,7 +52,7 @@ final class Nested {
 			] + $field;
 
 			if ( FieldType::Group->value === $field['type'] ) {
-				array_push( $flat, ...self::walk( Groups::submitted( $field ), $scope, $root, $here, $own ) );
+				array_push( $flat, ...self::walk( Groups::submitted( $field, $uploads ), $scope, $root, $here, $own, $uploads ) );
 			}
 
 			if ( FieldType::Repeater->value !== $field['type'] ) {

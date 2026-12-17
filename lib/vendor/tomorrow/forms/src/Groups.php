@@ -71,21 +71,15 @@ final class Groups {
 	 * A file still being uploaded has no value yet, and counts as filled in for the sub-fields that depend on it.
 	 */
 	public static function storable( array $group, mixed $posted, array $uploads = [] ): array {
-		$posted  = is_array( $posted ) ? $posted : [];
-		$fields  = self::subFields( $group );
-		$inputs  = [];
-		$pending = [];
+		$posted = is_array( $posted ) ? $posted : [];
+		$fields = self::subFields( $group );
+		$inputs = [];
 
 		foreach ( $fields as $field ) {
 			$inputs[ $field['key'] ] = SubmissionFactory::storable( $field, $posted[ $field['key'] ] ?? null, $uploads );
-			$upload                  = $uploads[ Nested::inputName( $field ) ] ?? null;
-
-			if ( null !== $upload ) {
-				$pending[ $field['key'] ] = $upload['name'];
-			}
 		}
 
-		foreach ( Conditions::shown( $fields, $pending + $inputs ) as $key => $shown ) {
+		foreach ( Conditions::shown( $fields, self::pending( $fields, $uploads ) + $inputs ) as $key => $shown ) {
 			$inputs[ $key ] = $shown ? $inputs[ $key ] : '';
 		}
 
@@ -93,17 +87,34 @@ final class Groups {
 	}
 
 	/**
-	 * The sub-fields a submitted group shows, each carrying its own posted input.
+	 * The sub-fields a submitted group shows, each carrying its own posted input. A file still being uploaded counts as filled in.
 	 */
-	public static function submitted( array $group ): array {
+	public static function submitted( array $group, array $uploads = [] ): array {
 		$inputs = (array) ( $group['_input'] ?? [] );
 		$fields = self::subFields( $group );
-		$shown  = Conditions::shown( $fields, $inputs );
+		$shown  = Conditions::shown( $fields, self::pending( $fields, $uploads ) + $inputs );
 
 		return array_map(
 			fn ( array $field ): array => [ '_input' => $inputs[ $field['key'] ] ?? '' ] + $field,
 			array_values( array_filter( $fields, fn ( array $field ): bool => $shown[ $field['key'] ] ) )
 		);
+	}
+
+	/**
+	 * The names of the files still being uploaded into these sub-fields, by sub-field key.
+	 */
+	private static function pending( array $fields, array $uploads ): array {
+		$pending = [];
+
+		foreach ( $fields as $field ) {
+			$upload = $uploads[ Nested::inputName( $field ) ] ?? null;
+
+			if ( null !== $upload ) {
+				$pending[ $field['key'] ] = $upload['name'];
+			}
+		}
+
+		return $pending;
 	}
 
 	private static function isInRow( array $group ): bool {

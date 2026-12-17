@@ -83,10 +83,21 @@ final class Renderer {
 	public static function render( string|int $form, array $args = [] ): string {
 		$form = FormRepository::find( $form );
 
-		if ( ! $form ) {
+		if ( ! $form || ! FormRepository::isLive( $form ) ) {
 			return '';
 		}
 
+		return self::form( $form, $args );
+	}
+
+	/**
+	 * Render a form whatever its status, for the preview page an editor has been let into.
+	 */
+	public static function preview( Form $form ): string {
+		return self::form( $form, [] );
+	}
+
+	private static function form( Form $form, array $args ): string {
 		self::enqueue();
 
 		$form = Form::fromArray( Hooks::filter( 'af/form/before_render', $form, $form->toArray(), $args ) ) ?? $form;
