@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 (2026-12-18)
+
+- Fixed: A file added to an email without saying how it is shown was left off emails sent through SMTP2GO since 0.4.0
+- Fixed: With the forms switched on in the settings, a theme that switches them off in code could get the plugin's class where it has one of its own under the same name
+
 ## 0.5.0 (2026-12-18)
 
 - Added: Two choices under Send email through SMTP2GO, both carried over from the SMTP2GO plugin. One sends every email from the From address in the settings, keeping the name it was sent under and pointing replies at the address it named. The other hands each email over without waiting for SMTP2GO to check it
@@ -9,7 +14,7 @@
 
 ## 0.4.0 (2026-12-18)
 
-- Added: Use Tomorrow Forms, a switch on Settings › General that runs the site's forms from this plugin in place of Advanced Forms and deactivates that plugin. Forms, entries, settings and theme code carry over, and switching it off brings Advanced Forms back
+- Added: Use Tomorrow Forms, a switch on Settings › General that runs the site's forms from this plugin in place of Advanced Forms and deactivates that plugin. Forms, entries, settings and theme code carry over. Switching it off stops the forms: Advanced Forms stays deactivated until someone activates it again
 - Added: Tomorrow Forms 0.20 in the bundled packages, which keeps what themes built on Advanced Forms lean on: its AJAX address, uploads, validation filters, error markup and the parts of ACF's script they call
 - Added: With the forms switched on, entries older than 90 days are deleted each day with their uploads, those Advanced Forms saved included. Forms › Settings › Privacy sets another limit, or 0 to keep them forever
 - Fixed: On a post type nobody had dragged into order, a list asking for oldest first came out newest first
