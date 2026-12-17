@@ -199,7 +199,10 @@ wp plugin get tomorrow-wordpress --field=version
 wp cron event list --fields=hook,next_run_relative | grep expire_entries
 ```
 
-Below 0.5.2 there is no grace: update the plugin first. A clean-up already listed keeps its own time and is not pushed back, so remove it (`wp cron event delete tomorrow/forms/expire_entries`) and the switch schedules a fresh one a day out. Then switch on, set the limit to what was agreed at once, and confirm it saved.
+Below 0.5.2 there is no grace: update the plugin first. A clean-up already listed keeps its own time and is not pushed back. What to do about one depends on who scheduled it:
+
+- **The old standalone `tomorrow-forms` plugin is active** (`wp plugin is-active tomorrow-forms`): do not delete the event. That plugin schedules a new one for straight away on the next page load. Its forms are already running, so set the limit under Forms › Settings › Privacy first, confirm it saved, and only then switch on.
+- **It is not active** and an event is left over: remove it (`wp cron event delete tomorrow/forms/expire_entries`), and the switch schedules a fresh one a day out. Then switch on, set the limit to what was agreed at once, and confirm it saved.
 
 **Check the theme for a namespace clash first.** The forms' classes are `Tomorrow\Forms\*`, and some themes keep their own classes in `inc/Forms/` under the same namespace. With the switch off the theme's classes are its own. With it on, a theme class that has taken a name the forms use makes them stand down: Advanced Forms stays active and a notice names the class, so the switch does nothing until that class moves.
 
