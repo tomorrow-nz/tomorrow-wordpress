@@ -26,6 +26,10 @@ final class Mailer extends PHPMailer {
 
 	private const WORDPRESS_DEFAULT = 'WordPress';
 
+	private const ATTACHED = 'attachment';
+
+	private const EMBEDDED = 'inline';
+
 	private string $key = '';
 
 	private string $address = '';
@@ -69,9 +73,17 @@ final class Mailer extends PHPMailer {
 			'subject'        => $this->Subject,
 			'html_body'      => $html ? $this->Body : '',
 			'text_body'      => $html ? $this->AltBody : $this->Body,
-			'custom_headers' => array_map( self::replyTo( ... ), array_values( $this->getReplyToAddresses() ) ),
-			'attachments'    => array_map( self::attachment( ... ), $this->getAttachments() ),
+			'custom_headers' => self::replyTo( array_values( $this->getReplyToAddresses() ) ),
+			'attachments'    => array_map( self::attachment( ... ), $this->filed( self::ATTACHED ) ),
+			'inlines'        => array_map( self::inline( ... ), $this->filed( self::EMBEDDED ) ),
 		] );
+	}
+
+	/**
+	 * @return array[] The files PHPMailer holds as attachments, or as images the email's HTML shows by content ID.
+	 */
+	private function filed( string $disposition ): array {
+		return array_values( array_filter( $this->getAttachments(), fn ( array $attachment ): bool => $disposition === $attachment[6] ) );
 	}
 
 	/**
@@ -92,8 +104,15 @@ final class Mailer extends PHPMailer {
 		return '' === $name ? $email : sprintf( '"%s" <%s>', addcslashes( $name, '"\\' ), $email );
 	}
 
-	private static function replyTo( array $address ): array {
-		return [ 'header' => 'Reply-To', 'value' => self::format( $address ) ];
+	/**
+	 * An email takes one Reply-To header, however many addresses it names.
+	 */
+	private static function replyTo( array $addresses ): array {
+		if ( ! $addresses ) {
+			return [];
+		}
+
+		return [ [ 'header' => 'Reply-To', 'value' => implode( ', ', array_map( self::format( ... ), $addresses ) ) ] ];
 	}
 
 	private static function attachment( array $attachment ): array {
@@ -104,6 +123,13 @@ final class Mailer extends PHPMailer {
 			'fileblob' => base64_encode( $inline ? $source : (string) file_get_contents( $source ) ),
 			'mimetype' => $type,
 		];
+	}
+
+	/**
+	 * SMTP2GO matches an inline file to the HTML by its name, so it goes under its content ID.
+	 */
+	private static function inline( array $attachment ): array {
+		return [ 'filename' => $attachment[7] ] + self::attachment( $attachment );
 	}
 
 	/**

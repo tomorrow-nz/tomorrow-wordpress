@@ -80,6 +80,34 @@ class Smtp2goTest extends TestCase {
 		], $this->request['body'] );
 	}
 
+	public function test_an_image_embedded_in_the_email_is_sent_inline_under_its_content_id(): void {
+		$mailer = $this->mailer();
+		$mailer->addAddress( 'julie@example.nz' );
+		$mailer->addStringEmbeddedImage( 'PNG', 'logo', 'logo.png', 'base64', 'image/png' );
+		$mailer->addStringAttachment( 'PDF', 'quote.pdf', 'base64', 'application/pdf' );
+		$mailer->isHTML( true );
+		$mailer->Subject = 'New enquiry';
+		$mailer->Body    = '<img src="cid:logo">';
+
+		$mailer->send();
+
+		$this->assertSame( [ [ 'filename' => 'logo', 'fileblob' => base64_encode( 'PNG' ), 'mimetype' => 'image/png' ] ], $this->request['body']['inlines'] );
+		$this->assertSame( [ [ 'filename' => 'quote.pdf', 'fileblob' => base64_encode( 'PDF' ), 'mimetype' => 'application/pdf' ] ], $this->request['body']['attachments'] );
+	}
+
+	public function test_several_reply_to_addresses_share_one_header(): void {
+		$mailer = $this->mailer();
+		$mailer->addAddress( 'julie@example.nz' );
+		$mailer->addReplyTo( 'visitor@example.nz', 'A Visitor' );
+		$mailer->addReplyTo( 'office@example.nz' );
+		$mailer->Subject = 'New enquiry';
+		$mailer->Body    = 'Hello';
+
+		$mailer->send();
+
+		$this->assertSame( [ [ 'header' => 'Reply-To', 'value' => '"A Visitor" <visitor@example.nz>, office@example.nz' ] ], $this->request['body']['custom_headers'] );
+	}
+
 	public function test_a_plain_email_from_wordpress_itself_goes_out_as_the_sender_in_the_settings(): void {
 		$mailer = $this->mailer();
 		$mailer->setFrom( 'wordpress@example.nz', 'WordPress' );
