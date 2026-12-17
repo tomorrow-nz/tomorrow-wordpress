@@ -3,6 +3,7 @@
 namespace Tomorrow\WordPress;
 
 use Tomorrow\Forms\Forms;
+use Tomorrow\Forms\Retention\Retention;
 use Tomorrow\WordPress\Features\RunForms;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -32,6 +33,18 @@ final class FormsLibrary {
 		if ( Features::isEnabled( Features::find( RunForms::KEY ) ) ) {
 			self::start();
 		}
+	}
+
+	/**
+	 * Stop the daily clean-up of old entries when the forms are switched off, as deactivating their plugin did.
+	 */
+	#[Hook( 'updated_option' )]
+	public function switchedOff( string $option, mixed $old, mixed $new ): void {
+		if ( $new || ! self::$started || Features::find( RunForms::KEY )->option() !== $option ) {
+			return;
+		}
+
+		Retention::unschedule();
 	}
 
 	public static function start(): void {

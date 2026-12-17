@@ -6,6 +6,7 @@ use Brain\Monkey\Functions;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use stdClass;
 use Tomorrow\Forms\Forms;
+use Tomorrow\Forms\Retention\Retention;
 use Tomorrow\WordPress\Features;
 use Tomorrow\WordPress\Features\RunForms;
 use Tomorrow\WordPress\FormsLibrary;
@@ -74,5 +75,31 @@ class FormsLibraryTest extends TestCase {
 		new RunForms()->start();
 
 		$this->assertTrue( function_exists( self::THEME_FUNCTION ) );
+	}
+
+	public function test_switching_the_forms_off_stops_the_daily_clean_up_of_old_entries(): void {
+		$library = $this->started();
+
+		Functions\expect( 'wp_clear_scheduled_hook' )->once()->with( Retention::CRON_HOOK );
+
+		$library->switchedOff( Features::find( self::KEY )->option(), '1', '0' );
+	}
+
+	public function test_other_settings_and_switching_the_forms_on_leave_the_clean_up_alone(): void {
+		$library = $this->started();
+
+		Functions\expect( 'wp_clear_scheduled_hook' )->never();
+
+		$library->switchedOff( 'blogname', 'Old', '' );
+		$library->switchedOff( Features::find( self::KEY )->option(), '0', '1' );
+	}
+
+	private function started(): FormsLibrary {
+		$library = new FormsLibrary();
+
+		Features::save( Features::find( self::KEY ), true );
+		$library->startSaved();
+
+		return $library;
 	}
 }
