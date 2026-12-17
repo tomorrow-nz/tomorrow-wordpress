@@ -5,6 +5,7 @@ namespace Tomorrow\WordPress\Tests\Unit;
 use Brain\Monkey\Functions;
 use PHPMailer\PHPMailer\Exception;
 use ReflectionMethod;
+use stdClass;
 use Tomorrow\WordPress\ActivityLog;
 use Tomorrow\WordPress\Features;
 use Tomorrow\WordPress\Features\SendWithSmtp2go;
@@ -228,19 +229,41 @@ class Smtp2goTest extends TestCase {
 	}
 
 	public function test_an_email_that_could_not_reach_smtp2go_is_tried_once_more(): void {
-		$attempts = 0;
+		foreach ( [ 'cURL error 6: Could not resolve host: api.smtp2go.com', 'cURL error 7: Failed to connect to api.smtp2go.com port 443' ] as $failure ) {
+			$attempts = $this->attempts( $failure, [] );
 
-		Functions\when( 'is_wp_error' )->alias( fn ( mixed $response ): bool => 'unreachable' === $response );
-		Functions\when( 'wp_remote_post' )->alias( function () use ( &$attempts ): mixed {
-			return 1 === ++$attempts ? 'unreachable' : [];
-		} );
+			$mailer = $this->mailer();
+			$mailer->addAddress( 'julie@example.nz' );
+			$mailer->Body = 'Hello';
 
-		$mailer = $this->mailer();
-		$mailer->addAddress( 'julie@example.nz' );
-		$mailer->Body = 'Hello';
+			$this->assertTrue( $mailer->send() );
+			$this->assertSame( 2, $attempts->count );
+		}
+	}
 
-		$this->assertTrue( $mailer->send() );
-		$this->assertSame( 2, $attempts );
+	public function test_an_email_smtp2go_may_have_taken_is_not_sent_again(): void {
+		$failures = [
+			'cURL error 28: Operation timed out after 15001 milliseconds with 0 bytes received',
+			'cURL error 52: Empty reply from server',
+			'cURL error 56: Recv failure: Connection reset by peer',
+		];
+
+		foreach ( $failures as $failure ) {
+			$attempts = $this->attempts( $failure, $failure );
+
+			$mailer = $this->mailer();
+			$mailer->addAddress( 'julie@example.nz' );
+			$mailer->Body = 'Hello';
+
+			try {
+				$mailer->send();
+				$this->fail( 'The email was reported as sent.' );
+			} catch ( Exception $exception ) {
+				$this->assertStringContainsString( $failure, $exception->getMessage() );
+			}
+
+			$this->assertSame( 1, $attempts->count );
+		}
 	}
 
 	public function test_an_email_smtp2go_refused_is_not_sent_again(): void {
@@ -428,6 +451,28 @@ class Smtp2goTest extends TestCase {
 		new Features()->start();
 
 		$this->assertFalse( Features::isEnabled( Features::find( 'smtp2go' ) ) );
+	}
+
+	/**
+	 * Counts the sends, the first of which fails the way WordPress reports it, and the next gets this answer.
+	 */
+	private function attempts( string $failure, mixed $next ): stdClass {
+		$attempts = (object) [ 'count' => 0 ];
+		$error    = new class( $failure ) {
+
+			public function __construct( private string $message ) {}
+
+			public function get_error_message(): string {
+				return $this->message;
+			}
+		};
+
+		Functions\when( 'is_wp_error' )->alias( fn ( mixed $response ): bool => is_object( $response ) );
+		Functions\when( 'wp_remote_post' )->alias( function () use ( $attempts, $error, $next ): mixed {
+			return 1 === ++$attempts->count || is_string( $next ) ? $error : $next;
+		} );
+
+		return $attempts;
 	}
 
 	private function mailer(): Mailer {

@@ -26,6 +26,8 @@ final class Mailer extends PHPMailer {
 
 	private const WORDPRESS_DEFAULT = 'WordPress';
 
+	private const NEVER_CONNECTED = [ 'cURL error 6:', 'cURL error 7:' ];
+
 	private const ATTACHED = 'attachment';
 
 	private const EMBEDDED = 'inline';
@@ -64,8 +66,7 @@ final class Mailer extends PHPMailer {
 
 		$response = wp_remote_post( self::ENDPOINT, $request );
 
-		// Only a connection that failed is tried again: SMTP2GO never saw the email, so it cannot go out twice.
-		if ( is_wp_error( $response ) ) {
+		if ( self::neverLeft( $response ) ) {
 			$response = wp_remote_post( self::ENDPOINT, $request );
 		}
 
@@ -169,6 +170,19 @@ final class Mailer extends PHPMailer {
 	/**
 	 * Why SMTP2GO or the connection to it turned the email down, or nothing if it was taken.
 	 */
+	/**
+	 * Only a host not found or a connection refused is sure to have sent nothing. After any other failure SMTP2GO may hold the email.
+	 */
+	private static function neverLeft( mixed $response ): bool {
+		if ( ! is_wp_error( $response ) ) {
+			return false;
+		}
+
+		$message = $response->get_error_message();
+
+		return array_any( self::NEVER_CONNECTED, fn ( string $failure ): bool => str_starts_with( $message, $failure ) );
+	}
+
 	private static function refusal( mixed $response ): string {
 		if ( is_wp_error( $response ) ) {
 			return $response->get_error_message();
