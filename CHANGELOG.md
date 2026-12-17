@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.3 (2026-12-18)
+
+- Changed: Tomorrow Forms 0.20.2 in the bundled packages. A file in an entry saved by Advanced Forms is deleted with the entry only when it is certain the submission uploaded it; any other file stays in the media library
+- Changed: A failed send through SMTP2GO is tried again only when the host was not found or the connection was refused, so an email SMTP2GO may already hold is not sent twice
+- Fixed: The forms stay off, and say why, on a site whose theme has loaded its own class under a name the forms use. Every request failed there before
+- Fixed: With Force From on, an email that gave only a From address lost it without a Reply-To
+- Fixed: A fault or a rate limit at SMTP2GO was reported as the site's API key being turned down
+- Fixed: An expired entry's upload was deleted while a gallery, playlist or block still listed the file in a spelling WordPress accepts
+- Fixed: A required file shown only when another file in the same group is uploaded was reported missing when both were sent together
+
 ## 0.5.2 (2026-12-18)
 
 - Changed: Tomorrow Forms 0.20.1 in the bundled packages. The first clean-up of old entries waits a day after the forms are switched on, leaving time to set another limit under Forms › Settings › Privacy
