@@ -39,6 +39,11 @@ class RunFormsTest extends TestCase {
 		$this->assertSame( $plugins, $this->deactivated( $plugins ) );
 	}
 
+	public function test_gravity_forms_is_never_deactivated(): void {
+		$this->assertSame( [], $this->deactivated( [ 'gravityforms/gravityforms.php' ] ) );
+		$this->assertNotContains( 'gravityforms/gravityforms.php', Features::find( self::KEY )->replaces );
+	}
+
 	public function test_advanced_forms_stays_on_a_site_without_acf_pro(): void {
 		$this->assertSame( [], $this->deactivated( [ self::ADVANCED_FORMS ], acf: null ) );
 	}
