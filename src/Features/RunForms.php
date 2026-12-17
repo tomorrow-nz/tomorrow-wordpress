@@ -36,17 +36,29 @@ final class RunForms implements TakesOver {
 
 	#[Hook( 'admin_notices' )]
 	public function warn(): void {
-		if ( FormsLibrary::canRun() || ! current_user_can( 'manage_options' ) ) {
+		$obstacle = self::obstacle();
+
+		if ( '' === $obstacle || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 
-		printf( '<div class="notice notice-warning"><p>%s</p></div>', esc_html( 'Use Tomorrow Forms is switched on, but the forms are not running: they need ACF Pro 6.8 or later.' ) );
+		printf( '<div class="notice notice-warning"><p>%s</p></div>', esc_html( "Use Tomorrow Forms is switched on, but the forms are not running: {$obstacle}" ) );
 	}
 
 	/**
 	 * Advanced Forms only goes once someone switches this on and the forms can run, so an update never swaps a site's forms.
 	 */
 	public static function adopt(): bool {
-		return Features::isEnabled( Features::find( self::KEY ) ) && FormsLibrary::canRun();
+		return Features::isEnabled( Features::find( self::KEY ) ) && '' === self::obstacle();
+	}
+
+	private static function obstacle(): string {
+		if ( ! FormsLibrary::canRun() ) {
+			return 'they need ACF Pro 6.8 or later.';
+		}
+
+		$clash = FormsLibrary::clash();
+
+		return '' === $clash ? '' : "the theme has its own {$clash} class. Give it another name, or switch the forms off.";
 	}
 }

@@ -4,7 +4,9 @@ namespace Tomorrow\WordPress\Tests\Unit;
 
 use Brain\Monkey\Functions;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Tomorrow\Forms\Emails;
 use Tomorrow\WordPress\ActivityLog;
+use Tomorrow\WordPress\Autoloader;
 use Tomorrow\WordPress\Features;
 use Tomorrow\WordPress\Features\RunForms;
 use Tomorrow\WordPress\Tests\TestCase;
@@ -62,6 +64,25 @@ class RunFormsTest extends TestCase {
 		$this->assertStringContainsString( 'Use Tomorrow Forms is switched on, but the forms are not running: they need ACF Pro 6.8 or later.', (string) ob_get_clean() );
 	}
 
+	public function test_advanced_forms_stays_while_the_theme_has_a_class_under_the_forms_name(): void {
+		$this->themeClass();
+
+		$this->assertSame( [], $this->deactivated( [ self::ADVANCED_FORMS ] ) );
+	}
+
+	public function test_an_administrator_is_told_which_class_of_the_theme_stops_the_forms(): void {
+		$this->acfPro( '6.8.0' );
+		$this->themeClass();
+
+		Functions\when( 'current_user_can' )->justReturn( true );
+		Functions\when( 'esc_html' )->returnArg();
+
+		ob_start();
+		new RunForms()->warn();
+
+		$this->assertStringContainsString( 'Use Tomorrow Forms is switched on, but the forms are not running: the theme has its own Tomorrow\\Forms\\Emails class.', (string) ob_get_clean() );
+	}
+
 	public function test_nothing_is_said_while_the_forms_can_run(): void {
 		$this->acfPro( '6.8.0' );
 
@@ -81,6 +102,11 @@ class RunFormsTest extends TestCase {
 		Features::enable( self::KEY );
 		$this->options['active_plugins'] = [ self::ADVANCED_FORMS ];
 		new Features()->start();
+	}
+
+	private function themeClass(): void {
+		spl_autoload_register( Autoloader::loader( 'Tomorrow\\', dirname( __DIR__ ) . '/fixtures/theme/inc' ), true, true );
+		class_exists( Emails::class );
 	}
 
 	private function acfPro( string $version ): void {

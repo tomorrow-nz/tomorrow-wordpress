@@ -4,6 +4,7 @@ namespace Tomorrow\WordPress;
 
 use Closure;
 use Composer\Autoload\ClassLoader;
+use ReflectionClass;
 use Tomorrow\Forms\Forms;
 use Tomorrow\Forms\Retention\Retention;
 use Tomorrow\WordPress\Features\RunForms;
@@ -71,8 +72,17 @@ final class FormsLibrary {
 		return defined( 'ACF_PRO' ) && defined( 'ACF_VERSION' ) && version_compare( ACF_VERSION, self::ACF_NEEDED, '>=' );
 	}
 
+	/**
+	 * The first class a theme has loaded under a name the forms use, which PHP will not let them load again.
+	 */
+	public static function clash(): string {
+		$declared = array_merge( get_declared_classes(), get_declared_interfaces(), get_declared_traits() );
+
+		return array_find( $declared, self::isTaken( ... ) ) ?? '';
+	}
+
 	public static function start(): void {
-		if ( self::$started || self::isRunningElsewhere() || ! self::canRun() ) {
+		if ( self::$started || self::isRunningElsewhere() || ! self::canRun() || '' !== self::clash() ) {
 			return;
 		}
 
@@ -141,6 +151,16 @@ final class FormsLibrary {
 
 	private static function bundled(): Closure {
 		return Autoloader::loader( self::PREFIX, Plugin::path( self::SOURCE ) );
+	}
+
+	private static function isTaken( string $class ): bool {
+		if ( ! str_starts_with( $class, self::PREFIX ) ) {
+			return false;
+		}
+
+		$bundled = realpath( Plugin::path( self::SOURCE . '/' . strtr( substr( $class, strlen( self::PREFIX ) ), '\\', '/' ) . '.php' ) );
+
+		return false !== $bundled && realpath( (string) new ReflectionClass( $class )->getFileName() ) !== $bundled;
 	}
 
 	private static function isWanted(): bool {

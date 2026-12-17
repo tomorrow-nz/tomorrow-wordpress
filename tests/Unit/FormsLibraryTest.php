@@ -94,6 +94,23 @@ class FormsLibraryTest extends TestCase {
 		$this->assertStringEndsWith( 'lib/vendor/tomorrow/forms/src/Emails.php', new ReflectionClass( Emails::class )->getFileName() );
 	}
 
+	public function test_the_forms_stand_down_when_the_theme_has_loaded_a_class_under_their_name(): void {
+		spl_autoload_register( Autoloader::loader( 'Tomorrow\\', dirname( __DIR__ ) . '/fixtures/theme/inc' ), true, true );
+		class_exists( Emails::class );
+
+		$this->started();
+
+		$this->assertFalse( FormsLibrary::isStarted() );
+		$this->assertSame( Emails::class, FormsLibrary::clash() );
+	}
+
+	public function test_nothing_clashes_while_the_theme_has_loaded_no_class_of_the_forms(): void {
+		$this->started();
+
+		$this->assertTrue( FormsLibrary::isStarted() );
+		$this->assertSame( '', FormsLibrary::clash() );
+	}
+
 	public function test_the_forms_stay_off_on_an_acf_pro_too_old_for_them(): void {
 		$this->started();
 
