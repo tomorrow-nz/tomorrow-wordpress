@@ -6,14 +6,14 @@ description: >-
   constructors in Twig and PHP, swaps them, adds the plugin check to
   functions.php, and tests. Activates when the user says "/timber-migration",
   "upgrade to Timber 2", "migrate from Timber 1", "get this theme off
-  timber-library", or when the plugin-rollout skill finds a Timber 1 theme.
+  timber-library", or when the wordpress:plugin-rollout skill finds a Timber 1 theme.
 ---
 
 # Upgrading a theme from Timber 1 to Timber 2
 
 For a site that still runs Timber 1, usually through the `timber-library` plugin. The Tomorrow® WordPress plugin carries Timber 2, so the theme needs no Composer of its own: once `timber-library` is off, the plugin's Timber 2 loads in its place. Do this locally, with the Tomorrow plugin active and `timber-library` deactivated, before any rollout step on a server.
 
-Moved here from the `wordpress-bootstrap` package, where it assumed Timber 2 came from the theme's `vendor/`. The rollout itself is the `plugin-rollout` skill; this is the theme work it asks for first.
+Moved here from the `wordpress-bootstrap` package, where it assumed Timber 2 came from the theme's `vendor/`. The rollout itself is the `wordpress:plugin-rollout` skill; this is the theme work it asks for first.
 
 ## 1. Find what will break
 
@@ -83,7 +83,7 @@ if ( ! class_exists( 'Timber\Timber' ) ) {
 Timber\Timber::init();
 ```
 
-Timber 2 does nothing until `Timber::init()` is called. A theme moved to the bootstrap pattern (the `bootstrap-migration` skill) checks for `Tomorrow\Bootstrap` instead and does not call `init()` itself: the bootstrap does.
+Timber 2 does nothing until `Timber::init()` is called. A theme moved to the bootstrap pattern (the `wordpress:bootstrap-migration` skill) checks for `Tomorrow\Bootstrap` instead and does not call `init()` itself: the bootstrap does.
 
 Moving to the bootstrap pattern at the same time is optional. It is a bigger change to the theme's PHP; the Timber 2 upgrade alone is enough for the plugin.
 
@@ -103,7 +103,7 @@ curl -s http://<site>.test/ | grep -c 'href=""'
 
 ## 6. On the servers
 
-`timber-library` stays active until the moment the Timber 2 theme is pulled: see "Timber 1 swap" in the `plugin-rollout` skill. Delete the `timber-library` folder only once the person is happy with the site.
+`timber-library` stays active until the moment the Timber 2 theme is pulled: see "Timber 1 swap" in the `wordpress:plugin-rollout` skill. Delete the `timber-library` folder only once the person is happy with the site.
 
 ## When something is wrong
 

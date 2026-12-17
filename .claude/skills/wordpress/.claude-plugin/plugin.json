@@ -1,0 +1,12 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "wordpress",
+  "version": "0.1.0",
+  "description": "Skills for sites on the Tomorrow® WordPress plugin: plugin-rollout, timber-migration, bootstrap-migration and section-from-figma.",
+  "author": {
+    "name": "Tomorrow Studio"
+  },
+  "skills": [
+    "./"
+  ]
+}
