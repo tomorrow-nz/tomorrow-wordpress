@@ -68,7 +68,7 @@ git -C wp-content/themes/<theme> status -sb && git -C wp-content/themes/<theme> 
 | `classic-editor` | Use the classic editor | Nothing |
 | `wps-hide-login` | Move the login address | Same address, copied from the old plugin's setting |
 | `duplicate-post`, `duplicate-page` | Duplicate posts | Covers every content post type. Loses Yoast's Rewrite & Republish, bulk Clone, and the admin bar and edit-screen links |
-| `smtp2go` | Send email through SMTP2GO | Key and sender are adopted only while that plugin is active and sending. Settings left behind by a deleted plugin are not adopted |
+| `smtp2go` | Send email through SMTP2GO | The only way this feature goes on. Key and sender are adopted only while that plugin is active and sending. Settings left behind by a deleted plugin are not adopted |
 | `simple-custom-post-order` | Drag posts into order | The old plugin stays if it also orders categories or tags |
 | `advanced-forms-pro`, `advanced-forms`, `tomorrow-forms` | Use Tomorrow Forms | Not automatic: only once someone switches it on. Section 7 first |
 
@@ -164,20 +164,19 @@ Not covered by those checks, so say so or do them: the admin screens, a real for
 
 ## 6. After
 
-- **Features.** Activation leaves only the defaults and takeovers on. Switch the rest on too, on staging and then production: every site gets the whole plugin. Read the settings off the local site (`wp option list --search='tomorrow_wordpress_*'`) and mirror them:
+- **Features.** Activation leaves only the defaults and takeovers on. Switch the rest on too, on staging and then production: every site gets the whole plugin, except email through SMTP2GO (below). Read the settings off the local site (`wp option list --search='tomorrow_wordpress_*'`) and mirror them:
 
   ```sh
   wp option update tomorrow_wordpress_order_posts_types '["page","<post type>"]' --format=json
   wp option update tomorrow_wordpress_move_login_value login
-  wp option update tomorrow_wordpress_smtp2go_from_address <address>
-  wp option update tomorrow_wordpress_smtp2go_from_name "<name>"
 
-  for key in duplicate-posts order-posts limit-login-attempts move-login smtp2go; do wp tomorrow feature "$key" on; done
+  for key in duplicate-posts order-posts limit-login-attempts move-login; do wp tomorrow feature "$key" on; done
   ```
 
   Tick only the post types the site's editors order by hand, and compare page content straight after: up to 0.3.0, ticking a type the theme lists oldest first flips that list to newest first.
 
-  Before `move-login`, check nothing already lives at the new address (a page, a redirect). After it, `/wp-login.php` answers with the theme's 404 and `/wp-admin/` sends signed-out visitors to the 404, so tell everyone who logs in. Never copy an API key or other secret from a local copy to a server: SMTP2GO sends through WordPress's own mailer until a person pastes the key into Settings › Email. Compare the content of the home page's links before and after, as in section 5.
+  Before `move-login`, check nothing already lives at the new address (a page, a redirect). After it, `/wp-login.php` answers with the theme's 404 and `/wp-admin/` sends signed-out visitors to the 404, so tell everyone who logs in. Compare the content of the home page's links before and after, as in section 5.
+- **Email through SMTP2GO is never switched on by hand.** It is for a site that was already sending with the `smtp2go` plugin: there it takes over by itself at activation, keeps that plugin's key and sender, and deactivates it. Confirm that happened (`wp tomorrow status`, and `wp plugin is-active smtp2go` should fail) and send a test email from Settings › Email. On any other site leave it off, above all on a server that already relays its mail (`postconf -h relayhost` prints a host): that site's email already goes out through the relay, and the switch would only add a second route to keep a key for. Never copy an API key or other secret from one site or machine to another.
 - **Updates.** A promote to Stable now reaches this site unattended. Before promoting a release, think about what it takes over on every site that has the plugin.
 - **Later.** Once the person is happy: delete the deactivated plugins the features replaced, and the vendor archive in `~/backups`.
 
