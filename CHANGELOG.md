@@ -9,6 +9,7 @@
 - Fixed: The Packages tab listed a theme's old vendor folder as outdated packages after the theme moved onto the plugin's
 - Fixed: An image embedded in an email sent through SMTP2GO arrived as an attachment with a broken image in the body
 - Fixed: An email with several reply-to addresses, sent through SMTP2GO, carried one Reply-To header each
+- Fixed: On a search results page, other lookups that filter by a custom field failed, so a form in the footer could go missing
 
 ## 0.3.0 (2026-12-17)
 
