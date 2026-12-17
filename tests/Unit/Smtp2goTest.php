@@ -32,6 +32,8 @@ class Smtp2goTest extends TestCase {
 		Functions\when( 'wp_salt' )->justReturn( 'this-sites-keys' );
 		Functions\when( 'wp_json_encode' )->alias( json_encode( ... ) );
 		Functions\when( 'is_wp_error' )->justReturn( false );
+		Functions\when( 'network_home_url' )->justReturn( 'https://www.example.nz' );
+		Functions\when( 'wp_parse_url' )->alias( parse_url( ... ) );
 		Functions\when( 'wp_remote_retrieve_response_code' )->alias( fn (): int => $this->response['code'] );
 		Functions\when( 'wp_remote_retrieve_body' )->alias( fn (): string => $this->response['body'] );
 		Functions\when( 'wp_remote_post' )->alias( function ( string $url, array $args ): array {
@@ -277,6 +279,18 @@ class Smtp2goTest extends TestCase {
 
 		$this->assertSame( '"Example Company" <no-reply@example.nz>', $this->request['body']['sender'] );
 		$this->assertSame( [ [ 'header' => 'Reply-To', 'value' => 'visitor@gmail.test' ] ], $this->request['body']['custom_headers'] );
+	}
+
+	public function test_an_address_at_another_site_that_starts_like_wordpress_s_own_still_gets_the_replies(): void {
+		$mailer = new Mailer( true );
+		$mailer->through( 'api-123', 'no-reply@example.nz', 'Example Company', Option::ForceSender );
+		$mailer->setFrom( 'wordpress@another.test', 'WordPress' );
+		$mailer->addAddress( 'julie@example.nz' );
+		$mailer->Body = 'Hello';
+
+		$mailer->send();
+
+		$this->assertSame( [ [ 'header' => 'Reply-To', 'value' => 'wordpress@another.test' ] ], $this->request['body']['custom_headers'] );
 	}
 
 	public function test_nobody_is_sent_replies_for_the_address_wordpress_makes_up(): void {
