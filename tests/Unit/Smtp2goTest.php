@@ -216,6 +216,43 @@ class Smtp2goTest extends TestCase {
 		$mailer->send();
 	}
 
+	public function test_an_email_that_could_not_reach_smtp2go_is_tried_once_more(): void {
+		$attempts = 0;
+
+		Functions\when( 'is_wp_error' )->alias( fn ( mixed $response ): bool => 'unreachable' === $response );
+		Functions\when( 'wp_remote_post' )->alias( function () use ( &$attempts ): mixed {
+			return 1 === ++$attempts ? 'unreachable' : [];
+		} );
+
+		$mailer = $this->mailer();
+		$mailer->addAddress( 'julie@example.nz' );
+		$mailer->Body = 'Hello';
+
+		$this->assertTrue( $mailer->send() );
+		$this->assertSame( 2, $attempts );
+	}
+
+	public function test_an_email_smtp2go_refused_is_not_sent_again(): void {
+		$attempts       = 0;
+		$this->response = [ 'code' => 400, 'body' => '{"data":{"error":"Sender not verified"}}' ];
+
+		Functions\when( 'wp_remote_post' )->alias( function () use ( &$attempts ): array {
+			++$attempts;
+
+			return [];
+		} );
+
+		$mailer = $this->mailer();
+		$mailer->addAddress( 'julie@example.nz' );
+		$mailer->Body = 'Hello';
+
+		try {
+			$mailer->send();
+		} catch ( \Exception ) {
+			$this->assertSame( 1, $attempts );
+		}
+	}
+
 	public function test_an_email_smtp2go_could_not_deliver_to_anyone_fails(): void {
 		$this->response = [ 'code' => 200, 'body' => '{"data":{"succeeded":0,"failed":1,"failures":["julie@example.nz is not a valid address"]}}' ];
 

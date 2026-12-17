@@ -56,11 +56,18 @@ final class Mailer extends PHPMailer {
 	 * PHPMailer calls the method named after its Mailer, once the email has passed its own checks.
 	 */
 	protected function smtp2goSend(): bool {
-		$response = wp_remote_post( self::ENDPOINT, [
+		$request = [
 			'timeout' => self::TIMEOUT,
 			'headers' => [ 'Content-Type' => 'application/json' ],
 			'body'    => wp_json_encode( $this->payload() ),
-		] );
+		];
+
+		$response = wp_remote_post( self::ENDPOINT, $request );
+
+		// Only a connection that failed is tried again: SMTP2GO never saw the email, so it cannot go out twice.
+		if ( is_wp_error( $response ) ) {
+			$response = wp_remote_post( self::ENDPOINT, $request );
+		}
 
 		$refusal = self::refusal( $response );
 
