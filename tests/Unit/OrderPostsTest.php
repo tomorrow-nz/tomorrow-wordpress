@@ -43,6 +43,12 @@ class OrderPostsTest extends TestCase {
 		$this->assertSame( 'date', $this->sorted( [ 'post_type' => 'case_study', 'orderby' => 'date' ] ) );
 	}
 
+	public function test_posts_nobody_dragged_keep_the_date_direction_the_list_asked_for(): void {
+		$this->assertSame( [ 'menu_order' => 'ASC', 'date' => 'ASC' ], $this->sorted( [ 'post_type' => 'case_study', 'order' => 'ASC' ] ) );
+		$this->assertSame( [ 'menu_order' => 'ASC', 'date' => 'ASC' ], $this->sorted( [ 'post_type' => 'case_study', 'orderby' => 'date', 'order' => 'asc', 'suppress_filters' => true ] ) );
+		$this->assertSame( self::ORDER, $this->sorted( [ 'post_type' => 'case_study', 'order' => 'DESC' ] ) );
+	}
+
 	public function test_other_post_types_and_mixed_lists_are_left_alone(): void {
 		$this->assertSame( '', $this->sorted( [ 'post_type' => 'page' ] ) );
 		$this->assertSame( '', $this->sorted( [ 'post_type' => [ 'post', 'case_study' ] ] ) );

@@ -58,7 +58,7 @@ final class OrderPosts implements TakesOver {
 		$unasked = ! $admin && 'date' === $orderby && isset( $query->query['suppress_filters'] );
 
 		if ( ! $orderby || $unasked ) {
-			$query->set( 'orderby', self::ORDER );
+			$query->set( 'orderby', [ ...self::ORDER, 'date' => self::dateOrder( $query ) ] );
 		}
 	}
 
@@ -128,6 +128,13 @@ final class OrderPosts implements TakesOver {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Posts nobody has dragged share a position, so the date decides, in the direction the list asked for.
+	 */
+	private static function dateOrder( object $query ): string {
+		return 'ASC' === strtoupper( (string) $query->get( 'order' ) ) ? 'ASC' : 'DESC';
 	}
 
 	private static function isOrdered( string $type ): bool {
