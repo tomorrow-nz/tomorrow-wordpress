@@ -15,6 +15,7 @@ use Tomorrow\WordPress\Features;
 use Tomorrow\WordPress\Features\RunForms;
 use Tomorrow\WordPress\FormsLibrary;
 use Tomorrow\WordPress\Hook;
+use Tomorrow\WordPress\Plugin;
 use Tomorrow\WordPress\Tests\TestCase;
 
 #[RunTestsInSeparateProcesses]
@@ -65,7 +66,7 @@ class FormsLibraryTest extends TestCase {
 		$library = $this->started();
 
 		$this->assertNotFalse( has_action( 'acf/init', [ Forms::class, 'registerForms' ] ) );
-		$this->assertStringEndsWith( 'lib/vendor/tomorrow/forms/', Forms::path() );
+		$this->assertSame( Plugin::path( 'forms/' ), Forms::path() );
 		$this->assertTrue( class_exists( Submission::class ) );
 	}
 
@@ -91,7 +92,7 @@ class FormsLibraryTest extends TestCase {
 
 		$this->started();
 
-		$this->assertStringEndsWith( 'lib/vendor/tomorrow/forms/src/Emails.php', new ReflectionClass( Emails::class )->getFileName() );
+		$this->assertSame( Plugin::path( 'forms/src/Emails.php' ), new ReflectionClass( Emails::class )->getFileName() );
 	}
 
 	public function test_the_forms_stand_down_when_the_theme_has_loaded_a_class_under_their_name(): void {

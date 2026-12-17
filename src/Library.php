@@ -25,7 +25,7 @@ final class Library {
 			return;
 		}
 
-		FormsLibrary::withhold( require Plugin::path( 'lib/vendor/autoload.php' ) );
+		require Plugin::path( 'lib/vendor/autoload.php' );
 
 		if ( ! class_exists( self::MAIL, false ) ) {
 			require_once Plugin::path( 'lib/WP_Mail.php' );

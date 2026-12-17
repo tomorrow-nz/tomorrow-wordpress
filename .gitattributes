@@ -3,6 +3,9 @@
 /.gitignore export-ignore
 /bin export-ignore
 /tests export-ignore
+/forms/tests export-ignore
+/forms/phpunit.xml export-ignore
+/forms/patchwork.json export-ignore
 /phpunit.xml export-ignore
 /composer.json export-ignore
 /composer.lock export-ignore

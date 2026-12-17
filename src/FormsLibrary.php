@@ -3,7 +3,6 @@
 namespace Tomorrow\WordPress;
 
 use Closure;
-use Composer\Autoload\ClassLoader;
 use ReflectionClass;
 use Tomorrow\Forms\Forms;
 use Tomorrow\Forms\Retention\Retention;
@@ -18,11 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class FormsLibrary {
 
-	const PACKAGE = 'tomorrow/forms';
-
 	private const PREFIX = 'Tomorrow\\Forms\\';
 
-	private const SOURCE = 'lib/vendor/tomorrow/forms/src';
+	private const SOURCE = 'forms/src';
 
 	private const FUNCTIONS = [ 'functions.php', 'compat.php' ];
 
@@ -56,13 +53,6 @@ final class FormsLibrary {
 		}
 
 		self::stop();
-	}
-
-	/**
-	 * Take the forms out of the packages' autoloader, so a site only meets their classes once it runs them.
-	 */
-	public static function withhold( ClassLoader $packages ): void {
-		$packages->setPsr4( self::PREFIX, [] );
 	}
 
 	/**

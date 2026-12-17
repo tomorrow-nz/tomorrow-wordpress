@@ -3,7 +3,6 @@
 namespace Tomorrow\WordPress\Packages;
 
 use Composer\Autoload\ClassLoader;
-use Tomorrow\WordPress\FormsLibrary;
 use Tomorrow\WordPress\Library;
 use Tomorrow\WordPress\Plugin;
 
@@ -23,7 +22,7 @@ final class Packages {
 		$theme = get_template_directory() . '/vendor';
 
 		return [
-			...array_filter( self::read( Plugin::path( 'lib/vendor' ), 'Plugin' ), self::isRunning( ... ) ),
+			...( Library::isLoaded() ? self::read( Plugin::path( 'lib/vendor' ), 'Plugin' ) : [] ),
 			...( self::isLoaded( $theme ) ? self::read( $theme, 'Theme' ) : [] ),
 		];
 	}
@@ -36,13 +35,6 @@ final class Packages {
 		$latest   = Packagist::latest( array_column( $packages, 'name' ) );
 
 		return array_map( fn ( Package $package ): Package => new Package( $package->name, $package->version, $package->source, $latest[ $package->name ] ?? null ), $packages );
-	}
-
-	/**
-	 * The forms run on their own switch, whether or not the theme takes the rest of the plugin's packages.
-	 */
-	private static function isRunning( Package $package ): bool {
-		return FormsLibrary::PACKAGE === $package->name ? FormsLibrary::isStarted() : Library::isLoaded();
 	}
 
 	/**

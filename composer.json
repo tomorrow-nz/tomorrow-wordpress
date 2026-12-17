@@ -28,6 +28,10 @@
         "phpmailer/phpmailer": "^6.9 || ^7.0"
     },
     "scripts": {
-        "test": "phpunit"
+        "test": [
+            "phpunit",
+            "phpunit -c forms/phpunit.xml",
+            "node --test forms/tests/js/*.test.mjs"
+        ]
     }
 }

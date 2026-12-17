@@ -25,7 +25,6 @@ class ComposerStaticInitTomorrowWordPress
         'T' =>
         array (
             'Twig\\' => 5,
-            'Tomorrow\\Forms\\' => 15,
             'Timber\\' => 7,
         ),
         'S' =>
@@ -57,10 +56,6 @@ class ComposerStaticInitTomorrowWordPress
         'Twig\\' =>
         array (
             0 => __DIR__ . '/..' . '/twig/twig/src',
-        ),
-        'Tomorrow\\Forms\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/tomorrow/forms/src',
         ),
         'Timber\\' =>
         array (

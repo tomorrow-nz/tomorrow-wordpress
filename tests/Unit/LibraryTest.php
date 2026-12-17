@@ -7,7 +7,6 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use ReflectionClass;
 use Timber\Timber;
 use Tomorrow\Forms\Emails;
-use Tomorrow\Forms\Forms;
 use Tomorrow\Retailer;
 use Tomorrow\Search;
 use Tomorrow\WordPress\Library;
@@ -40,13 +39,6 @@ class LibraryTest extends TestCase {
 		$this->assertTrue( class_exists( Timber::class ) );
 		$this->assertSame( 'theme', Search::FROM );
 		$this->assertStringEndsWith( 'lib/bootstrap/Retailer.php', new ReflectionClass( Retailer::class )->getFileName() );
-	}
-
-	public function test_the_packages_do_not_hand_out_the_forms_carried_here(): void {
-		$this->load( dirname( __DIR__ ) . '/fixtures/theme' );
-
-		$this->assertFalse( class_exists( Forms::class ) );
-		$this->assertSame( [], array_filter( array_keys( require Plugin::path( 'lib/vendor/composer/autoload_classmap.php' ) ), fn ( string $class ): bool => str_starts_with( $class, 'Tomorrow\\Forms\\' ) ) );
 	}
 
 	public function test_a_themes_own_classes_under_the_forms_namespace_are_its_own(): void {
