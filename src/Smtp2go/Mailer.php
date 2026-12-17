@@ -1,0 +1,123 @@
+<?php
+
+namespace Tomorrow\WordPress\Smtp2go;
+
+use PHPMailer\PHPMailer\Exception;
+use PHPMailer\PHPMailer\PHPMailer;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * WordPress's mailer, handing each finished email to SMTP2GO's API in place of the server's own mail.
+ */
+final class Mailer extends PHPMailer {
+
+	const NAME = 'smtp2go';
+
+	private const ENDPOINT = 'https://api.smtp2go.com/v3/email/send';
+
+	private const TIMEOUT = 15;
+
+	private const HTTP_OK = 200;
+
+	private const HTML = 'text/html';
+
+	private const WORDPRESS_DEFAULT = 'WordPress';
+
+	private string $key = '';
+
+	private string $address = '';
+
+	private string $name = '';
+
+	/**
+	 * Send through the account this key belongs to, as this sender unless the email names its own.
+	 */
+	public function through( string $key, string $address, string $name ): void {
+		$this->Mailer  = self::NAME;
+		$this->key     = $key;
+		$this->address = $address;
+		$this->name    = $name;
+	}
+
+	/**
+	 * PHPMailer calls the method named after its Mailer, once the email has passed its own checks.
+	 */
+	protected function smtp2goSend(): bool {
+		$response = wp_remote_post( self::ENDPOINT, [
+			'timeout' => self::TIMEOUT,
+			'headers' => [ 'Content-Type' => 'application/json' ],
+			'body'    => wp_json_encode( $this->payload() ),
+		] );
+
+		$refusal = self::refusal( $response );
+
+		return '' === $refusal ? true : throw new Exception( "SMTP2GO did not take the email: {$refusal}" );
+	}
+
+	private function payload(): array {
+		$html = self::HTML === $this->ContentType;
+
+		return array_filter( [
+			'api_key'        => $this->key,
+			'sender'         => $this->sender(),
+			'to'             => array_map( self::format( ... ), $this->getToAddresses() ),
+			'cc'             => array_map( self::format( ... ), $this->getCcAddresses() ),
+			'bcc'            => array_map( self::format( ... ), $this->getBccAddresses() ),
+			'subject'        => $this->Subject,
+			'html_body'      => $html ? $this->Body : '',
+			'text_body'      => $html ? $this->AltBody : $this->Body,
+			'custom_headers' => array_map( self::replyTo( ... ), array_values( $this->getReplyToAddresses() ) ),
+			'attachments'    => array_map( self::attachment( ... ), $this->getAttachments() ),
+		] );
+	}
+
+	/**
+	 * WordPress names itself as the sender when an email does not, and that is the one the settings replace.
+	 */
+	private function sender(): string {
+		$unnamed = self::WORDPRESS_DEFAULT === $this->FromName || '' === $this->From;
+
+		return self::format( $unnamed ? [ $this->address ?: $this->From, $this->name ?: $this->FromName ] : [ $this->From, $this->FromName ] );
+	}
+
+	/**
+	 * @param array{0: string, 1: string} $address An address and its name, as PHPMailer keeps them.
+	 */
+	private static function format( array $address ): string {
+		[ $email, $name ] = $address;
+
+		return '' === $name ? $email : sprintf( '"%s" <%s>', addcslashes( $name, '"\\' ), $email );
+	}
+
+	private static function replyTo( array $address ): array {
+		return [ 'header' => 'Reply-To', 'value' => self::format( $address ) ];
+	}
+
+	private static function attachment( array $attachment ): array {
+		[ $source, , $name, , $type, $inline ] = $attachment;
+
+		return [
+			'filename' => $name,
+			'fileblob' => base64_encode( $inline ? $source : (string) file_get_contents( $source ) ),
+			'mimetype' => $type,
+		];
+	}
+
+	/**
+	 * Why SMTP2GO or the connection to it turned the email down, or nothing if it was taken.
+	 */
+	private static function refusal( mixed $response ): string {
+		if ( is_wp_error( $response ) ) {
+			return $response->get_error_message();
+		}
+
+		$code   = wp_remote_retrieve_response_code( $response );
+		$data   = json_decode( wp_remote_retrieve_body( $response ), true )['data'] ?? [];
+		$reason = $data['field_validation_errors']['message'] ?? $data['error'] ?? $data['failures'][0] ?? ( self::HTTP_OK === $code ? '' : "HTTP {$code}" );
+
+		return is_string( $reason ) ? $reason : (string) wp_json_encode( $reason );
+	}
+}
