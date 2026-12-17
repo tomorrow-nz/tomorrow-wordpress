@@ -3,13 +3,14 @@
 namespace Tomorrow\WordPress\Tests\Unit;
 
 use Brain\Monkey\Functions;
-use Closure;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
-use ReflectionFunction;
+use ReflectionClass;
 use stdClass;
+use Tomorrow\Forms\Emails;
 use Tomorrow\Forms\Forms;
 use Tomorrow\Forms\Retention\Retention;
 use Tomorrow\Forms\Submission;
+use Tomorrow\WordPress\Autoloader;
 use Tomorrow\WordPress\Features;
 use Tomorrow\WordPress\Features\RunForms;
 use Tomorrow\WordPress\FormsLibrary;
@@ -68,33 +69,29 @@ class FormsLibraryTest extends TestCase {
 		$this->assertTrue( class_exists( Submission::class ) );
 	}
 
-	public function test_a_theme_that_switches_the_forms_off_in_code_gets_its_own_classes_first(): void {
-		$library = new FormsLibrary();
-
+	public function test_a_theme_gets_its_own_classes_under_the_forms_namespace_until_the_forms_start(): void {
 		Features::save( Features::find( self::KEY ), true );
-		$library->defineSaved();
-		$this->assertSame( 'Tomorrow\\Forms\\', $this->prefix( spl_autoload_functions()[0] ) );
+		new FormsLibrary()->defineSaved();
+		spl_autoload_register( Autoloader::loader( 'Tomorrow\\', dirname( __DIR__ ) . '/fixtures/theme/inc' ) );
 
-		Features::disable( self::KEY );
-		$library->standDown();
-
-		$loaders = spl_autoload_functions();
-
-		$this->assertNotSame( 'Tomorrow\\Forms\\', $this->prefix( $loaders[0] ) );
-		$this->assertSame( 'Tomorrow\\Forms\\', $this->prefix( end( $loaders ) ) );
-		$this->assertFalse( has_action( 'acf/init', [ Forms::class, 'registerForms' ] ) );
+		$this->assertSame( 'theme', Emails::FROM );
 	}
 
-	public function test_the_functions_a_theme_was_given_still_find_their_classes_once_it_switches_the_forms_off(): void {
-		$library = new FormsLibrary();
-
+	public function test_the_functions_a_theme_was_given_find_the_forms_classes_it_has_none_of(): void {
 		Features::save( Features::find( self::KEY ), true );
-		$library->defineSaved();
-		Features::disable( self::KEY );
-		$library->standDown();
+		new FormsLibrary()->defineSaved();
+		spl_autoload_register( Autoloader::loader( 'Tomorrow\\', dirname( __DIR__ ) . '/fixtures/theme/inc' ) );
 
 		$this->assertTrue( function_exists( self::THEME_FUNCTION ) );
 		$this->assertTrue( class_exists( Submission::class ) );
+	}
+
+	public function test_forms_that_start_put_their_own_classes_first(): void {
+		spl_autoload_register( Autoloader::loader( 'Tomorrow\\', dirname( __DIR__ ) . '/fixtures/theme/inc' ), true, true );
+
+		$this->started();
+
+		$this->assertStringEndsWith( 'lib/vendor/tomorrow/forms/src/Emails.php', new ReflectionClass( Emails::class )->getFileName() );
 	}
 
 	public function test_the_forms_stay_off_on_an_acf_pro_too_old_for_them(): void {
@@ -178,10 +175,6 @@ class FormsLibraryTest extends TestCase {
 		class_alias( stdClass::class, 'ACF' );
 		define( 'ACF_PRO', true );
 		define( 'ACF_VERSION', $version );
-	}
-
-	private function prefix( mixed $loader ): string {
-		return $loader instanceof Closure ? (string) ( new ReflectionFunction( $loader )->getStaticVariables()['prefix'] ?? '' ) : '';
 	}
 
 	private function started(): FormsLibrary {

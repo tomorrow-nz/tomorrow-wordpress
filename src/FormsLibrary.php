@@ -46,19 +46,6 @@ final class FormsLibrary {
 	}
 
 	/**
-	 * A theme that switches the forms off in code gets its own classes under their namespace first. The functions it was given still find theirs.
-	 */
-	#[Hook( 'init', Hook::FIRST )]
-	public function standDown(): void {
-		if ( null === self::$loader || self::isWanted() ) {
-			return;
-		}
-
-		spl_autoload_unregister( self::$loader );
-		spl_autoload_register( self::$loader );
-	}
-
-	/**
 	 * Stop the daily clean-up of old entries when the forms are switched off, as deactivating their plugin did.
 	 */
 	#[Hook( 'updated_option' )]
@@ -90,6 +77,7 @@ final class FormsLibrary {
 		}
 
 		self::load();
+		self::lead();
 		Forms::init();
 
 		self::$started = true;
@@ -107,14 +95,52 @@ final class FormsLibrary {
 
 	private static function load(): void {
 		if ( null === self::$loader ) {
-			self::$loader = Autoloader::loader( self::PREFIX, Plugin::path( self::SOURCE ) );
+			self::$loader = self::lastResort( ... );
 
-			spl_autoload_register( self::$loader, true, true );
+			spl_autoload_register( self::$loader );
 		}
 
 		foreach ( self::FUNCTIONS as $file ) {
 			require_once Plugin::path( self::SOURCE . "/{$file}" );
 		}
+	}
+
+	/**
+	 * Once the forms run, their classes come before any a theme keeps under the same namespace.
+	 */
+	private static function lead(): void {
+		spl_autoload_unregister( self::$loader );
+
+		self::$loader = self::bundled();
+
+		spl_autoload_register( self::$loader, true, true );
+	}
+
+	/**
+	 * Until the forms run, a theme that may yet switch them off in code gets its own classes: every other loader is asked first.
+	 */
+	private static function lastResort( string $class ): void {
+		if ( ! str_starts_with( $class, self::PREFIX ) ) {
+			return;
+		}
+
+		foreach ( spl_autoload_functions() as $loader ) {
+			if ( self::$loader === $loader ) {
+				continue;
+			}
+
+			$loader( $class );
+
+			if ( class_exists( $class, false ) || interface_exists( $class, false ) || trait_exists( $class, false ) ) {
+				return;
+			}
+		}
+
+		self::bundled()( $class );
+	}
+
+	private static function bundled(): Closure {
+		return Autoloader::loader( self::PREFIX, Plugin::path( self::SOURCE ) );
 	}
 
 	private static function isWanted(): bool {
