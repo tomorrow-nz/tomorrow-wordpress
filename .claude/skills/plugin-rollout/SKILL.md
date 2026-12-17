@@ -1,0 +1,239 @@
+---
+name: plugin-rollout
+description: >-
+  Rolls the Tomorrow® WordPress plugin out to a site: audits what the plugin
+  will change there, moves the theme off its own Composer packages (upgrading
+  it from Timber 1 to Timber 2 first where needed), installs the signed
+  release on staging then production in the order that never takes the site
+  down, and verifies it. Activates when the user says "/plugin-rollout",
+  "roll the plugin out to X", "tomorrow plugin rollout", "put X on the
+  Tomorrow plugin", "move X's theme onto the plugin", "which sites have the
+  plugin", or asks to upgrade a Timber 1 site so it can use the plugin.
+---
+
+# Tomorrow® WordPress plugin rollout
+
+The plugin (this repository) does two separate jobs, and a site can take the first without the second:
+
+1. **Settings features**: security, email, editor and admin switches. They work under any theme.
+2. **Packages for themes** (`lib/`): Timber 2, phpdotenv, opening-hours, svg-sanitize and the `Tomorrow\` bootstrap classes. A theme that uses these drops its own `composer.json` and `vendor/`. This is the part that needs the theme on Timber 2.
+
+The plugin's packages stay out of the way while the theme's `composer.json` asks for Timber or the bootstrap and its `vendor/` has them, or while another plugin (the old `timber-library`) already provides Timber. So activating the plugin on an unmigrated site changes no theme behaviour.
+
+Requires PHP 8.4 and WordPress 6.8. Check the server's PHP first; a server below 8.4 cannot take it.
+
+Commands below that start with `bin/` or `.claude/` run from the plugin checkout, the rest from the site's WordPress root.
+
+Reference files next to this one:
+
+- `timber-2.md`: upgrading a theme from Timber 1 to Timber 2.
+- `bootstrap-pattern.md`: the theme structure the plugin's bootstrap classes expect.
+
+## 1. Find the site's path
+
+```sh
+cd ~/Sites/<Site>
+wp core version && php -v | head -1
+wp plugin is-active timber-library && echo "Timber 1 plugin"
+wp eval 'echo class_exists( "Timber\\Timber" ) ? Timber\Timber::$version : "no Timber", PHP_EOL;'
+cat wp-content/themes/<theme>/composer.json
+```
+
+| Theme | How to tell | Path |
+|---|---|---|
+| Bootstrap theme | `composer.json` requires `tomorrow/wordpress-bootstrap` | Sections 2 to 6 as written. Proven on live sites |
+| Timber 2 by Composer, no bootstrap | `composer.json` requires `timber/timber` `^2` | Same. `bin/migrate-theme` keeps `vendor/` if the theme has packages the plugin lacks |
+| Timber 1 | `timber-library` active, or `Timber::$version` is 1.x | Do `timber-2.md` first, then sections 2 to 6 with the Timber 1 swap in section 4 |
+| Not a Timber theme | No Timber class | Plugin only: sections 2, 4 (skip the theme steps), 5 and 6 |
+
+`survey.sh` (last section) reports this for every install on a server.
+
+## 2. Audit the live site first (read-only)
+
+Log in as the site's user. Use `--skip-update-check`: a plain `wp plugin list` makes the site refresh its update check.
+
+```sh
+wp plugin list --skip-update-check --fields=name,status,version,auto_update --format=csv
+wp option get active_plugins --format=json
+wp comment list --format=count
+wp eval 'echo wp_get_environment_type(), " ", home_url(), PHP_EOL;'
+git -C wp-content/themes/<theme> status -sb && git -C wp-content/themes/<theme> log --oneline | head -1
+```
+
+**Plugins it takes over.** On the first request after activation, each feature below switches itself on and deactivates the old plugin (deactivates, never deletes). Tell the person what changes before rolling out:
+
+| Active on the site | Feature that takes over | What changes |
+|---|---|---|
+| `classic-editor` | Use the classic editor | Nothing |
+| `wps-hide-login` | Move the login address | Same address, copied from the old plugin's setting |
+| `duplicate-post`, `duplicate-page` | Duplicate posts | Covers every content post type. Loses Yoast's Rewrite & Republish, bulk Clone, and the admin bar and edit-screen links |
+| `smtp2go` | Send email through SMTP2GO | Key and sender are adopted only while that plugin is active and sending. Settings left behind by a deleted plugin are not adopted |
+| `simple-custom-post-order` | Drag posts into order | The old plugin stays if it also orders categories or tags |
+| `advanced-forms-pro`, `advanced-forms`, `tomorrow-forms` | Use Tomorrow Forms | Not automatic: only once someone switches it on. Section 7 first |
+
+**On by default at activation:** `disable-xmlrpc`, `hide-users`, `disable-file-editor`, `hide-version`, `remove-emoji`, `disable-comments`, `clean-svg-uploads`, `environment-badge`, `hide-test-sites`. If the site uses comments, save the switch off before installing: `wp option add tomorrow_wordpress_disable_comments 0`.
+
+Also confirm which branch each server's theme checkout tracks (staging and production often differ), and that the remote has no commits the servers lack: a pull deploys those too.
+
+## 3. Prepare the theme locally
+
+1. Put the plugin on the local site. Install the release zip (`wp plugin install <zip url> --activate`, URL in section 4). Only when also developing the plugin, symlink the checkout instead (`ln -s <plugin checkout> wp-content/plugins/tomorrow-wordpress`), then `wp plugin auto-updates disable tomorrow-wordpress` and never update it from wp-admin: that would overwrite the working copy.
+2. Timber 1 theme: work through `timber-2.md` now.
+3. From a clean theme tree, run the migration from the plugin checkout:
+
+   ```sh
+   bin/migrate-theme <site>/wp-content/themes/<theme> --dry-run
+   bin/migrate-theme <site>/wp-content/themes/<theme>
+   ```
+
+   It copies `composer.json`, `composer.lock`, `vendor/` and `functions.php` to `~/.tmrw/backups/<theme>-composer-<stamp>`, removes the packages the plugin provides (deleting `composer.json`, `composer.lock` and `vendor/` when nothing else is left), and swaps the `vendor/autoload.php` line in `functions.php` for a check that answers 503 when the plugin is missing. A theme with no `composer.json` (Timber 1 by plugin) gets that check by hand: see `timber-2.md`.
+4. Check the local site: home, an inner page of each template, a missing page, a form, the admin. Confirm where the classes come from:
+
+   ```sh
+   wp eval 'echo ( new ReflectionClass( "Timber\\Timber" ) )->getFileName(), PHP_EOL;'
+   ```
+
+   It should print a path under `plugins/tomorrow-wordpress/lib/`.
+5. Commit as `chore: Load packages from the Tomorrow plugin`. Do not pull it on a server yet.
+
+## 4. Roll out: staging first, then production
+
+The order is the whole point. **The plugin must be active on a server before the migrated theme is pulled there**: with the check in `functions.php`, a theme without the plugin answers 503 on every page.
+
+On each server, as the site's user, from the WordPress root:
+
+```sh
+# 1. Back up the database
+mkdir -p ~/backups && wp db export ~/backups/<site>-pre-tomorrow-plugin-$(date +%F).sql
+
+# 2. Download the release, check it against the channel's checksum, install
+version=0.3.0
+work=$(mktemp -d)
+curl -fsSL -o "$work/tomorrow-wordpress.zip" "https://github.com/tomorrow-nz/tomorrow-wordpress/releases/download/v$version/tomorrow-wordpress.zip"
+sha256sum "$work/tomorrow-wordpress.zip"
+wp plugin install "$work/tomorrow-wordpress.zip" --activate && rm -rf "$work"
+
+# 3. Staging only
+wp tomorrow channel early
+```
+
+Take `version` and the expected `sha256` from `https://github.com/tomorrow-nz/tomorrow-wordpress/releases/download/channels/stable.json` (or `early.json`). Stop if the checksum differs.
+
+Then, with the site still rendering on its old theme code:
+
+```sh
+# 4. Push the theme commit to the branch this server tracks, then on the server
+git -C wp-content/themes/<theme> pull --ff-only
+
+# 5. As a user who can sudo (on Laravel Forge, forge): PHP keeps serving the old functions.php until this
+sudo -n service php8.4-fpm reload
+```
+
+Leave the theme's old `vendor/` on the server. Nothing loads it once `composer.json` is gone, and it is what makes a revert of the theme commit work.
+
+Finish and verify staging before starting production. Production follows Stable without any command.
+
+**Timber 1 swap.** Step 4 changes: the pulled theme is Timber 2 code, and `timber-library` must stop providing Timber 1 at the same moment. Twig files take effect as soon as they are pulled, PHP only after the reload, so do it behind maintenance mode:
+
+```sh
+wp maintenance-mode activate
+git -C wp-content/themes/<theme> pull --ff-only
+wp plugin deactivate timber-library
+# reload PHP-FPM, then:
+wp maintenance-mode deactivate
+```
+
+This swap has not been run on a site yet. Rehearse it on staging, and update this file with what happened.
+
+## 5. Verify
+
+```sh
+wp tomorrow status
+wp eval 'echo ( new ReflectionClass( "Timber\\Timber" ) )->getFileName(), PHP_EOL;'
+wp eval 'foreach ( array_slice( (array) get_option( "tomorrow_wordpress_log", [] ), 0, 5 ) as $entry ) { echo $entry["message"], PHP_EOL; }'
+```
+
+From outside: the home page returns 200 at about the size it was before, a missing page returns the theme's 404, `/wp-json/` returns 200, and every link on the home page returns 200. WP-CLI reads new files straight away and PHP-FPM does not, so trust the rendered pages over the CLI.
+
+Not covered by those checks, so say so or do them: the admin screens, a real form submission, and the PHP error log (an isolated site user cannot read it; a sudo user can).
+
+## 6. After
+
+- **Features.** Activation leaves only the defaults and takeovers on. Switch the rest on too, on staging and then production: every site gets the whole plugin. Read the settings off the local site (`wp option list --search='tomorrow_wordpress_*'`) and mirror them:
+
+  ```sh
+  wp option update tomorrow_wordpress_order_posts_types '["page","<post type>"]' --format=json
+  wp option update tomorrow_wordpress_move_login_value login
+  wp option update tomorrow_wordpress_smtp2go_from_address <address>
+  wp option update tomorrow_wordpress_smtp2go_from_name "<name>"
+
+  for key in duplicate-posts order-posts limit-login-attempts move-login smtp2go; do wp tomorrow feature "$key" on; done
+  ```
+
+  Before `move-login`, check nothing already lives at the new address (a page, a redirect). After it, `/wp-login.php` answers with the theme's 404 and `/wp-admin/` sends signed-out visitors to the 404, so tell everyone who logs in. Never copy an API key or other secret from a local copy to a server: SMTP2GO sends through WordPress's own mailer until a person pastes the key into Settings › Email. Compare the status and size of the home page's links before and after.
+- **Updates.** A promote to Stable now reaches this site unattended. Before promoting a release, think about what it takes over on every site that has the plugin.
+- **Later.** Once the person is happy: delete the theme's leftover `vendor/` on the servers and the deactivated plugins the features replaced.
+
+## 7. Before switching on Tomorrow Forms
+
+"Use Tomorrow Forms" (feature key `forms`, Settings › General) runs the site's forms from the Tomorrow Forms package the plugin carries. It is never automatic: it stays off until someone switches it on for that site. It is not in 0.3.0; check `CHANGELOG.md` for the release that carries it before planning a site around it.
+
+Switched on, it deactivates `advanced-forms-pro`, `advanced-forms` and the standalone `tomorrow-forms` plugin on the next page load. Switching it off again does not reactivate them. It needs ACF Pro 6.8 or later.
+
+**Check the theme for a namespace clash first.** The package's classes are `Tomorrow\Forms\*`, and some themes keep their own classes in `inc/Forms/` under the same namespace. The plugin's forms start before the theme loads, so where a class name matches, the theme's `new Forms\Emails` silently gets the plugin's class and the theme's hooks never register. Nothing errors.
+
+```sh
+theme=<site>/wp-content/themes/<theme>
+package=lib/vendor/tomorrow/forms/src
+
+grep -rHoE '^namespace Tomorrow\\Forms(\\[A-Za-z\\]+)?;' --include='*.php' --exclude-dir=vendor --exclude-dir=node_modules "$theme" | while IFS=: read -r file namespace; do
+  sub=$(printf '%s' "$namespace" | sed -E 's/^namespace Tomorrow\\Forms\\?//; s/;$//; s/\\/\//g')
+  if [ -f "$package/${sub:+$sub/}$(basename "$file")" ]; then echo "clash: $file"; else echo "shares the namespace: $file"; fi
+done
+```
+
+- `clash`: move that class to another namespace of the theme's own, and update its `use` lines and references, before the switch goes on for that site.
+- `shares the namespace`: works today, and breaks the day the package adds a class of that name. Move it in the same pass.
+- No output: the theme is clear.
+
+The fix belongs in the theme, as part of the per-theme work that extracts its bootstrapper logic and updates namespaces anyway. Decided (Dec 2026): no guard in the plugin and no renaming of the package.
+
+**Check the theme for code written against Advanced Forms' internals.** Tomorrow Forms is meant to emulate Advanced Forms, so a theme that worked on Advanced Forms and breaks on Tomorrow Forms has found a Tomorrow Forms bug. These get fixed in `tomorrow-nz/tomorrow-forms`, not in themes (decided 17 Dec 2026). Do not rewrite theme code to suit it.
+
+The `[advanced_form]` shortcode, the `af/…` hooks, the `af_*` functions, `AF()->submission`, forms registered in code, existing entries and settings, and reCAPTCHA keys already carry over. Three things themes reach into did not in Tomorrow Forms 0.18.5, and each fails without a PHP error. Until the plugin release that carries the fixed forms package (planned for 0.4.0; check `CHANGELOG.md`), run this before the switch goes on:
+
+```sh
+grep -rnE "['\"]af_submission['\"]|window\.acf|acf\.(addAction|add_action|doAction|do_action|addFilter|add_filter)|_POST\['af_form'\]" \
+  --include='*.php' --include='*.js' --include='*.vue' --include='*.twig' \
+  --exclude-dir=vendor --exclude-dir=node_modules --exclude-dir=dist "$theme"
+```
+
+| Match | What breaks on 0.18.5 |
+|---|---|
+| `'af_submission'` | JS that posts to `admin-ajax.php` with that action gets a 400: there is no handler. The form says something went wrong |
+| `window.acf`, `acf.addAction`, `acf.add_action` and the like | No ACF front-end script or jQuery is loaded, so enhancements hung on `af/form/page_changed`, `invalid_field` and the like stop: input masks, upload checks, step markers, accessibility handling. Code guarded by a `typeof acf` check just never runs |
+| `$_POST['af_form']` | Never set, so PHP that uses it to tell a form was posted decides none was. Custom validation refuses complete submissions or loses its wording |
+
+A match means: leave the switch off for that site until the forms release that fixes it, and leave the theme alone. Once the site's plugin carries the fix, the match is no longer a blocker; smoke-test instead.
+
+Search the whole theme, not only `inc/` and `src/`: older themes keep this code in `includes/`. `af_submission_failed()` and other `af_*` function calls are fine; the pattern above only matches the quoted action name. A `window.acf` match in a script that only loads in wp-admin (a custom ACF field's JS) is fine too: ACF is there.
+
+Whatever the grep says, smoke-test every form on the local site with the switch on: submit each one complete and incomplete, including multi-step forms, file uploads and anything submitted by the theme's own JS. Anything that worked on Advanced Forms and does not now is a bug to report against `tomorrow-nz/tomorrow-forms`, with the theme file and line that relies on it.
+
+## Rolling back
+
+1. Theme first: `git revert` the migration commit, push, pull on the server, reload PHP-FPM. The old `vendor/` is still there, so the theme runs on its own packages again. If `vendor/` was deleted, restore it from `~/.tmrw/backups/<theme>-composer-<stamp>` by rsync.
+2. Only then `wp plugin deactivate tomorrow-wordpress`, and reactivate the plugins it took over.
+3. The database export from step 1 of the rollout is in `~/backups` on the server.
+
+## Which sites have it
+
+`survey.sh`, next to this file, reads every WordPress install on the servers you name over SSH (read-only, as root with a fall back to the plain alias) and prints `server|site|php|plugin version|timber source` for each. Pass your SSH aliases for the servers:
+
+```sh
+.claude/skills/plugin-rollout/survey.sh <host> <host>…
+```
+
+The timber source says which path a site is on: `the plugin` (theme already migrated), `composer v2.x` (section 3), `composer 1.x` or `timber-library plugin` (`timber-2.md` first; a leftover `timber-library` folder beside a Composer theme is not Timber 1), `none found` (not a Timber theme, or nothing readable). A host with no SSH alias on the machine shows as `UNREACHABLE`.
+
+Keep the list of which sites are on which version out of this repository: it is public.
