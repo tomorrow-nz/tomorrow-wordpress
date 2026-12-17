@@ -10,23 +10,26 @@ PHP 8.4 and WordPress 6.8.
 
 | Feature | Key | Screen under Settings | Default |
 |---|---|---|---|
-| Disable XML-RPC | `disable-xmlrpc` | General | On |
-| Hide the list of users from visitors | `hide-users` | General | On |
-| Disable the theme and plugin file editors | `disable-file-editor` | General | On |
-| Hide the WordPress version | `hide-version` | General | On |
-| Disable application passwords | `disable-application-passwords` | General | Off |
-| Turn off author pages | `block-author-pages` | General | Off |
-| Limit password guessing | `limit-login-attempts` | General | Off |
-| Move the login address | `move-login` | General | Off, or on where WPS Hide Login was active |
-| Send security headers | `security-headers` | General | Off |
+| Disable XML-RPC | `disable-xmlrpc` | Security | On |
+| Hide the list of users from visitors | `hide-users` | Security | On |
+| Disable the theme and plugin file editors | `disable-file-editor` | Security | On |
+| Hide the WordPress version | `hide-version` | Security | On |
+| Disable application passwords | `disable-application-passwords` | Security | Off |
+| Turn off author pages | `block-author-pages` | Security | Off |
+| Limit password guessing | `limit-login-attempts` | Security | Off |
+| Move the login address | `move-login` | Security | Off, or on where WPS Hide Login was active |
+| Send security headers | `security-headers` | Security | Off |
 | Label test sites in the admin bar | `environment-badge` | General | On |
 | Show the site's own logo on the login screen | `brand-login` | General | Off |
 | Tidy the dashboard | `tidy-dashboard` | General | Off |
 | Hide the ACF field editor | `hide-acf` | General | Off |
-| Hold email on local copies | `hold-local-email` | General | Off |
+| Hold email on local copies | `hold-local-email` | Email | Off |
+| Send email through SMTP2GO | `smtp2go` | Email | Off, or on where the SMTP2GO plugin was sending |
 | Keep only the last 20 revisions of each post | `limit-revisions` | Writing | Off |
 | Remove WordPress's emoji script | `remove-emoji` | Writing | On |
 | Use the classic editor | `classic-editor` | Writing | Off, or on where Classic Editor was active |
+| Duplicate posts | `duplicate-posts` | Writing | Off, or on where Duplicate Post or Duplicate Page was active |
+| Drag posts into order | `order-posts` | Writing | Off, or on where Simple Custom Post Order was ordering posts only |
 | Disable comments | `disable-comments` | Reading | On |
 | Keep test sites out of search engines | `hide-test-sites` | Reading | On |
 | Keep large images at full size | `keep-full-size-images` | Media | Off |
@@ -75,7 +78,7 @@ To stop a bad release spreading, promote the previous version to Early, then to 
 
 ## Adding a feature
 
-Add a class to `src/Features/`, describe it with `#[Feature]`, mark its methods with `#[Hook]`, and list it in `Features::CLASSES`. Its checkbox then appears on the screen named by `page`, in a row shared by everything in the same `group`. New features default to off, so an update never changes how a site behaves. Give the attribute `replaces: 'folder/file.php'` and the feature switches itself on where that plugin is active, then deactivates it. Give the attribute `input: 'Label'` for a text box under the checkbox; read it with `Features::find( 'key' )->value()`.
+Add a class to `src/Features/`, describe it with `#[Feature]`, mark its methods with `#[Hook]`, and list it in `Features::CLASSES`. Its checkbox then appears on the screen named by `page`, in a row shared by everything in the same `group`. New features default to off, so an update never changes how a site behaves. Keep `description` to one line of 90 characters or fewer, which a test enforces, and put anything longer in `help`: it shows in a tooltip beside the label. Give the attribute `replaces: [ 'folder/file.php' ]` and the feature switches itself on where any of those plugins is active, then deactivates them. A feature that needs the old plugin's settings implements `TakesOver`: `adopt()` copies them across, because deleting a plugin usually deletes its settings, and returns false to leave the plugin running where the feature cannot do its job. For settings of its own give it `fields: [ new Field( 'name', 'Label', FieldType::Text ) ]`, drawn under the checkbox while it is ticked, and read each with `Features::find( 'key' )->setting( 'name' )`. `FieldType::Slug` is an address on the site: it is drawn after the site's URL and saved without slashes, spaces or capitals. `FieldType::Secret` is saved sealed with the site's own keys (open it with `Secret::open()`) and `FieldType::PostTypes` is a tick list of the site's post types. A field's `placeholder` can use `{domain}` for the site's own domain.
 
 ```php
 #[Feature(
@@ -98,6 +101,10 @@ final class RemoveEmoji {
 composer install
 composer test
 ```
+
+## Email
+
+With **Send email through SMTP2GO** on, `wp_mail()` hands every email to SMTP2GO's API. The API key is saved sealed with the keys in `wp-config.php`, so a copy of the database on another machine cannot use it and sends the way WordPress normally does. Define `SMTP2GO_API_KEY` in `wp-config.php` or `.env` to give a copy its own key; it wins over the saved one. SMTP2GO refuses email from a sender it has not verified, so once a key is saved Settings > Email has a **Sender verification** section: whether the From address is a verified sender, and whether its domain and that domain's DKIM and return path records are verified in the account. It asks SMTP2GO at most every five minutes, and the API key needs permission for the `domain/view` and `single_sender_emails/view` endpoints; with a key that may only send it says SMTP2GO would not tell it. Settings > Email has a **Send a test email** button, and an email that fails is noted in the activity log under Settings > Tomorrow® > Debugging with SMTP2GO's reason.
 
 ## Support tab
 
