@@ -22,8 +22,8 @@ $format = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 			<td><?= esc_html( $status['version'] ) ?></td>
 		</tr>
 		<tr>
-			<th scope="row">Latest version</th>
-			<td><?= esc_html( $status['latest'] ?? $status['update_error'] ) ?></td>
+			<th scope="row">Latest on <?= esc_html( Channel::current()->name ) ?></th>
+			<td><?= esc_html( $status['latest'] ? Channel::current()->latest( $status['latest'], $status['version'] ) : $status['update_error'] ) ?></td>
 		</tr>
 		<tr>
 			<th scope="row">Last checked</th>
