@@ -129,7 +129,7 @@ final class Mailer extends PHPMailer {
 	 * SMTP2GO matches an inline file to the HTML by its name, so it goes under its content ID.
 	 */
 	private static function inline( array $attachment ): array {
-		return [ 'filename' => $attachment[7] ] + self::attachment( $attachment );
+		return array_filter( [ 'filename' => $attachment[7] ] ) + self::attachment( $attachment );
 	}
 
 	/**

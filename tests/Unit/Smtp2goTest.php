@@ -95,6 +95,17 @@ class Smtp2goTest extends TestCase {
 		$this->assertSame( [ [ 'filename' => 'quote.pdf', 'fileblob' => base64_encode( 'PDF' ), 'mimetype' => 'application/pdf' ] ], $this->request['body']['attachments'] );
 	}
 
+	public function test_an_inline_file_without_a_content_id_keeps_its_filename(): void {
+		$mailer = $this->mailer();
+		$mailer->addAddress( 'julie@example.nz' );
+		$mailer->addStringAttachment( 'PNG', 'logo.png', 'base64', 'image/png', 'inline' );
+		$mailer->Body = 'Hello';
+
+		$mailer->send();
+
+		$this->assertSame( 'logo.png', $this->request['body']['inlines'][0]['filename'] );
+	}
+
 	public function test_several_reply_to_addresses_share_one_header(): void {
 		$mailer = $this->mailer();
 		$mailer->addAddress( 'julie@example.nz' );
