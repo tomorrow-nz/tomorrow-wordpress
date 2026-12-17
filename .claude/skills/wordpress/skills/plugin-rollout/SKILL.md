@@ -192,7 +192,14 @@ Switched on, it deactivates `advanced-forms-pro`, `advanced-forms` and the stand
 wp plugin is-active gravityforms && echo "Gravity Forms site: leave the forms switch off"
 ```
 
-**Switching it on deletes old entries.** With the forms on, entries older than 90 days are deleted every day with their uploads, including the ones Advanced Forms saved. The limit is under Forms › Settings › Privacy (0 keeps them forever), but that screen only exists once the forms are on. The first clean-up runs a day after the switch goes on, so set the limit the same day. Before the switch: ask how long this site's entries must be kept, export the database, and count what would go (`wp post list --post_type=af_entry --post_status=any --date_query='{"before":"90 days ago"}' --format=count`). If old entries must stay, set the limit to what was agreed straight after switching on and confirm it saved.
+**Switching it on deletes old entries.** With the forms on, entries older than 90 days are deleted every day with their uploads, including the ones Advanced Forms saved. The limit is under Forms › Settings › Privacy (0 keeps them forever), but that screen only exists once the forms are on. From 0.5.2 the first clean-up is scheduled a day after the switch goes on, which is the only window for setting the limit. Before the switch: ask how long this site's entries must be kept, export the database, and count what would go (`wp post list --post_type=af_entry --post_status=any --date_query='{"before":"90 days ago"}' --format=count`). If old entries must stay, make sure that day's grace is really there first:
+
+```sh
+wp plugin get tomorrow-wordpress --field=version
+wp cron event list --fields=hook,next_run_relative | grep expire_entries
+```
+
+Below 0.5.2 there is no grace: update the plugin first. A clean-up already listed keeps its own time and is not pushed back, so remove it (`wp cron event delete tomorrow/forms/expire_entries`) and the switch schedules a fresh one a day out. Then switch on, set the limit to what was agreed at once, and confirm it saved.
 
 **Check the theme for a namespace clash first.** The forms' classes are `Tomorrow\Forms\*`, and some themes keep their own classes in `inc/Forms/` under the same namespace. With the switch off the theme's classes are its own. With it on, a theme class that has taken a name the forms use makes them stand down: Advanced Forms stays active and a notice names the class, so the switch does nothing until that class moves.
 
