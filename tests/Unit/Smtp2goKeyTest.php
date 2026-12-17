@@ -88,6 +88,14 @@ class Smtp2goKeyTest extends TestCase {
 		}
 	}
 
+	public function test_a_fault_or_a_limit_at_smtp2go_is_not_read_as_a_key_turned_down(): void {
+		foreach ( [ 500, 503, 429 ] as $code ) {
+			$this->reply = [ 'code' => $code, 'body' => '{"request_id":"1","data":{"error":"Something went wrong, try again shortly","error_code":"E_ApiResponseCodes.NON_VALIDATING_IN_PAYLOAD"}}' ];
+
+			$this->assertSame( CheckResult::Unknown, Key::check( 'api-123' )->result );
+		}
+	}
+
 	public function test_an_administrator_is_told_that_the_key_cannot_send(): void {
 		$this->options[ self::KEY_OPTION ] = Secret::seal( 'api-123' );
 		$this->reply                       = [ 'code' => 400, 'body' => self::REJECTED ];

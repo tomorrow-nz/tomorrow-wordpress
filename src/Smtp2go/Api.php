@@ -17,8 +17,10 @@ final class Api {
 
 	private const HTTP_OK = 200;
 
+	private const HTTP_REFUSED = [ 400, 401, 403 ];
+
 	/**
-	 * The `data` of SMTP2GO's answer, or the reason there is none under `error`.
+	 * The `data` of SMTP2GO's answer, its refusal included, or the reason there is none under `error` alone.
 	 */
 	public static function ask( string $key, string $endpoint, array $filter = [] ): array {
 		$response = wp_remote_post( self::URL . $endpoint, [
@@ -35,6 +37,8 @@ final class Api {
 		$body = json_decode( wp_remote_retrieve_body( $response ), true );
 		$data = (array) ( $body['data'] ?? $body ?? [] );
 
-		return self::HTTP_OK === $code || isset( $data['error'] ) ? $data : [ 'error' => "HTTP {$code}" ];
+		$answered = self::HTTP_OK === $code || ( isset( $data['error'] ) && in_array( $code, self::HTTP_REFUSED, true ) );
+
+		return $answered ? $data : [ 'error' => "HTTP {$code}" ];
 	}
 }
