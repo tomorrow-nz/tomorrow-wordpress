@@ -26,6 +26,7 @@ final class Library {
 		}
 
 		require_once Plugin::path( 'lib/vendor/autoload.php' );
+		FormsLibrary::deferToOwnPlugin();
 
 		if ( ! class_exists( self::MAIL, false ) ) {
 			require_once Plugin::path( 'lib/WP_Mail.php' );

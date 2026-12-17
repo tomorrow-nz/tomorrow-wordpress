@@ -23,6 +23,8 @@ final class FormsLibrary {
 
 	private const OWN_PLUGIN = 'Tomorrow\Forms\Autoloader';
 
+	private const OWN_LOADER = [ self::OWN_PLUGIN, 'load' ];
+
 	private static bool $started = false;
 
 	/**
@@ -45,6 +47,18 @@ final class FormsLibrary {
 		}
 
 		Retention::unschedule();
+	}
+
+	/**
+	 * Put the forms' own plugin back ahead of the packages' autoloader, which would hand it the copy carried here.
+	 */
+	public static function deferToOwnPlugin(): void {
+		if ( ! class_exists( self::OWN_PLUGIN, false ) ) {
+			return;
+		}
+
+		spl_autoload_unregister( self::OWN_LOADER );
+		spl_autoload_register( self::OWN_LOADER, true, true );
 	}
 
 	public static function start(): void {
