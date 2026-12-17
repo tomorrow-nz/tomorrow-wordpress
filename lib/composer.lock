@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f4afb518bf52dfc7bbd3a45065d6c89d",
+    "content-hash": "dd26772fc562b26488eda9fadac1c03c",
     "packages": [
         {
             "name": "enshrined/svg-sanitize",
@@ -710,16 +710,16 @@
         },
         {
             "name": "tomorrow/forms",
-            "version": "v0.18.5",
+            "version": "v0.19.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/tomorrow-nz/tomorrow-forms.git",
-                "reference": "e6855792a09466baa5ab44f170f1cce39ce623f2"
+                "reference": "0deb6400639c2ea6d3f12696c8acdbda16d540a2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/tomorrow-nz/tomorrow-forms/zipball/e6855792a09466baa5ab44f170f1cce39ce623f2",
-                "reference": "e6855792a09466baa5ab44f170f1cce39ce623f2",
+                "url": "https://api.github.com/repos/tomorrow-nz/tomorrow-forms/zipball/0deb6400639c2ea6d3f12696c8acdbda16d540a2",
+                "reference": "0deb6400639c2ea6d3f12696c8acdbda16d540a2",
                 "shasum": ""
             },
             "require": {
@@ -754,10 +754,10 @@
             ],
             "support": {
                 "issues": "https://github.com/tomorrow-nz/tomorrow-forms/issues",
-                "source": "https://github.com/tomorrow-nz/tomorrow-forms/tree/v0.18.5"
+                "source": "https://github.com/tomorrow-nz/tomorrow-forms/tree/v0.19.0"
             },
-            "time": "2026-12-11T03:22:24+00:00",
-            "published-time": "2026-12-11T03:22:33+00:00"
+            "time": "2026-12-17T02:38:47+00:00",
+            "published-time": "2026-12-17T02:56:31+00:00"
         },
         {
             "name": "twig/twig",

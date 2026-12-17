@@ -1,5 +1,5 @@
 {% autoescape 'html' %}
-<div class="af-file-uploader acf-file-uploader" data-uploader="basic">
+<div class="af-file-uploader acf-file-uploader" data-mime_types="{{ field.mime_types|default('') }}" data-uploader="basic">
 	<label class="af-basic-uploader acf-basic-uploader">
 		<input{% include 'forms/attributes.twig' with { attributes: input } only %}>
 	</label>

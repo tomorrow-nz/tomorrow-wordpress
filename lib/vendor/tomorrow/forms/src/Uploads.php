@@ -81,10 +81,34 @@ final class Uploads {
 		return (int) $attachment_id;
 	}
 
+	/**
+	 * Set a stored upload's ID in $_POST['acf'] at its input's path, where ACF put it and theme handlers read the answers.
+	 */
+	public static function post( array $path, int $attachment_id ): void {
+		$posted = $_POST[ Validator::INPUT_PREFIX ] ?? [];
+
+		$_POST[ Validator::INPUT_PREFIX ] = self::placed( is_array( $posted ) ? $posted : [], $path, $attachment_id );
+	}
+
 	public static function discard( array $attachment_ids ): void {
 		foreach ( $attachment_ids as $attachment_id ) {
 			wp_delete_attachment( $attachment_id, true );
 		}
+	}
+
+	private static function placed( array $values, array $path, int $attachment_id ): array {
+		$key = array_shift( $path );
+
+		if ( ! $path ) {
+			$values[ $key ] = $attachment_id;
+
+			return $values;
+		}
+
+		$inner          = $values[ $key ] ?? [];
+		$values[ $key ] = self::placed( is_array( $inner ) ? $inner : [], $path, $attachment_id );
+
+		return $values;
 	}
 
 	private static function isFileField( array $field ): bool {

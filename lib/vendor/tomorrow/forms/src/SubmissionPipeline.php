@@ -119,6 +119,8 @@ final class SubmissionPipeline {
 
 			$stored[]                     = $attachment_id;
 			$submission->fields[ $index ] = SubmissionFactory::withValue( $field, $attachment_id, $submission->form, $submission->args );
+
+			Uploads::post( [ $field['key'] ], $attachment_id );
 		}
 
 		return [ ...$stored, ...self::storeNested( $submission, $uploads ) ];
@@ -149,6 +151,7 @@ final class SubmissionPipeline {
 			$stored[] = $attachment_id;
 
 			self::place( $submission, $path, $attachment_id );
+			Uploads::post( $path, $attachment_id );
 		}
 
 		return $stored;

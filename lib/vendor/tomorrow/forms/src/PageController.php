@@ -19,6 +19,8 @@ final class PageController {
 
 	const PAGE_PARAM = '_page';
 
+	const FILES = 'files';
+
 	public static function init(): void {
 		add_action( 'rest_api_init', [ self::class, 'register' ] );
 	}
@@ -59,9 +61,12 @@ final class PageController {
 
 		Validator::validate( $submission );
 
-		$errors = array_intersect_key( $submission->fieldErrors, array_flip( self::checked( $page, $submission ) ) );
+		$on_page = self::onPage( $page, $submission );
+		$files   = array_filter( $on_page, fn ( array $field ): bool => FieldType::isUpload( $field['type'] ) );
+		$errors  = self::errors( $submission, array_diff_key( $on_page, $files ) );
+		$reply   = $errors ? Responder::invalidFields( $errors ) : new Reply( Reply::OK, [ 'valid' => true ] );
 
-		return $errors ? Responder::invalidFields( $errors ) : new Reply( Reply::OK, [ 'valid' => true ] );
+		return new Reply( $reply->status, $reply->body + [ self::FILES => (object) self::errors( $submission, $files ) ] );
 	}
 
 	private static function index( WP_REST_Request $request ): int {
@@ -71,15 +76,17 @@ final class PageController {
 	}
 
 	/**
-	 * The error keys of the page's fields and their sub-fields. Files are not sent until the form is submitted,
-	 * so the browser checks a required file field itself.
+	 * The page's fields with their sub-fields. Files are not sent until the form is submitted, so the browser
+	 * checks a required file field itself and shows the wording given here.
 	 */
-	private static function checked( array $page, Submission $submission ): array {
-		$on_page = array_filter(
+	private static function onPage( array $page, Submission $submission ): array {
+		return array_filter(
 			Nested::flat( $submission->fields ),
-			fn ( array $field ): bool => in_array( $field[ Nested::ROOT ], $page['keys'], true ) && ! FieldType::isUpload( $field['type'] )
+			fn ( array $field ): bool => in_array( $field[ Nested::ROOT ], $page['keys'], true )
 		);
+	}
 
-		return array_column( $on_page, Nested::ERROR_KEY );
+	private static function errors( Submission $submission, array $fields ): array {
+		return array_intersect_key( $submission->fieldErrors, array_flip( array_column( $fields, Nested::ERROR_KEY ) ) );
 	}
 }

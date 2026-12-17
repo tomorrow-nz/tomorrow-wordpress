@@ -194,6 +194,7 @@ return array(
     'Tomorrow\\Forms\\Admin\\SettingsPage' => $vendorDir . '/tomorrow/forms/src/Admin/SettingsPage.php',
     'Tomorrow\\Forms\\Admin\\UnsupportedNotice' => $vendorDir . '/tomorrow/forms/src/Admin/UnsupportedNotice.php',
     'Tomorrow\\Forms\\AfterResponse' => $vendorDir . '/tomorrow/forms/src/AfterResponse.php',
+    'Tomorrow\\Forms\\AjaxSubmission' => $vendorDir . '/tomorrow/forms/src/AjaxSubmission.php',
     'Tomorrow\\Forms\\Attributes' => $vendorDir . '/tomorrow/forms/src/Attributes.php',
     'Tomorrow\\Forms\\Autoloader' => $vendorDir . '/tomorrow/forms/src/Autoloader.php',
     'Tomorrow\\Forms\\Calculated' => $vendorDir . '/tomorrow/forms/src/Calculated.php',

@@ -9,7 +9,7 @@
         "enshrined/svg-sanitize": "^1.1",
         "spatie/opening-hours": "^4.2",
         "timber/timber": "^2.5",
-        "tomorrow/forms": "^0.18",
+        "tomorrow/forms": "^0.19",
         "vlucas/phpdotenv": "^5.6"
     },
     "config": {

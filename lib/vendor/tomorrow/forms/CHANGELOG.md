@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.19.0 (2026-12-17)
+
+- Added: The parts of ACF's script themes built on Advanced Forms call (`acf.addAction`, `acf.getField().showError()` and the validation, page and row actions), with the same moments as plain `af:` events
+- Added: Submissions through `admin-ajax.php?action=af_submission`, answered as Advanced Forms answered them
+- Added: `acf/validate_value` filters can reword or waive a required field's message
+- Changed: A field's error and the form's errors are marked up as ACF's notices were, and the field's sits above its input, so theme styles written for Advanced Forms apply
+- Fixed: Theme handlers found no uploads: their attachment IDs are now in `$_POST['acf']` before `af/form/before_submission`
+- Fixed: A handler on `af/form/submission` that redirects or checks for failed mail ran before the emails were sent
+- Fixed: Work a theme left for the end of the request ran before the emails went out
+- Fixed: A page of a multi-page form said a missing file in the browser's words, not the form's
+- Fixed: "There are 0 problems with this form." after a submission refused without field errors
+- Fixed: The `af_form` input theme code reads to recognise a posted form was missing
+
 ## 0.18.5 (2026-12-11)
 
 - Fixed: A new release could take up to six hours to show, even after "Check again", because the latest release was cached too long

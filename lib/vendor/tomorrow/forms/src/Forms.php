@@ -25,6 +25,7 @@ final class Forms {
 		Renderer::class,
 		Preview\Preview::class,
 		SubmissionController::class,
+		AjaxSubmission::class,
 		PageController::class,
 		CalculationController::class,
 		Calculated::class,

@@ -225,28 +225,36 @@
 :where(.af-field-error) {
 	color: var(--af-error-color);
 	font-size: 0.875em;
-	margin: 6px 0 0;
+	margin: 0 0 6px;
+}
+
+:where(.af-field-error) :where(p) {
+	margin: 0;
 }
 
 :where(.af-field.af-field-invalid) :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), textarea, select) {
 	border-color: var(--af-error-color);
 }
 
-:where(.af-messages:has(.af-form-error)) {
+/* White on the error colour, as ACF's own notice is, so a theme that only restyles the background stays readable. */
+:where(.af-messages.acf-notice) {
+	background: var(--af-error-color);
+	border-radius: 4px;
+	color: #fff;
 	margin-bottom: 16px;
+	padding: 10px 14px;
 }
 
 :where(.af-messages:focus) {
 	outline: none;
 }
 
-/* White on the error colour, as ACF's own notice is, so a theme that only restyles the background stays readable. */
 :where(.af-form-error) {
-	background: var(--af-error-color);
-	border-radius: 4px;
-	color: #fff;
-	margin: 0 0 8px;
-	padding: 10px 14px;
+	margin: 0;
+}
+
+:where(.af-form-error, .af-error-summary) + :where(.af-form-error, .af-error-summary) {
+	margin-top: 8px;
 }
 
 :where(.af-error-summary) :where(p, ul) {

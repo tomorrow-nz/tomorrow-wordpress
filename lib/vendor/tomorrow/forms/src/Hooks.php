@@ -36,6 +36,19 @@ final class Hooks {
 		return $value;
 	}
 
+	/**
+	 * Whether a callback runs after the given priority of the hook; its per-form variants all fire after the plain one.
+	 */
+	public static function runsAfter( string $hook, Form $form, int $priority ): bool {
+		global $wp_filter;
+
+		[ $plain, $by_id, $by_key ] = self::formNames( $hook, $form );
+
+		$later = array_filter( array_keys( $wp_filter[ $plain ]->callbacks ?? [] ), fn ( int $at ): bool => $at > $priority );
+
+		return $later || has_action( $by_id ) || has_action( $by_key );
+	}
+
 	public static function fieldAction( string $hook, array $field, mixed ...$args ): void {
 		foreach ( self::fieldNames( $hook, $field ) as $name ) {
 			do_action( $name, ...$args );

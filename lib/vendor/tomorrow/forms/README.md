@@ -31,9 +31,9 @@ A form is a set of ACF field groups plus settings for notifications, entries, re
 
 | | |
 |---|---|
-| **Light front end** | Twig templates and one small ES module. No jQuery, no ACF admin assets. |
+| **Light front end** | Twig templates and one small ES module. No ACF admin assets; jQuery only for the script themes built on Advanced Forms call. |
 | **Strict submissions** | A REST endpoint that only accepts the fields the form showed. |
-| **Entries and email** | Entries saved as posts; notifications sent after the response and logged on the entry. |
+| **Entries and email** | Entries saved as posts; notifications sent after the response where nothing waits on them, and logged on the entry. |
 | **Integrations** | Mailchimp, reCAPTCHA v2 (invisible), Cloudflare Turnstile and webhooks. |
 | **Editing** | Forms can create or edit posts and users, with capability checks. |
 | **Drop-in** | Keeps Advanced Forms' forms, entries, hooks and functions. |
@@ -179,6 +179,20 @@ add_filter( 'tomorrow/forms/date_picker', '__return_false' );
 ## Compatibility
 
 The plugin stores forms and entries in the `af_form` and `af_entry` post types and provides the `af/…` hooks, the `af_*` functions and the `advanced_form()` function and shortcode, so sites built on the Advanced Forms plugin keep their forms, settings, entries and theme code. It does nothing while that plugin is active.
+
+What theme code leaned on in Advanced Forms and ACF's front end is kept too:
+
+- **Markup.** A field's error is a `.acf-notice.-error.acf-error-message` holding a paragraph, first inside `.acf-input`, and the form's errors are one such notice directly inside the form, so rules written for ACF's notices apply. File inputs carry `data-mime_types`.
+- **The post.** `af_form` is posted with the form's key. Stored uploads are set in `$_POST['acf']` as attachment IDs before `af/form/before_submission`. `acf/validate_value` and its `/type=`, `/name=` and `/key=` variants can reword or waive a required field's message.
+- **Emails.** Sent after the response, unless something is hooked to `af/form/submission` later than priority 15, as a handler that checks `wp_mail_failed` or redirects is. Then they are sent at 15, as Advanced Forms sent them. `tomorrow/forms/send_inline` overrides the choice.
+- **AJAX.** `admin-ajax.php?action=af_submission` takes a submission and answers as Advanced Forms did.
+- **Script.** `assets/compat.js` gives a page without ACF's script the parts of `window.acf` themes call: `addAction`, `addFilter` and their underscore forms, `getField()` with `showError()`, `removeError()`, `showNotice()` and `removeNotice()`, and the actions `validation_begin`, `validation_success`, `validation_failure`, `invalid_field`, `valid_field`, `append`, `af/form/page_changed` and `af/form/ajax/submission`. It loads jQuery, as ACF's script did. A theme that calls none of it can drop both:
+
+```php
+add_filter( 'tomorrow/forms/enqueue_compat_script', '__return_false' );
+```
+
+The same moments are plain events on the form for new code: `af:validate`, `af:valid`, `af:invalid`, `af:field-invalid`, `af:field-valid`, `af:page-changed`, `af:rows-changed` (with `detail.added`), `af:success` and `af:error`. Dispatching `af:show-error` (with `detail.message`) or `af:clear-error` on a field shows or clears its error.
 
 ## Development
 

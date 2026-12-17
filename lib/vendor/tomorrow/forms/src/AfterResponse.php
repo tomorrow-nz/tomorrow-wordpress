@@ -15,20 +15,18 @@ final class AfterResponse {
 
 	const HOOK = 'tomorrow/forms/after_response';
 
+	// WordPress flushes its output buffers at 1; a theme's own shutdown work comes at 10.
+	const ON_SHUTDOWN = 2;
+
 	private static ?Submission $queued = null;
 
-	private static bool $registered = false;
-
+	/**
+	 * Hooked ahead of a theme's shutdown work, which may clean up what the emails still need.
+	 */
 	public static function queue( Submission $submission ): void {
 		self::$queued = $submission;
 
-		if ( self::$registered ) {
-			return;
-		}
-
-		self::$registered = true;
-
-		register_shutdown_function( [ self::class, 'dispatch' ] );
+		add_action( 'shutdown', [ self::class, 'dispatch' ], self::ON_SHUTDOWN );
 	}
 
 	/**

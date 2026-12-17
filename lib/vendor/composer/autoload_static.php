@@ -285,6 +285,7 @@ class ComposerStaticInitTomorrowWordPress
         'Tomorrow\\Forms\\Admin\\SettingsPage' => __DIR__ . '/..' . '/tomorrow/forms/src/Admin/SettingsPage.php',
         'Tomorrow\\Forms\\Admin\\UnsupportedNotice' => __DIR__ . '/..' . '/tomorrow/forms/src/Admin/UnsupportedNotice.php',
         'Tomorrow\\Forms\\AfterResponse' => __DIR__ . '/..' . '/tomorrow/forms/src/AfterResponse.php',
+        'Tomorrow\\Forms\\AjaxSubmission' => __DIR__ . '/..' . '/tomorrow/forms/src/AjaxSubmission.php',
         'Tomorrow\\Forms\\Attributes' => __DIR__ . '/..' . '/tomorrow/forms/src/Attributes.php',
         'Tomorrow\\Forms\\Autoloader' => __DIR__ . '/..' . '/tomorrow/forms/src/Autoloader.php',
         'Tomorrow\\Forms\\Calculated' => __DIR__ . '/..' . '/tomorrow/forms/src/Calculated.php',

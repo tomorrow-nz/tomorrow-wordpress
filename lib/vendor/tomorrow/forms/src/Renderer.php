@@ -24,6 +24,10 @@ final class Renderer {
 
 	const STYLE_PATH = 'assets/forms.css';
 
+	const COMPAT_HANDLE = 'tomorrow-forms-compat';
+
+	const COMPAT_PATH = 'assets/compat.js';
+
 	const HONEYPOT_NAME = 'email_for_non_humans';
 
 	const BOOLEAN_ARGS = [ 'display_title', 'display_description', 'honeypot' ];
@@ -100,6 +104,11 @@ final class Renderer {
 	public static function enqueue(): void {
 		if ( apply_filters( 'tomorrow/forms/enqueue_script', true ) ) {
 			wp_enqueue_script_module( self::SCRIPT_HANDLE, Forms::url( self::SCRIPT_PATH ), [], self::version( self::SCRIPT_PATH ) );
+		}
+
+		// Advanced Forms had ACF's script and jQuery on every form page, and theme scripts written for it use both.
+		if ( apply_filters( 'tomorrow/forms/enqueue_compat_script', true ) ) {
+			wp_enqueue_script( self::COMPAT_HANDLE, Forms::url( self::COMPAT_PATH ), [ 'jquery' ], self::version( self::COMPAT_PATH ), [ 'in_footer' => true ] );
 		}
 
 		if ( apply_filters( 'tomorrow/forms/enqueue_style', true ) ) {
@@ -216,6 +225,7 @@ final class Renderer {
 			'before_field_wrapper' => $hook( 'af/form/before_field_wrapper' ),
 			'label_placement'      => (string) $args['label_placement'],
 			'before_fields'        => $hook( 'af/form/before_fields' ),
+			'form_key'             => $form->key,
 			'token'                => SignedArgs::encode( $form->key, self::signedArgs( $form, $args, $groups ) ),
 			'origin'               => acf_get_current_url(),
 			'hidden_fields'        => $hook( 'af/form/hidden_fields' ),

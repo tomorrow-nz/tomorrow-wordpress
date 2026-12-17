@@ -9,13 +9,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Sends a form's notification emails once the visitor has their response.
+ * Sends a form's notification emails once the visitor has their response, or sooner for theme code that counts on them.
  */
 final class Emails {
 
 	const AFTER_RESPONSE = 'tomorrow/forms/after_response';
 
 	const SEND = 'af/emails/send_form_email';
+
+	const INLINE_PRIORITY = 15;
+
+	const INLINE_FILTER = 'tomorrow/forms/send_inline';
 
 	const LOG_META = 'entry_email_log';
 
@@ -30,12 +34,36 @@ final class Emails {
 	private static string $failure = '';
 
 	public static function init(): void {
+		add_action( SubmissionPipeline::SUBMISSION_HOOK, [ self::class, 'sendInline' ], self::INLINE_PRIORITY, 0 );
 		add_action( self::AFTER_RESPONSE, [ self::class, 'sendAll' ] );
 		add_action( self::SEND, [ self::class, 'send' ], 10, 4 );
 		add_action( 'wp_mail_failed', [ self::class, 'noteFailure' ] );
 	}
 
+	/**
+	 * Send inside af/form/submission, where Advanced Forms sent, when theme code is hooked to run after that.
+	 */
+	public static function sendInline(): void {
+		$submission = Forms::submission();
+
+		if ( null === $submission || $submission->failed() ) {
+			return;
+		}
+
+		$awaited = Hooks::runsAfter( SubmissionPipeline::SUBMISSION_HOOK, $submission->form, self::INLINE_PRIORITY );
+
+		if ( apply_filters( self::INLINE_FILTER, $awaited, $submission->form->toArray() ) ) {
+			self::sendAll( $submission );
+		}
+	}
+
 	public static function sendAll( Submission $submission ): void {
+		if ( $submission->notified ) {
+			return;
+		}
+
+		$submission->notified = true;
+
 		foreach ( $submission->form->emails as $email ) {
 			do_action( self::SEND, $email, $submission->form->toArray(), $submission->fields, $submission->args );
 		}

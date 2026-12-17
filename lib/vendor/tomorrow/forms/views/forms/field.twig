@@ -26,13 +26,10 @@
 	{% endif %}
 
 	<div class="af-input acf-input"{% include 'forms/attributes.twig' with { attributes: group } only %}>
+		{% if takes_input %}<div class="af-field-error" id="{{ error_id }}" hidden><p></p></div>{% endif %}
 		{% include template %}
 	</div>
 
 	{% if instruction_placement != 'label' %}{{ help|raw }}{% endif %}
-
-	{% if takes_input %}
-		<p class="af-field-error" id="{{ error_id }}" hidden></p>
-	{% endif %}
 </div>
 {% endautoescape %}

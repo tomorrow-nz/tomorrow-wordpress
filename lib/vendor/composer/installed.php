@@ -92,9 +92,9 @@
             'dev_requirement' => false,
         ),
         'tomorrow/forms' => array(
-            'pretty_version' => 'v0.18.5',
-            'version' => '0.18.5.0',
-            'reference' => 'e6855792a09466baa5ab44f170f1cce39ce623f2',
+            'pretty_version' => 'v0.19.0',
+            'version' => '0.19.0.0',
+            'reference' => '0deb6400639c2ea6d3f12696c8acdbda16d540a2',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../tomorrow/forms',
             'aliases' => array(),

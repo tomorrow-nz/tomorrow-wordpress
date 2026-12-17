@@ -21,6 +21,7 @@
 			{{ before_fields|raw }}
 
 			<div class="af-hidden acf-hidden">
+				<input type="hidden" name="af_form" value="{{ form_key }}">
 				<input type="hidden" name="_args" value="{{ token }}">
 				<input type="hidden" name="_origin" value="{{ origin }}">
 				{% if nonce %}

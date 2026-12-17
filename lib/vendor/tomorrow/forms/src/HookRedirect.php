@@ -17,21 +17,13 @@ final class HookRedirect {
 
 	private static string $location = '';
 
-	private static bool $registered = false;
-
 	public static function watch( Submission $submission ): void {
 		self::$watching = $submission;
 		self::$location = '';
 
 		add_filter( 'wp_redirect', [ self::class, 'capture' ], PHP_INT_MAX );
 
-		if ( self::$registered ) {
-			return;
-		}
-
-		self::$registered = true;
-
-		register_shutdown_function( [ self::class, 'finish' ] );
+		add_action( 'shutdown', [ self::class, 'finish' ], AfterResponse::ON_SHUTDOWN );
 	}
 
 	/**

@@ -30,6 +30,11 @@ final class Submission {
 	public string $redirect = '';
 
 	/**
+	 * Set once the form's emails have gone, whether inside the submission or after the response.
+	 */
+	public bool $notified = false;
+
+	/**
 	 * Each field is an ACF field array carrying the formatted `value` and the raw `_input`.
 	 */
 	public function __construct(
