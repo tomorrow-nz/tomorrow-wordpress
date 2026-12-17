@@ -63,16 +63,16 @@ wp tomorrow channel early                   # choose which releases it receives
 
 The plugin updates itself through WordPress, in the background, and can also be updated from the Plugins screen. Auto-updates are switched on when it is first activated and can be turned off with the usual toggle.
 
-Each site follows a channel. **Early** gets a release first; **Stable** gets it once it has been running on Early for a day. A site only installs a file whose signature and checksum match one Tomorrow Studio signed.
+Each site follows a channel. **Early** gets a release first, for test sites; **Stable** gets it when you promote it there, once you are happy with it on Early. A site only installs a file whose signature and checksum match one Tomorrow Studio signed.
 
 ### Releasing
 
 1. Set the version in `tomorrow-wordpress.php` and date its entry in `CHANGELOG.md`, then push to `main`. `Tested up to` in the same header is the newest WordPress the plugin has been run on; raise it once a site on that version has been checked. `bin/release` warns when a newer WordPress is out.
 2. `bin/release 1.2.3` tags it, and GitHub builds the zip. No site installs it yet.
 3. `TOMORROW_SIGNING_KEY=<file> bin/promote 1.2.3 early` checks GitHub's build against your own copy, signs it and offers it to Early sites.
-4. A day later, `bin/promote 1.2.3 stable` does the same for everyone else. `--now` skips the wait for an urgent fix.
+4. When you are ready, `bin/promote 1.2.3 stable` does the same for everyone else. It refuses a version Early does not have yet.
 
-To stop a bad release spreading, promote the previous version to Early, then to Stable with `--now`. Sites that already updated need a new, higher version.
+To stop a bad release spreading, promote the previous version to Early, then to Stable. Sites that already updated need a new, higher version.
 
 `bin/keygen <file>` makes a signing key. The public half goes in `src/Updates/Keys.php`. The secret half never goes on GitHub.
 

@@ -6,8 +6,6 @@ use Tomorrow\WordPress\Updates\Channel;
 use Tomorrow\WordPress\Updates\Keys;
 use Tomorrow\WordPress\Updates\Release;
 
-const EARLY_HOURS = 24;
-
 define( 'ABSPATH', __DIR__ );
 
 chdir( dirname( __DIR__ ) );
@@ -43,9 +41,9 @@ function download_build( string $version, string $folder ): string {
 }
 
 /**
- * Stable only takes what Early sites have been running for a day.
+ * Stable only takes what Early sites already have, so a test site is never behind a live one.
  */
-function check_early( string $version, string $folder, bool $now ): void {
+function check_early( string $version, string $folder ): void {
 	run( 'gh release download channels --pattern early.json --dir %s', $folder );
 
 	$manifest = file_get_contents( "{$folder}/early.json" );
@@ -53,14 +51,9 @@ function check_early( string $version, string $folder, bool $now ): void {
 	Release::open( $manifest, Channel::Early, Keys::PUBLIC );
 
 	$early = json_decode( json_decode( $manifest, true )['release'], true );
-	$hours = ( time() - $early['signed_at'] ) / 3600;
 
 	if ( $version !== $early['version'] ) {
-		fail( "Early is on {$early['version']}, not {$version}." );
-	}
-
-	if ( $hours < EARLY_HOURS && ! $now ) {
-		fail( sprintf( '%s has been on Early for %.1f hours of %d. Add --now for an urgent fix.', $version, $hours, EARLY_HOURS ) );
+		fail( "Early is on {$early['version']}, not {$version}. Promote it to Early first." );
 	}
 }
 
@@ -68,7 +61,7 @@ $version = $argv[1] ?? '';
 $channel = Channel::tryFrom( $argv[2] ?? '' );
 
 if ( ! preg_match( '/^\d+\.\d+\.\d+$/', $version ) || ! $channel ) {
-	fail( 'Usage: TOMORROW_SIGNING_KEY=<file> bin/promote <version> <early|stable> [--now]' );
+	fail( 'Usage: TOMORROW_SIGNING_KEY=<file> bin/promote <version> <early|stable>' );
 }
 
 $key_file = getenv( 'TOMORROW_SIGNING_KEY' ) ?: '';
@@ -80,7 +73,7 @@ if ( ! is_readable( $key_file ) ) {
 $folder = trim( run( 'mktemp -d' ) );
 
 if ( Channel::Stable === $channel ) {
-	check_early( $version, $folder, in_array( '--now', $argv, true ) );
+	check_early( $version, $folder );
 }
 
 $zip    = download_build( $version, $folder );
