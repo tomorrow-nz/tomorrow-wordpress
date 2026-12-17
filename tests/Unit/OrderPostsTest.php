@@ -72,9 +72,27 @@ class OrderPostsTest extends TestCase {
 		$post    = (object) [ 'post_type' => 'case_study', 'menu_order' => 4 ];
 		$where   = "WHERE (p.post_date < '2026-01-01 00:00:00' OR (p.post_date = '2026-01-01 00:00:00' AND p.ID < 40)) AND p.post_type = 'case_study'";
 
-		$this->assertSame( "WHERE p.menu_order < 4 AND p.post_type = 'case_study'", $feature->walkOrder( $where, false, '', 'category', $post ) );
-		$this->assertSame( "WHERE p.menu_order > 4 AND p.post_type = 'case_study'", $feature->walkOrder( "WHERE p.post_date > '2026-01-01 00:00:00' AND p.post_type = 'case_study'", false, '', 'category', $post ) );
-		$this->assertSame( 'ORDER BY p.menu_order DESC LIMIT 1', $feature->walkSort( 'ORDER BY p.post_date DESC, p.ID DESC LIMIT 1', $post, 'DESC' ) );
+		$this->assertStringStartsWith( 'WHERE (p.menu_order < 4 OR ', $feature->walkOrder( $where, false, '', 'category', $post ) );
+		$this->assertStringStartsWith( 'WHERE (p.menu_order > 4 OR ', $feature->walkOrder( "WHERE p.post_date > '2026-01-01 00:00:00' AND p.post_type = 'case_study'", false, '', 'category', $post ) );
+		$this->assertStringStartsWith( 'ORDER BY p.menu_order DESC, ', $feature->walkSort( 'ORDER BY p.post_date DESC, p.ID DESC LIMIT 1', $post, 'DESC' ) );
+	}
+
+	public function test_posts_in_the_same_position_are_walked_by_date_as_wordpress_walks_them(): void {
+		$feature = new OrderPosts();
+		$post    = (object) [ 'post_type' => 'case_study', 'menu_order' => 0 ];
+		$older   = "(p.post_date < '2026-01-01 00:00:00' OR (p.post_date = '2026-01-01 00:00:00' AND p.ID < 40))";
+		$newer   = "p.post_date > '2026-01-01 00:00:00'";
+
+		$this->assertSame(
+			"WHERE (p.menu_order < 0 OR (p.menu_order = 0 AND {$older})) AND p.post_type = 'case_study'",
+			$feature->walkOrder( "WHERE {$older} AND p.post_type = 'case_study'", false, '', 'category', $post )
+		);
+		$this->assertSame(
+			"WHERE (p.menu_order > 0 OR (p.menu_order = 0 AND {$newer})) AND p.post_type = 'case_study'",
+			$feature->walkOrder( "WHERE {$newer} AND p.post_type = 'case_study'", false, '', 'category', $post )
+		);
+		$this->assertSame( 'ORDER BY p.menu_order DESC, p.post_date DESC, p.ID DESC LIMIT 1', $feature->walkSort( 'ORDER BY p.post_date DESC, p.ID DESC LIMIT 1', $post, 'DESC' ) );
+		$this->assertSame( 'ORDER BY p.menu_order ASC, p.post_date ASC, p.ID ASC LIMIT 1', $feature->walkSort( 'ORDER BY p.post_date ASC, p.ID ASC LIMIT 1', $post, 'ASC' ) );
 	}
 
 	public function test_previous_and_next_links_of_other_post_types_still_follow_dates(): void {

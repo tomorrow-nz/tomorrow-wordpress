@@ -69,13 +69,19 @@ final class OrderPosts implements TakesOver {
 			return $where;
 		}
 
-		return (string) preg_replace_callback( self::DATE_PLACE, fn ( array $match ): string => 'p.menu_order ' . ( $match[1] ?: $match[2] ) . " {$post->menu_order}", $where );
+		$position = (int) $post->menu_order;
+
+		return (string) preg_replace_callback(
+			self::DATE_PLACE,
+			fn ( array $match ): string => sprintf( '(p.menu_order %s %d OR (p.menu_order = %d AND %s))', $match[1] ?: $match[2], $position, $position, $match[0] ),
+			$where
+		);
 	}
 
 	#[Hook( 'get_previous_post_sort' )]
 	#[Hook( 'get_next_post_sort' )]
 	public function walkSort( string $sort, object $post, string $order ): string {
-		return self::isOrdered( $post->post_type ) ? "ORDER BY p.menu_order {$order} LIMIT 1" : $sort;
+		return self::isOrdered( $post->post_type ) ? "ORDER BY p.menu_order {$order}, p.post_date {$order}, p.ID {$order} LIMIT 1" : $sort;
 	}
 
 	#[Hook( 'admin_enqueue_scripts' )]
