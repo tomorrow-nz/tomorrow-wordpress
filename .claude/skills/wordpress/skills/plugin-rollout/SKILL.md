@@ -42,7 +42,7 @@ cat wp-content/themes/<theme>/composer.json
 
 | Theme | How to tell | Path |
 |---|---|---|
-| Bootstrap theme | `composer.json` requires `tomorrow/wordpress-bootstrap` | Sections 2 to 6 as written. Proven on live sites |
+| Bootstrap theme | `composer.json` requires `tomorrow/wordpress-bootstrap`, or its older name `tomorrow/wp-bootstrap` | Sections 2 to 6 as written. Proven on live sites; the older name needs a plugin release that recognises it (after 0.5.3) |
 | Timber 2 by Composer, no bootstrap | `composer.json` requires `timber/timber` `^2` | Same. `bin/migrate-theme` keeps `vendor/` if the theme has packages the plugin lacks |
 | Timber 1 | `timber-library` active, or `Timber::$version` is 1.x | Do the `wordpress:timber-migration` skill first, then sections 2 to 6 with the Timber 1 swap in section 4 |
 | Not a Timber theme | No Timber class | Plugin only: sections 2, 4 (skip the theme steps), 5 and 6 |

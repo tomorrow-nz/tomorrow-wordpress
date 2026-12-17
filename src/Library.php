@@ -15,7 +15,7 @@ final class Library {
 
 	private const MAIL = 'WP_Mail';
 
-	private const PACKAGES = [ 'timber/timber', 'tomorrow/wordpress-bootstrap' ];
+	private const PACKAGES = [ 'timber/timber', 'tomorrow/wordpress-bootstrap', 'tomorrow/wp-bootstrap' ];
 
 	private static bool $loaded = false;
 

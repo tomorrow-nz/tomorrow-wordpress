@@ -17,7 +17,7 @@ use Tomorrow\WordPress\Tests\TestCase;
 class LibraryTest extends TestCase {
 
 	public function test_a_theme_that_asks_for_its_own_timber_is_left_alone(): void {
-		foreach ( [ 'timber/timber', 'tomorrow/wordpress-bootstrap' ] as $package ) {
+		foreach ( [ 'timber/timber', 'tomorrow/wordpress-bootstrap', 'tomorrow/wp-bootstrap' ] as $package ) {
 			$this->load( $this->theme( [ $package => '*' ] ) );
 
 			$this->assertFalse( Library::isLoaded() );

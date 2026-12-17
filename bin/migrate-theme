@@ -3,6 +3,7 @@
 // Move a theme from its own Composer packages to the plugin's. Run on your own machine, then review and commit the theme.
 
 const BACKUPS = '/.tmrw/backups';
+const BOOTSTRAP = [ 'tomorrow/wordpress-bootstrap', 'tomorrow/wp-bootstrap' ];
 
 function fail( string $message ): never {
 	fwrite( STDERR, $message . "\n" );
@@ -45,14 +46,14 @@ $theme = realpath( $argv[1] ?? '' ) ?: fail( 'Usage: bin/migrate-theme <theme fo
 
 $composer = read_json( "{$theme}/composer.json" ) ?: fail( 'This theme has no composer.json.' );
 $carried  = array_column( read_json( dirname( __DIR__ ) . '/lib/composer.lock' )['packages'], 'name' );
-$provided = [ 'tomorrow/wordpress-bootstrap', 'anthonybudd/wp_mail', ...$carried ];
+$provided = [ ...BOOTSTRAP, 'anthonybudd/wp_mail', ...$carried ];
 $required = array_filter( array_keys( $composer['require'] ?? [] ), fn ( string $name ): bool => str_contains( $name, '/' ) );
 $own      = array_values( array_diff( $required, $provided ) );
 $moving   = array_values( array_intersect( $required, $provided ) );
 $autoload = $composer['autoload'] ?? [];
 $standard = ! $autoload || [ 'psr-4' => [ 'Tomorrow\\' => 'inc/' ] ] === $autoload;
 $keeps    = $own || ! $standard;
-$class    = in_array( 'tomorrow/wordpress-bootstrap', $required, true ) ? 'Tomorrow\Bootstrap' : 'Timber\Timber';
+$class    = array_intersect( BOOTSTRAP, $required ) ? 'Tomorrow\Bootstrap' : 'Timber\Timber';
 
 if ( ! $moving ) {
 	fail( 'Nothing in composer.json is provided by the plugin.' );
