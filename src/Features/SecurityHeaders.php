@@ -13,8 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 #[Feature(
 	key: 'security-headers',
 	label: 'Send security headers',
-	description: 'Tells browsers not to show the site inside another site, not to guess file types, to share less with sites it links to, and to always use HTTPS.',
-	page: Page::General,
+	description: 'Tells browsers to treat the site more strictly.',
+	help: 'Browsers are told not to show the site inside another site, not to guess file types, to share less with sites it links to, and to always use HTTPS.',
+	page: Page::Security,
 	group: 'Security',
 )]
 final class SecurityHeaders {

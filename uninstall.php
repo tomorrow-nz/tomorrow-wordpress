@@ -2,8 +2,8 @@
 
 use Tomorrow\WordPress\ActivityLog;
 use Tomorrow\WordPress\Autoloader;
-use Tomorrow\WordPress\Feature;
 use Tomorrow\WordPress\Features;
+use Tomorrow\WordPress\Field;
 use Tomorrow\WordPress\Packages\Packagist;
 use Tomorrow\WordPress\Updates\Channel;
 use Tomorrow\WordPress\Updates\Updater;
@@ -16,7 +16,11 @@ require_once __DIR__ . '/src/Autoloader.php';
 
 Autoloader::register( 'Tomorrow\\WordPress\\', __DIR__ . '/src' );
 
-array_map( fn ( Feature $feature ): bool => delete_option( $feature->option() ), Features::all() );
+foreach ( Features::all() as $feature ) {
+	delete_option( $feature->option() );
+
+	array_map( fn ( Field $field ): bool => delete_option( $feature->fieldOption( $field->name ) ), $feature->fields );
+}
 
 delete_option( ActivityLog::OPTION );
 delete_option( Channel::OPTION );

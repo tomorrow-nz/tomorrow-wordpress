@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	key: 'hide-version',
 	label: 'Hide the WordPress version',
 	description: 'Removes the tag that announces the version in the site\'s pages and feeds.',
-	page: Page::General,
+	page: Page::Security,
 	group: 'Security',
 	default: true,
 )]

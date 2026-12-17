@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 #[Feature(
 	key: 'keep-full-size-images',
 	label: 'Keep large images at full size',
-	description: 'WordPress shrinks anything over 2560 pixels when it is uploaded. Turn this on if the theme resizes images itself.',
+	description: 'WordPress shrinks uploads over 2560 pixels. Turn on if the theme resizes images itself.',
 	page: Page::Media,
 	group: 'Uploads',
 )]

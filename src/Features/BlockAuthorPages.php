@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	key: 'block-author-pages',
 	label: 'Turn off author pages',
 	description: 'Author pages reveal usernames. Leave this off if the site links to its authors.',
-	page: Page::General,
+	page: Page::Security,
 	group: 'Security',
 )]
 final class BlockAuthorPages {

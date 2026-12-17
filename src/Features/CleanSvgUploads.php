@@ -16,7 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 #[Feature(
 	key: 'clean-svg-uploads',
 	label: 'Clean SVG files as they are uploaded',
-	description: 'An SVG can carry scripts that run for anyone who opens it. This strips them out, and refuses a file it cannot read.',
+	description: 'Strips scripts out of SVG files, and refuses one it cannot read.',
+	help: 'An SVG can carry scripts that run for anyone who opens it.',
 	page: Page::Media,
 	group: 'Uploads',
 	default: true,

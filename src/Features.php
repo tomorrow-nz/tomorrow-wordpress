@@ -12,6 +12,7 @@ use Tomorrow\WordPress\Features\DisableApplicationPasswords;
 use Tomorrow\WordPress\Features\DisableComments;
 use Tomorrow\WordPress\Features\DisableFileEditor;
 use Tomorrow\WordPress\Features\DisableXmlRpc;
+use Tomorrow\WordPress\Features\DuplicatePosts;
 use Tomorrow\WordPress\Features\EnvironmentBadge;
 use Tomorrow\WordPress\Features\HideAcf;
 use Tomorrow\WordPress\Features\HideTestSites;
@@ -22,8 +23,10 @@ use Tomorrow\WordPress\Features\KeepFullSizeImages;
 use Tomorrow\WordPress\Features\LimitLoginAttempts;
 use Tomorrow\WordPress\Features\LimitRevisions;
 use Tomorrow\WordPress\Features\MoveLogin;
+use Tomorrow\WordPress\Features\OrderPosts;
 use Tomorrow\WordPress\Features\RemoveEmoji;
 use Tomorrow\WordPress\Features\SecurityHeaders;
+use Tomorrow\WordPress\Features\SendWithSmtp2go;
 use Tomorrow\WordPress\Features\TidyDashboard;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -51,11 +54,14 @@ final class Features {
 		ClassicEditor::class,
 		LimitRevisions::class,
 		RemoveEmoji::class,
+		DuplicatePosts::class,
+		OrderPosts::class,
 		DisableComments::class,
 		KeepFullSizeImages::class,
 		CleanSvgUploads::class,
 		EnvironmentBadge::class,
 		HideTestSites::class,
+		SendWithSmtp2go::class,
 		HoldLocalEmail::class,
 	];
 
@@ -89,7 +95,7 @@ final class Features {
 			self::$overrides += array_fill_keys( self::BOOTSTRAP, true );
 		}
 
-		array_map( self::takeOver( ... ), self::all() );
+		array_map( self::takeOver( ... ), self::CLASSES, self::all() );
 
 		foreach ( array_filter( self::all(), self::isEnabled( ... ) ) as $class => $feature ) {
 			try {
@@ -132,10 +138,13 @@ final class Features {
 	}
 
 	/**
-	 * Switch on a feature whose old plugin is running, then deactivate that plugin. One somebody switched off is left alone.
+	 * Switch on a feature whose old plugins are running, then deactivate them. One somebody switched off is left alone, and so is a plugin whose settings the feature cannot take on.
 	 */
-	private static function takeOver( Feature $feature ): void {
-		if ( ! $feature->replaces || ! in_array( $feature->replaces, (array) get_option( 'active_plugins', [] ), true ) ) {
+	private static function takeOver( string $class, Feature $feature ): void {
+		$running = array_values( array_intersect( $feature->replaces, (array) get_option( 'active_plugins', [] ) ) );
+		$wanted  = self::$overrides[ $feature->key ] ?? self::saved( $feature ) ?? true;
+
+		if ( ! $running || ! $wanted || ! self::adopts( $class ) ) {
 			return;
 		}
 
@@ -143,19 +152,21 @@ final class Features {
 			self::save( $feature, true );
 		}
 
-		if ( self::isEnabled( $feature ) ) {
-			self::deactivate( $feature );
-		}
+		array_map( fn ( string $plugin ) => self::deactivate( $feature, $plugin ), $running );
 	}
 
-	private static function deactivate( Feature $feature ): void {
+	private static function adopts( string $class ): bool {
+		return ! is_subclass_of( $class, TakesOver::class ) || $class::adopt();
+	}
+
+	private static function deactivate( Feature $feature, string $plugin ): void {
 		if ( ! function_exists( 'deactivate_plugins' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
 
-		deactivate_plugins( $feature->replaces );
+		deactivate_plugins( $plugin );
 
-		ActivityLog::write( sprintf( 'Deactivated %s: %s does its job now', dirname( $feature->replaces ), $feature->label ) );
+		ActivityLog::write( sprintf( 'Deactivated %s: %s does its job now', dirname( $plugin ), $feature->label ) );
 	}
 
 	private static function saved( Feature $feature ): ?bool {

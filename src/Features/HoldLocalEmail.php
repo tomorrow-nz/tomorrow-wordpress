@@ -14,9 +14,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 #[Feature(
 	key: 'hold-local-email',
 	label: 'Hold email on local copies',
-	description: 'A copy of the site on a developer\'s machine keeps its email instead of sending it, so a test never reaches a real person. Read it under Settings › Tomorrow® › Debugging. Staging and the live site send as usual.',
-	page: Page::General,
-	group: 'Test sites',
+	description: 'A copy on a developer\'s machine keeps its email instead of sending it.',
+	help: 'A test never reaches a real person that way. Held email is listed further down this page. Staging and the live site send as usual.',
+	page: Page::Email,
+	group: 'Email',
 )]
 final class HoldLocalEmail {
 

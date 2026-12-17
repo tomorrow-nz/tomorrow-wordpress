@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	label: 'Show the site\'s own logo on the login screen',
 	description: 'Uses the theme\'s logo, or the site icon if there is none, and links it to the home page.',
 	page: Page::General,
-	group: 'Dashboard',
+	group: 'Admin area',
 )]
 final class BrandLogin {
 

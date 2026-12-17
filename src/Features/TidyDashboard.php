@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	label: 'Tidy the dashboard',
 	description: 'Hides the welcome panel, WordPress news, quick draft and site health boxes.',
 	page: Page::General,
-	group: 'Dashboard',
+	group: 'Admin area',
 )]
 final class TidyDashboard {
 

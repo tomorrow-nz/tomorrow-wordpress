@@ -7,6 +7,7 @@ use Brain\Monkey\Functions;
 use Mockery;
 use RuntimeException;
 use Tomorrow\WordPress\ActivityLog;
+use Tomorrow\WordPress\Feature;
 use Tomorrow\WordPress\Features;
 use Tomorrow\WordPress\Source;
 use Tomorrow\WordPress\Tests\TestCase;
@@ -14,6 +15,8 @@ use Tomorrow\WordPress\Tests\TestCase;
 class FeaturesTest extends TestCase {
 
 	private const KEY = 'disable-comments';
+
+	private const SCANNABLE = 90;
 
 	public function test_a_feature_uses_its_default_until_something_decides_otherwise(): void {
 		$feature = Features::find( self::KEY );
@@ -62,6 +65,19 @@ class FeaturesTest extends TestCase {
 		$this->assertContains( 'Deactivated classic-editor: Use the classic editor does its job now', array_column( ActivityLog::all(), 'message' ) );
 	}
 
+	public function test_a_feature_takes_over_from_every_plugin_that_does_its_job(): void {
+		$deactivated = [];
+		Functions\when( 'deactivate_plugins' )->alias( function ( string $plugin ) use ( &$deactivated ): void {
+			$deactivated[] = $plugin;
+		} );
+
+		$this->options['active_plugins'] = [ 'duplicate-post/duplicate-post.php', 'redirection/redirection.php', 'duplicate-page/duplicatepage.php' ];
+		new Features()->start();
+
+		$this->assertTrue( Features::isEnabled( Features::find( 'duplicate-posts' ) ) );
+		$this->assertSame( [ 'duplicate-post/duplicate-post.php', 'duplicate-page/duplicatepage.php' ], $deactivated );
+	}
+
 	public function test_a_site_already_on_the_feature_has_the_old_plugin_deactivated(): void {
 		Functions\expect( 'deactivate_plugins' )->once()->with( 'wps-hide-login/wps-hide-login.php' );
 
@@ -80,6 +96,20 @@ class FeaturesTest extends TestCase {
 		new Features()->start();
 
 		$this->assertFalse( Features::isEnabled( $feature ) );
+	}
+
+	public function test_every_description_is_short_enough_to_scan(): void {
+		$long = array_filter( Features::all(), fn ( Feature $feature ): bool => mb_strlen( $feature->description ) > self::SCANNABLE );
+
+		$this->assertSame( [], array_column( $long, 'key' ) );
+	}
+
+	public function test_the_detail_behind_a_description_reads_on_from_it(): void {
+		$feature = Features::find( 'classic-editor' );
+
+		$this->assertSame( 'Switches the block editor off for every post type.', $feature->description );
+		$this->assertSame( 'Switches the block editor off for every post type. Takes over from the Classic Editor plugin, which it deactivates.', $feature->explained() );
+		$this->assertSame( Features::find( 'tidy-dashboard' )->description, Features::find( 'tidy-dashboard' )->explained() );
 	}
 
 	public function test_every_feature_has_its_own_key(): void {

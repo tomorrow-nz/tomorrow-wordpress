@@ -14,6 +14,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 #[Attribute( Attribute::TARGET_CLASS )]
 final readonly class Feature {
 
+	/**
+	 * @param string[] $replaces
+	 * @param Field[]  $fields
+	 */
 	public function __construct(
 		public string $key,
 		public string $label,
@@ -21,22 +25,30 @@ final readonly class Feature {
 		public Page $page,
 		public string $group,
 		public bool $default = false,
-		public ?string $input = null,
-		public ?string $replaces = null,
+		public array $replaces = [],
+		public array $fields = [],
+		public string $help = '',
 	) {}
+
+	/**
+	 * The description with the detail the settings screen keeps in a tooltip, for a page with room for both.
+	 */
+	public function explained(): string {
+		return trim( "{$this->description} {$this->help}" );
+	}
 
 	public function option(): string {
 		return 'tomorrow_wordpress_' . str_replace( '-', '_', $this->key );
 	}
 
-	public function inputOption(): string {
-		return $this->option() . '_value';
+	public function fieldOption( string $name ): string {
+		return "{$this->option()}_{$name}";
 	}
 
 	/**
-	 * What was typed into the feature's text box, for a feature whose attribute names one with `input`.
+	 * What was saved in one of the feature's `fields`, or an empty string if it never was.
 	 */
-	public function value(): string {
-		return (string) get_option( $this->inputOption(), '' );
+	public function setting( string $name ): mixed {
+		return get_option( $this->fieldOption( $name ), '' );
 	}
 }

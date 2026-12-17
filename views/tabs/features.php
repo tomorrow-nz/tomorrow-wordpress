@@ -37,7 +37,7 @@ foreach ( Features::all() as $feature ) {
 						<?php if ( Source::Theme === Features::source( $feature ) ) : ?>
 							Set by the theme
 						<?php else : ?>
-							<a href="<?= esc_url( $feature->page->url() ) ?>">Settings &rsaquo; <?= esc_html( $feature->page->name ) ?></a>
+							<a href="<?= esc_url( $feature->page->url() ) ?>"><?= esc_html( $feature->page->label() ) ?></a>
 						<?php endif ?>
 					</td>
 				</tr>

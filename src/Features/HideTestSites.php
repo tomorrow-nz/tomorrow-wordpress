@@ -14,7 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 #[Feature(
 	key: 'hide-test-sites',
 	label: 'Keep test sites out of search engines',
-	description: 'Only affects local and staging copies. On the live site it warns administrators if search engines are being turned away.',
+	description: 'Only affects local and staging copies.',
+	help: 'On the live site it warns administrators if search engines are being turned away.',
 	page: Page::Reading,
 	group: 'Test sites',
 	default: true,

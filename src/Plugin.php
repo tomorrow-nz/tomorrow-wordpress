@@ -3,8 +3,10 @@
 namespace Tomorrow\WordPress;
 
 use Tomorrow\WordPress\Admin\FeatureFields;
+use Tomorrow\WordPress\Admin\SenderSection;
 use Tomorrow\WordPress\Admin\SettingsPage;
 use Tomorrow\WordPress\Admin\SupportForm;
+use Tomorrow\WordPress\Admin\TestEmail;
 use Tomorrow\WordPress\Cli\Command;
 use Tomorrow\WordPress\Updates\Updater;
 use WP_CLI;
@@ -27,8 +29,10 @@ final class Plugin {
 			new Features(),
 			new ActivityLog(),
 			new FeatureFields(),
+			new SenderSection(),
 			new SettingsPage(),
 			new SupportForm(),
+			new TestEmail(),
 			new Updater(),
 		] );
 
@@ -56,5 +60,12 @@ final class Plugin {
 
 	public static function url( string $file ): string {
 		return plugins_url( $file, self::path( self::SLUG . '.php' ) );
+	}
+
+	/**
+	 * When a script or stylesheet last changed, as its version, so a browser never keeps an old copy of one.
+	 */
+	public static function stamp( string $file ): string {
+		return (string) filemtime( self::path( $file ) );
 	}
 }

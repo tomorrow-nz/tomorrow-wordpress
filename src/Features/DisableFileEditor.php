@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	key: 'disable-file-editor',
 	label: 'Disable the theme and plugin file editors',
 	description: 'Removes the screens that let administrators edit the site\'s code from the dashboard.',
-	page: Page::General,
+	page: Page::Security,
 	group: 'Security',
 	default: true,
 )]

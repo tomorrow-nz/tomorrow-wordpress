@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 #[Feature(
 	key: 'environment-badge',
 	label: 'Label test sites in the admin bar',
-	description: 'Shows "Local" or "Staging" so nobody mistakes a copy for the live site. Nothing shows on the live site.',
+	description: 'Shows "Local" or "Staging". Nothing shows on the live site.',
 	page: Page::General,
 	group: 'Test sites',
 	default: true,

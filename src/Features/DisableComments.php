@@ -14,7 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 #[Feature(
 	key: 'disable-comments',
 	label: 'Disable comments',
-	description: 'Blocks new comments and pingbacks everywhere, whatever each post says, and hides existing ones. Nothing is deleted. Product reviews are not affected.',
+	description: 'Blocks new comments and pingbacks everywhere, and hides existing ones.',
+	help: 'Applies whatever each post says. Nothing is deleted, and product reviews are not affected.',
 	page: Page::Reading,
 	group: 'Content',
 	default: true,

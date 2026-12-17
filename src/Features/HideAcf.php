@@ -14,9 +14,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 #[Feature(
 	key: 'hide-acf',
 	label: 'Hide the ACF field editor',
-	description: 'Removes the ACF menu on the staging and live sites, so fields are only changed in the theme. Editing content is not affected.',
+	description: 'Removes the ACF menu on staging and live, so fields are only changed in the theme.',
+	help: 'Editing content is not affected.',
 	page: Page::General,
-	group: 'Dashboard',
+	group: 'Admin area',
 )]
 final class HideAcf {
 

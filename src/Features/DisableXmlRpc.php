@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	key: 'disable-xmlrpc',
 	label: 'Disable XML-RPC',
 	description: 'An old way for apps to sign in to WordPress, and a common target for password guessing.',
-	page: Page::General,
+	page: Page::Security,
 	group: 'Security',
 	default: true,
 )]

@@ -18,7 +18,7 @@ foreach ( Features::all() as $feature ) {
 
 	<ul>
 		<?php foreach ( $features as $feature ) : ?>
-			<li><strong><?= esc_html( $feature->label ) ?>.</strong> <?= esc_html( $feature->description ) ?></li>
+			<li><strong><?= esc_html( $feature->label ) ?>.</strong> <?= esc_html( $feature->explained() ) ?></li>
 		<?php endforeach ?>
 	</ul>
 <?php endforeach ?>

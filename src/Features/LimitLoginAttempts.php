@@ -14,8 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 #[Feature(
 	key: 'limit-login-attempts',
 	label: 'Limit password guessing',
-	description: 'After 5 wrong passwords for a username from one address, signing in as them from there is refused for 15 minutes.',
-	page: Page::General,
+	description: '5 wrong passwords for a username lock it for 15 minutes.',
+	help: 'The lock only applies to the address the guesses came from, so the real person can still sign in from somewhere else.',
+	page: Page::Security,
 	group: 'Signing in',
 )]
 final class LimitLoginAttempts {

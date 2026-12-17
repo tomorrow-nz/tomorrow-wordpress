@@ -18,4 +18,4 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <h3>Where to find it</h3>
 
-<p>Each setting sits on the WordPress screen it belongs to, such as <strong>Settings &rsaquo; General</strong> or <strong>Settings &rsaquo; Media</strong>. <strong>Settings &rsaquo; Tomorrow®</strong> lists them all, with updates, packages and debugging.</p>
+<p>Security and email settings each have a page of their own: <strong>Settings &rsaquo; Security</strong> and <strong>Settings &rsaquo; Email</strong>. The rest sit on the WordPress screen they belong to, such as <strong>Settings &rsaquo; General</strong> or <strong>Settings &rsaquo; Media</strong>. <strong>Settings &rsaquo; Tomorrow®</strong> lists them all, with updates, packages and debugging.</p>

@@ -15,8 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 #[Feature(
 	key: 'hide-users',
 	label: 'Hide the list of users from visitors',
-	description: 'Stops usernames being read from the REST API and the sitemap. People who are signed in are not affected.',
-	page: Page::General,
+	description: 'Stops usernames being read from the REST API and the sitemap.',
+	help: 'People who are signed in are not affected.',
+	page: Page::Security,
 	group: 'Security',
 	default: true,
 )]
