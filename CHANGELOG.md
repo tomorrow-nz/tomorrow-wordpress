@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.0 (2026-12-17)
+
+- Added: Send email through SMTP2GO, in place of the SMTP2GO plugin. It keeps that plugin's API key and sender, and the key is saved sealed with the site's own keys
+- Added: Duplicate posts, in place of Duplicate Post and Duplicate Page. A Duplicate link in each post list makes a draft copy with the same content, custom fields, featured image and categories
+- Added: Drag posts into order, in place of Simple Custom Post Order, for the post types ticked under Settings › Writing. A site that orders categories or tags with that plugin keeps it
+- Added: A Sender verification section on Settings › Email, for a site with an SMTP2GO key. It says whether the From address, its domain and that domain's DNS records are verified in the account, since SMTP2GO refuses email from a sender that is not
+- Added: A "Send a test email" button on Settings › Email
+- Changed: A saved API key shows as dots in its field. Leaving the dots keeps the key, and emptying the field removes it
+- Changed: Each setting has a one-line description, with the longer detail in a tooltip beside its label
+- Changed: Security and email settings have their own pages, Settings › Security and Settings › Email, and no longer sit on Settings › General. Settings › Email also has the test email button and the list of held email
+- Changed: A feature can take over from more than one plugin, and leaves a plugin running where it cannot take on that plugin's settings
+- Changed: With the login address moved, wp-login.php shows the theme's own "page not found", and a signed-out visitor to wp-admin is sent to one
+- Changed: Someone already signed in who opens the login address goes straight to the dashboard
+- Changed: The login address box follows the site's URL, hides while the feature is off, and is saved without slashes, spaces or capitals. WordPress's own folders, such as wp-admin, are refused
+- Changed: Rows are dragged into order by a grip beside the title, with a drop slot, a flash once saved and arrow keys for the keyboard
+- Changed: Scripts and stylesheets are versioned by when they last changed, so a browser never keeps an old copy
+- Fixed: /wp-signup.php and /wp-register.php no longer redirect a visitor to the moved login address
+- Fixed: A redirect to another site's wp-login.php, such as WordPress.com, is no longer pointed at this site's login
+- Fixed: Deleting WPS Hide Login no longer moves the login address back to /login, because the address is now copied into this plugin's own setting
+
 ## 0.2.9 (2026-12-17)
 
 - Fixed: A fatal error on sites where another plugin saves an option or transient while plugins are loading. The activity log looked up who was signed in for every option saved, before WordPress could answer, and now does so only for this plugin's own settings
