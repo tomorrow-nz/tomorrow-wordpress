@@ -16,6 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 #[Attribute( Attribute::TARGET_METHOD | Attribute::IS_REPEATABLE )]
 final readonly class Hook {
 
+	const FIRST = PHP_INT_MIN;
+
 	const LAST = PHP_INT_MAX;
 
 	public function __construct(

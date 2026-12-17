@@ -25,6 +25,7 @@ use Tomorrow\WordPress\Features\LimitRevisions;
 use Tomorrow\WordPress\Features\MoveLogin;
 use Tomorrow\WordPress\Features\OrderPosts;
 use Tomorrow\WordPress\Features\RemoveEmoji;
+use Tomorrow\WordPress\Features\RunForms;
 use Tomorrow\WordPress\Features\SecurityHeaders;
 use Tomorrow\WordPress\Features\SendWithSmtp2go;
 use Tomorrow\WordPress\Features\TidyDashboard;
@@ -63,6 +64,7 @@ final class Features {
 		HideTestSites::class,
 		SendWithSmtp2go::class,
 		HoldLocalEmail::class,
+		RunForms::class,
 	];
 
 	/**

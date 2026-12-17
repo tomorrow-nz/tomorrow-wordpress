@@ -23,6 +23,7 @@ PHP 8.4 and WordPress 6.8.
 | Show the site's own logo on the login screen | `brand-login` | General | Off |
 | Tidy the dashboard | `tidy-dashboard` | General | Off |
 | Hide the ACF field editor | `hide-acf` | General | Off |
+| Use Tomorrow Forms | `forms` | General | Off. Switching it on deactivates Advanced Forms |
 | Hold email on local copies | `hold-local-email` | Email | Off |
 | Send email through SMTP2GO | `smtp2go` | Email | Off, or on where the SMTP2GO plugin was sending |
 | Keep only the last 20 revisions of each post | `limit-revisions` | Writing | Off |
@@ -105,6 +106,10 @@ composer test
 ## Email
 
 With **Send email through SMTP2GO** on, `wp_mail()` hands every email to SMTP2GO's API. The API key is saved sealed with the keys in `wp-config.php`, so a copy of the database on another machine cannot use it and sends the way WordPress normally does. Define `SMTP2GO_API_KEY` in `wp-config.php` or `.env` to give a copy its own key; it wins over the saved one. SMTP2GO refuses email from a sender it has not verified, so once a key is saved Settings > Email has a **Sender verification** section: whether the From address is a verified sender, and whether its domain and that domain's DKIM and return path records are verified in the account. It asks SMTP2GO at most every five minutes, and the API key needs permission for the `domain/view` and `single_sender_emails/view` endpoints; with a key that may only send it says SMTP2GO would not tell it. Settings > Email has a **Send a test email** button, and an email that fails is noted in the activity log under Settings > Tomorrow® > Debugging with SMTP2GO's reason.
+
+## Forms
+
+With **Use Tomorrow Forms** on, the site's forms run from the copy of [Tomorrow Forms](https://github.com/tomorrow-nz/tomorrow-forms) in `lib/`, started before the theme loads. It keeps Advanced Forms' forms, entries, hooks and functions, so nothing in the theme changes. Advanced Forms, and the Tomorrow Forms plugin itself, are deactivated on the next page load; an update never does this by itself. It needs ACF Pro 6.8 or later. Switching it off does not reactivate Advanced Forms. Forms fixes reach a site with a release of this plugin: update the copy with `composer update -d lib --no-dev tomorrow/forms`.
 
 ## Support tab
 
