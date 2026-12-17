@@ -106,6 +106,17 @@ class Smtp2goTest extends TestCase {
 		$this->assertSame( 'logo.png', $this->request['body']['inlines'][0]['filename'] );
 	}
 
+	public function test_an_image_embedded_under_the_content_id_0_keeps_it(): void {
+		$mailer = $this->mailer();
+		$mailer->addAddress( 'julie@example.nz' );
+		$mailer->addStringEmbeddedImage( 'PNG', '0', 'logo.png', 'base64', 'image/png' );
+		$mailer->Body = 'Hello';
+
+		$mailer->send();
+
+		$this->assertSame( '0', $this->request['body']['inlines'][0]['filename'] );
+	}
+
 	public function test_several_reply_to_addresses_share_one_header(): void {
 		$mailer = $this->mailer();
 		$mailer->addAddress( 'julie@example.nz' );
