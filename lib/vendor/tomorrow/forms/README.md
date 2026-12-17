@@ -108,7 +108,7 @@ Every notification sent for an entry is logged on it (name, recipient, subject, 
 
 ### Entry retention
 
-**Forms → Settings → Privacy → Delete entries after** sets a number of days after which entries are permanently deleted. Left blank it is 90 days; 0 keeps them forever. A form's Entries tab can override it (0 keeps that form's entries forever). A daily clean-up deletes expired entries with the files that submission uploaded, unless something else still uses a file. `tomorrow/forms/entry_retention_days` has the last word.
+**Forms → Settings → Privacy → Delete entries after** sets a number of days after which entries are permanently deleted. Left blank it is 90 days; 0 keeps them forever. A form's Entries tab can override it (0 keeps that form's entries forever). A daily clean-up deletes expired entries with the files that submission uploaded, unless something else still uses a file. Files uploaded with entries saved before Tomorrow Forms are only deleted when it is certain they came with the entry: stored unattached by a visitor who was not signed in, within five minutes of it. `tomorrow/forms/entry_retention_days` has the last word.
 
 ### Conditional notifications and webhooks
 

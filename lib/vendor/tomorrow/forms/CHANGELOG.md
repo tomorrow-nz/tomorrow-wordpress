@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.2 (2026-12-18)
+
+- Changed: A file in an entry saved by Advanced Forms is deleted with the entry only when it is certain the submission uploaded it: stored unattached, by a visitor who was not signed in, within five minutes of the entry. Any other file stays in the media library
+- Fixed: An expired entry's upload was deleted while a gallery, playlist or block still listed the file in a spelling WordPress accepts, such as `[gallery ids = "1,2"]`, IDs split by spaces or `"id": 123`
+- Fixed: A required file shown only when another file in the same group is uploaded was reported missing when both were sent together
+
 ## 0.20.1 (2026-12-18)
 
 - Changed: The first clean-up of old entries runs a day after the forms start, leaving time to set "Delete entries after" on a site that already holds older entries

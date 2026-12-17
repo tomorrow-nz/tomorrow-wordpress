@@ -95,7 +95,7 @@ final class SubmissionPipeline {
 	}
 
 	private static function forSubmitted( array $uploads, Submission $submission ): array {
-		$names = array_map( Nested::inputName( ... ), Nested::flat( $submission->fields ) );
+		$names = array_map( Nested::inputName( ... ), Nested::flat( $submission->fields, [], $uploads ) );
 		$keys  = array_column( $submission->fields, 'key' );
 
 		return array_filter( $uploads, fn ( string $key ): bool => in_array( $key, [ ...$keys, ...$names ], true ), ARRAY_FILTER_USE_KEY );
@@ -134,7 +134,7 @@ final class SubmissionPipeline {
 	private static function storeNested( Submission $submission, array $uploads ): array {
 		$stored = [];
 
-		foreach ( Nested::flat( $submission->fields ) as $field ) {
+		foreach ( Nested::flat( $submission->fields, [], $uploads ) as $field ) {
 			$upload = $uploads[ Nested::inputName( $field ) ] ?? null;
 			$path   = (array) $field[ Nested::PATH ];
 

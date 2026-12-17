@@ -731,17 +731,17 @@
         },
         {
             "name": "tomorrow/forms",
-            "version": "v0.20.1",
-            "version_normalized": "0.20.1.0",
+            "version": "v0.20.2",
+            "version_normalized": "0.20.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/tomorrow-nz/tomorrow-forms.git",
-                "reference": "b43d4748adfc52efab19363abe5701aa2b1b3e78"
+                "reference": "f08c4c3973f11cb708368b7b9f54182d837e137d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/tomorrow-nz/tomorrow-forms/zipball/b43d4748adfc52efab19363abe5701aa2b1b3e78",
-                "reference": "b43d4748adfc52efab19363abe5701aa2b1b3e78",
+                "url": "https://api.github.com/repos/tomorrow-nz/tomorrow-forms/zipball/f08c4c3973f11cb708368b7b9f54182d837e137d",
+                "reference": "f08c4c3973f11cb708368b7b9f54182d837e137d",
                 "shasum": ""
             },
             "require": {
@@ -752,8 +752,8 @@
                 "phpunit/phpunit": "^11.5",
                 "timber/timber": "^2.0"
             },
-            "time": "2026-12-17T20:47:43+00:00",
-            "published-time": "2026-12-17T20:55:55+00:00",
+            "time": "2026-12-17T21:11:17+00:00",
+            "published-time": "2026-12-17T21:49:18+00:00",
             "type": "wordpress-plugin",
             "installation-source": "dist",
             "autoload": {
@@ -779,7 +779,7 @@
             ],
             "support": {
                 "issues": "https://github.com/tomorrow-nz/tomorrow-forms/issues",
-                "source": "https://github.com/tomorrow-nz/tomorrow-forms/tree/v0.20.1"
+                "source": "https://github.com/tomorrow-nz/tomorrow-forms/tree/v0.20.2"
             },
             "install-path": "../tomorrow/forms"
         },

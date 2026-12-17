@@ -30,11 +30,9 @@ final class EntryFiles {
 
 	private const REFERENCE_PREFIX = '_';
 
-	private const UPLOAD_WINDOW = 3600;
+	private const NOBODY = 0;
 
-	private const LISTINGS = [ 'ids=', 'include=', '"ids":', '"id":', '"mediaId":' ];
-
-	private const LISTED = '/\b(?:ids|include)\s*=\s*["\']?(?:\d+\s*,\s*)*%1$d\b|"ids":\[(?:"?\d+"?\s*,\s*)*"?%1$d\b|"(?:id|mediaId)":"?%1$d\b/';
+	private const UPLOAD_WINDOW = 300;
 
 	/**
 	 * Record the attachments this request's submission stored on the entry it created.
@@ -98,7 +96,7 @@ final class EntryFiles {
 
 	/**
 	 * The files in the answers of an entry saved without a record of its uploads, as another forms plugin left them.
-	 * Only one stored within the hour of the entry counts: an older file was picked from the library, not uploaded.
+	 * Only one nobody signed in stored, unattached and within minutes of the entry, counts: any other may be a library file.
 	 */
 	private static function answered( int $entry_id ): array {
 		$files = [];
@@ -135,6 +133,10 @@ final class EntryFiles {
 		$attachment = $attachment_id > 0 ? get_post( $attachment_id ) : null;
 
 		if ( ! $entry || ! $attachment ) {
+			return false;
+		}
+
+		if ( self::NOBODY !== (int) $attachment->post_author || self::UNATTACHED !== (int) $attachment->post_parent ) {
 			return false;
 		}
 
@@ -201,16 +203,16 @@ final class EntryFiles {
 	private static function isListed( int $attachment_id ): bool {
 		global $wpdb;
 
-		$likes    = implode( ' OR ', array_fill( 0, count( self::LISTINGS ), 'post_content LIKE %s' ) );
+		$likes    = implode( ' OR ', array_fill( 0, count( Listings::KEYS ), 'LOWER(post_content) LIKE %s' ) );
 		$contents = self::found( $wpdb->prepare(
 			"SELECT post_content FROM {$wpdb->posts} WHERE post_type NOT IN (%s, %s) AND post_content LIKE %s AND ( {$likes} )",
 			self::ATTACHMENT,
 			'revision',
 			'%' . $wpdb->esc_like( (string) $attachment_id ) . '%',
-			...array_map( fn( string $listing ): string => '%' . $wpdb->esc_like( $listing ) . '%', self::LISTINGS )
+			...array_map( fn( string $key ): string => '%' . $wpdb->esc_like( $key ) . '%', Listings::KEYS )
 		) );
 
-		return array_any( $contents, fn( mixed $content ): bool => 1 === preg_match( sprintf( self::LISTED, $attachment_id ), (string) $content ) );
+		return array_any( $contents, fn( mixed $content ): bool => Listings::has( (string) $content, $attachment_id ) );
 	}
 
 	/**

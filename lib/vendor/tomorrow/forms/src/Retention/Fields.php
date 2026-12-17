@@ -127,7 +127,7 @@ final class Fields {
 				'type'         => 'number',
 				'instructions' => sprintf( __( 'Leave blank for %d days, or enter 0 to keep entries forever.', 'tomorrow-forms' ), Period::SITE_DEFAULT ),
 				'placeholder'  => Period::SITE_DEFAULT,
-				Hint::KEY      => sprintf( __( 'Entries older than this are deleted permanently, together with the files uploaded with them unless a file is also used elsewhere on the site. Deleted entries cannot be recovered. Left blank, entries are deleted after %d days. A form can set its own period on its Entries tab.', 'tomorrow-forms' ), Period::SITE_DEFAULT ),
+				Hint::KEY      => sprintf( __( 'Entries older than this are deleted permanently, together with the files uploaded with them unless a file is also used elsewhere on the site. Files uploaded with entries saved before Tomorrow Forms are only deleted when it is certain they came with the entry. Deleted entries cannot be recovered. Left blank, entries are deleted after %d days. A form can set its own period on its Entries tab.', 'tomorrow-forms' ), Period::SITE_DEFAULT ),
 				'min'          => 0,
 				'step'         => 1,
 				'append'       => __( 'days', 'tomorrow-forms' ),
