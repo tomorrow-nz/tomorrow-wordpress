@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.9 (2026-12-17)
+
+- Fixed: A fatal error on sites where another plugin saves an option or transient while plugins are loading. The activity log looked up who was signed in for every option saved, before WordPress could answer, and now does so only for this plugin's own settings
+
 ## 0.2.8 (2026-12-16)
 
 - Added: A Support tab that emails the studio about a problem, sent as the site's admin address, with steps, the page, screenshots, the reporter's browser, site details and the end of the error log
