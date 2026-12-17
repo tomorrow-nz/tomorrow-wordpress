@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.2 (2026-12-18)
+
+- Changed: Tomorrow Forms 0.20.1 in the bundled packages. The first clean-up of old entries waits a day after the forms are switched on, leaving time to set another limit under Forms › Settings › Privacy
+- Changed: A form embedded by its ID prints nothing once it is drafted or binned
+- Fixed: Entries saved by Advanced Forms expired without the files uploaded with them
+- Fixed: An expired entry's upload was deleted while a gallery, playlist or block elsewhere still listed the file
+- Fixed: A required answer shown only when a file in the same group is uploaded was not asked for
+- Fixed: An error a theme added late in a submission deleted uploads the saved entry already pointed to
+
 ## 0.5.1 (2026-12-18)
 
 - Fixed: A file added to an email without saying how it is shown was left off emails sent through SMTP2GO since 0.4.0
