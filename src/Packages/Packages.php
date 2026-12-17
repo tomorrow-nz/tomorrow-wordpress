@@ -2,6 +2,7 @@
 
 namespace Tomorrow\WordPress\Packages;
 
+use Composer\Autoload\ClassLoader;
 use Tomorrow\WordPress\Library;
 use Tomorrow\WordPress\Plugin;
 
@@ -18,9 +19,11 @@ final class Packages {
 	 * @return Package[]
 	 */
 	public static function installed(): array {
+		$theme = get_template_directory() . '/vendor';
+
 		return [
 			...( Library::isLoaded() ? self::read( Plugin::path( 'lib/vendor' ), 'Plugin' ) : [] ),
-			...self::read( get_template_directory() . '/vendor', 'Theme' ),
+			...( self::isLoaded( $theme ) ? self::read( $theme, 'Theme' ) : [] ),
 		];
 	}
 
@@ -32,6 +35,21 @@ final class Packages {
 		$latest   = Packagist::latest( array_column( $packages, 'name' ) );
 
 		return array_map( fn ( Package $package ): Package => new Package( $package->name, $package->version, $package->source, $latest[ $package->name ] ?? null ), $packages );
+	}
+
+	/**
+	 * A vendor folder left in a theme that now runs on the plugin's packages is not what the site runs on.
+	 */
+	private static function isLoaded( string $vendor ): bool {
+		if ( ! class_exists( ClassLoader::class, false ) ) {
+			return false;
+		}
+
+		if ( ! method_exists( ClassLoader::class, 'getRegisteredLoaders' ) ) {
+			return true;
+		}
+
+		return in_array( realpath( $vendor ), array_map( realpath( ... ), array_keys( ClassLoader::getRegisteredLoaders() ) ), true );
 	}
 
 	/**
