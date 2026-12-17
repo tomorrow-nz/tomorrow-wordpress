@@ -120,17 +120,21 @@ wp tomorrow channel early
 
 Take `version` and the expected `sha256` from `https://github.com/tomorrow-nz/tomorrow-wordpress/releases/download/channels/stable.json` (or `early.json`). Stop if the checksum differs.
 
-Then, with the site still rendering on its old theme code:
+**Visitors move to the plugin's packages the moment the theme is pulled, not at the PHP-FPM reload.** The plugin reads the theme's `composer.json` on every request, and the pull removes it. So on a site with no staging copy, test before the pull: copy the migrated theme to a folder outside the web root, render pages through WP-CLI with a `template_directory` filter pointing at the copy, and compare them with the live pages. Remove the copy afterwards.
 
 ```sh
 # 4. Push the theme commit to the branch this server tracks, then on the server
 git -C wp-content/themes/<theme> pull --ff-only
 
-# 5. As a user who can sudo (on Laravel Forge, forge): PHP keeps serving the old functions.php until this
+# 5. As a user who can sudo (on Laravel Forge, forge). This reloads every site's pool on the server
 sudo -n service php8.4-fpm reload
+
+# 6. Once section 5 passes: the old vendor is dead weight, and the plugin's Packages tab lists it as the theme's
+tar -czf ~/backups/<site>-theme-vendor-$(date +%F).tar.gz -C wp-content/themes/<theme> vendor
+rm -rf wp-content/themes/<theme>/vendor
 ```
 
-Leave the theme's old `vendor/` on the server. Nothing loads it once `composer.json` is gone, and it is what makes a revert of the theme commit work.
+Step 6 only after the reload: until then PHP-FPM still runs the old `functions.php`, which requires `vendor/autoload.php`. Before removing it, confirm nothing loads from it (`wp eval` over `get_included_files()` for `/themes/<theme>/vendor/` should count 0), and skip it when `bin/migrate-theme` kept `vendor/` for packages the plugin lacks. Check the site again after.
 
 Finish and verify staging before starting production. Production follows Stable without any command.
 
@@ -154,7 +158,7 @@ wp eval 'echo ( new ReflectionClass( "Timber\\Timber" ) )->getFileName(), PHP_EO
 wp eval 'foreach ( array_slice( (array) get_option( "tomorrow_wordpress_log", [] ), 0, 5 ) as $entry ) { echo $entry["message"], PHP_EOL; }'
 ```
 
-From outside: the home page returns 200 at about the size it was before, a missing page returns the theme's 404, `/wp-json/` returns 200, and every link on the home page returns 200. WP-CLI reads new files straight away and PHP-FPM does not, so trust the rendered pages over the CLI.
+From outside: the home page returns 200, a missing page returns the theme's 404, `/wp-json/` returns 200, and every link on the home page returns 200. Compare each page's content with a snapshot taken before, not only its status and size: a list that changes order keeps its size. Hash the HTML after stripping what changes on every load (random element IDs, nonces). WP-CLI reads new files straight away and PHP-FPM does not, so trust the rendered pages over the CLI.
 
 Not covered by those checks, so say so or do them: the admin screens, a real form submission, and the PHP error log (an isolated site user cannot read it; a sudo user can).
 
@@ -171,9 +175,11 @@ Not covered by those checks, so say so or do them: the admin screens, a real for
   for key in duplicate-posts order-posts limit-login-attempts move-login smtp2go; do wp tomorrow feature "$key" on; done
   ```
 
-  Before `move-login`, check nothing already lives at the new address (a page, a redirect). After it, `/wp-login.php` answers with the theme's 404 and `/wp-admin/` sends signed-out visitors to the 404, so tell everyone who logs in. Never copy an API key or other secret from a local copy to a server: SMTP2GO sends through WordPress's own mailer until a person pastes the key into Settings › Email. Compare the status and size of the home page's links before and after.
+  Tick only the post types the site's editors order by hand, and compare page content straight after: up to 0.3.0, ticking a type the theme lists oldest first flips that list to newest first.
+
+  Before `move-login`, check nothing already lives at the new address (a page, a redirect). After it, `/wp-login.php` answers with the theme's 404 and `/wp-admin/` sends signed-out visitors to the 404, so tell everyone who logs in. Never copy an API key or other secret from a local copy to a server: SMTP2GO sends through WordPress's own mailer until a person pastes the key into Settings › Email. Compare the content of the home page's links before and after, as in section 5.
 - **Updates.** A promote to Stable now reaches this site unattended. Before promoting a release, think about what it takes over on every site that has the plugin.
-- **Later.** Once the person is happy: delete the theme's leftover `vendor/` on the servers and the deactivated plugins the features replaced.
+- **Later.** Once the person is happy: delete the deactivated plugins the features replaced, and the vendor archive in `~/backups`.
 
 ## 7. Before switching on Tomorrow Forms
 
@@ -223,7 +229,7 @@ Whatever the grep says, smoke-test every form on the local site with the switch 
 
 ## Rolling back
 
-1. Theme first: `git revert` the migration commit, push, pull on the server, reload PHP-FPM. The old `vendor/` is still there, so the theme runs on its own packages again. If `vendor/` was deleted, restore it from `~/.tmrw/backups/<theme>-composer-<stamp>` by rsync.
+1. Theme first: put its packages back before its code. Unpack the archive from step 6 (`tar -xzf ~/backups/<site>-theme-vendor-<date>.tar.gz -C wp-content/themes/<theme>`), or rsync `vendor/` from `~/.tmrw/backups/<theme>-composer-<stamp>`. Then `git revert` the migration commit, push, pull on the server and reload PHP-FPM.
 2. Only then `wp plugin deactivate tomorrow-wordpress`, and reactivate the plugins it took over.
 3. The database export from step 1 of the rollout is in `~/backups` on the server.
 
