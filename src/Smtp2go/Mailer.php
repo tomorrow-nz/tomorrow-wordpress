@@ -26,6 +26,8 @@ final class Mailer extends PHPMailer {
 
 	private const WORDPRESS_DEFAULT = 'WordPress';
 
+	private const WORDPRESS_ADDRESS = 'wordpress@';
+
 	private const NEVER_CONNECTED = [ 'cURL error 6:', 'cURL error 7:' ];
 
 	private const ATTACHED = 'attachment';
@@ -117,9 +119,16 @@ final class Mailer extends PHPMailer {
 	 */
 	private function replies(): array {
 		$named    = array_values( $this->getReplyToAddresses() );
-		$replaced = $this->isForced() && ! $this->isUnnamed() && 0 !== strcasecmp( $this->From, $this->address );
+		$replaced = $this->isForced() && $this->hasOwnAddress() && 0 !== strcasecmp( $this->From, $this->address );
 
-		return $named || ! $replaced ? $named : [ [ $this->From, $this->FromName ] ];
+		return $named || ! $replaced ? $named : [ [ $this->From, $this->isUnnamed() ? '' : $this->FromName ] ];
+	}
+
+	/**
+	 * An email that gives only an address still gets WordPress's name, so it is the made-up address that marks one with no sender of its own.
+	 */
+	private function hasOwnAddress(): bool {
+		return '' !== $this->From && ( ! $this->isUnnamed() || ! str_starts_with( strtolower( $this->From ), self::WORDPRESS_ADDRESS ) );
 	}
 
 	private function isUnnamed(): bool {

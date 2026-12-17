@@ -266,6 +266,32 @@ class Smtp2goTest extends TestCase {
 		}
 	}
 
+	public function test_a_bare_from_address_still_gets_the_replies_when_the_sender_is_forced(): void {
+		$mailer = new Mailer( true );
+		$mailer->through( 'api-123', 'no-reply@example.nz', 'Example Company', Option::ForceSender );
+		$mailer->setFrom( 'visitor@gmail.test', 'WordPress' );
+		$mailer->addAddress( 'julie@example.nz' );
+		$mailer->Body = 'Hello';
+
+		$mailer->send();
+
+		$this->assertSame( '"Example Company" <no-reply@example.nz>', $this->request['body']['sender'] );
+		$this->assertSame( [ [ 'header' => 'Reply-To', 'value' => 'visitor@gmail.test' ] ], $this->request['body']['custom_headers'] );
+	}
+
+	public function test_nobody_is_sent_replies_for_the_address_wordpress_makes_up(): void {
+		$mailer = new Mailer( true );
+		$mailer->through( 'api-123', 'no-reply@example.nz', 'Example Company', Option::ForceSender );
+		$mailer->setFrom( 'wordpress@example.nz', 'WordPress' );
+		$mailer->addAddress( 'julie@example.nz' );
+		$mailer->Body = 'Hello';
+
+		$mailer->send();
+
+		$this->assertSame( '"Example Company" <no-reply@example.nz>', $this->request['body']['sender'] );
+		$this->assertArrayNotHasKey( 'custom_headers', $this->request['body'] );
+	}
+
 	public function test_an_email_smtp2go_refused_is_not_sent_again(): void {
 		$attempts       = 0;
 		$this->response = [ 'code' => 400, 'body' => '{"data":{"error":"Sender not verified"}}' ];
