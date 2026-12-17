@@ -1,8 +1,20 @@
+---
+name: bootstrap-migration
+description: >-
+  Moves a WordPress/Timber theme onto the Tomorrow\ bootstrap classes the
+  Tomorrow® WordPress plugin carries: PascalCase classes in inc/, a Site class
+  extending Bootstrap, a minimal functions.php with the plugin check, and no
+  Composer in the theme. Activates when the user says "/bootstrap-migration",
+  "move this theme to the bootstrap pattern", "refactor this theme onto the
+  bootstrap", or asks how a theme should be laid out to use the plugin's
+  bootstrap classes.
+---
+
 # The bootstrap pattern, without Composer
 
-How a theme is laid out to use the `Tomorrow\` bootstrap classes the Tomorrow® WordPress plugin carries. Optional for a Timber 1 upgrade (`timber-2.md` is enough for the plugin), and already true of any theme that required `tomorrow/wordpress-bootstrap`.
+How a theme is laid out to use the `Tomorrow\` bootstrap classes the Tomorrow® WordPress plugin carries. Optional for a Timber 1 upgrade (the `timber-migration` skill is enough for the plugin), and already true of any theme that required `tomorrow/wordpress-bootstrap`.
 
-Adapted from the `bootstrap-migration` skill in the `wp-bootstrap` repo. What changed with the plugin: the theme has no `composer.json`, no `vendor/` and no `composer update`. The plugin loads Timber 2 and phpdotenv, and autoloads `Tomorrow\` classes from the theme's `inc/` folder first, then from its own `lib/bootstrap/`.
+Moved here from the `wordpress-bootstrap` package. What changed with the plugin: the theme has no `composer.json`, no `vendor/` and no `composer update`. The plugin loads Timber 2 and phpdotenv, and autoloads `Tomorrow\` classes from the theme's `inc/` folder first, then from its own `lib/bootstrap/`.
 
 ## What the plugin provides
 
@@ -84,6 +96,6 @@ class Site extends Bootstrap {
 4. The bootstrap's `Scripts` expects the entry at `src/js/main.js` and the build in `dist/`. A theme on webpack or Laravel Mix needs moving to Vite separately, before this.
 5. Create `inc/Site.php` and replace `functions.php` as above.
 6. Put environment values in `.env` one level above the WordPress root (next to `public/` on the servers).
-7. Upgrade the templates to Timber 2: `timber-2.md`.
+7. Upgrade the templates to Timber 2: the `timber-migration` skill.
 
-Then test as `timber-2.md` section 5 describes.
+Then test as section 5 of the `timber-migration` skill describes.

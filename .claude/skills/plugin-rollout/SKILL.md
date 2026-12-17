@@ -24,10 +24,11 @@ Requires PHP 8.4 and WordPress 6.8. Check the server's PHP first; a server below
 
 Commands below that start with `bin/` or `.claude/` run from the plugin checkout, the rest from the site's WordPress root.
 
-Reference files next to this one:
+Other skills in this repository that a rollout leans on:
 
-- `timber-2.md`: upgrading a theme from Timber 1 to Timber 2.
-- `bootstrap-pattern.md`: the theme structure the plugin's bootstrap classes expect.
+- `timber-migration`: upgrading a theme from Timber 1 to Timber 2. Required before a Timber 1 site can use the plugin's packages.
+- `bootstrap-migration`: the theme structure the plugin's bootstrap classes expect. Optional.
+- `section-from-figma`: building a new section in a bootstrap theme. Not part of a rollout.
 
 ## 1. Find the site's path
 
@@ -43,7 +44,7 @@ cat wp-content/themes/<theme>/composer.json
 |---|---|---|
 | Bootstrap theme | `composer.json` requires `tomorrow/wordpress-bootstrap` | Sections 2 to 6 as written. Proven on live sites |
 | Timber 2 by Composer, no bootstrap | `composer.json` requires `timber/timber` `^2` | Same. `bin/migrate-theme` keeps `vendor/` if the theme has packages the plugin lacks |
-| Timber 1 | `timber-library` active, or `Timber::$version` is 1.x | Do `timber-2.md` first, then sections 2 to 6 with the Timber 1 swap in section 4 |
+| Timber 1 | `timber-library` active, or `Timber::$version` is 1.x | Do the `timber-migration` skill first, then sections 2 to 6 with the Timber 1 swap in section 4 |
 | Not a Timber theme | No Timber class | Plugin only: sections 2, 4 (skip the theme steps), 5 and 6 |
 
 `survey.sh` (last section) reports this for every install on a server.
@@ -78,7 +79,7 @@ Also confirm which branch each server's theme checkout tracks (staging and produ
 ## 3. Prepare the theme locally
 
 1. Put the plugin on the local site. Install the release zip (`wp plugin install <zip url> --activate`, URL in section 4). Only when also developing the plugin, symlink the checkout instead (`ln -s <plugin checkout> wp-content/plugins/tomorrow-wordpress`), then `wp plugin auto-updates disable tomorrow-wordpress` and never update it from wp-admin: that would overwrite the working copy.
-2. Timber 1 theme: work through `timber-2.md` now.
+2. Timber 1 theme: work through the `timber-migration` skill now.
 3. From a clean theme tree, run the migration from the plugin checkout:
 
    ```sh
@@ -86,7 +87,7 @@ Also confirm which branch each server's theme checkout tracks (staging and produ
    bin/migrate-theme <site>/wp-content/themes/<theme>
    ```
 
-   It copies `composer.json`, `composer.lock`, `vendor/` and `functions.php` to `~/.tmrw/backups/<theme>-composer-<stamp>`, removes the packages the plugin provides (deleting `composer.json`, `composer.lock` and `vendor/` when nothing else is left), and swaps the `vendor/autoload.php` line in `functions.php` for a check that answers 503 when the plugin is missing. A theme with no `composer.json` (Timber 1 by plugin) gets that check by hand: see `timber-2.md`.
+   It copies `composer.json`, `composer.lock`, `vendor/` and `functions.php` to `~/.tmrw/backups/<theme>-composer-<stamp>`, removes the packages the plugin provides (deleting `composer.json`, `composer.lock` and `vendor/` when nothing else is left), and swaps the `vendor/autoload.php` line in `functions.php` for a check that answers 503 when the plugin is missing. A theme with no `composer.json` (Timber 1 by plugin) gets that check by hand: see the `timber-migration` skill.
 4. Check the local site: home, an inner page of each template, a missing page, a form, the admin. Confirm where the classes come from:
 
    ```sh
@@ -234,6 +235,6 @@ Whatever the grep says, smoke-test every form on the local site with the switch 
 .claude/skills/plugin-rollout/survey.sh <host> <host>…
 ```
 
-The timber source says which path a site is on: `the plugin` (theme already migrated), `composer v2.x` (section 3), `composer 1.x` or `timber-library plugin` (`timber-2.md` first; a leftover `timber-library` folder beside a Composer theme is not Timber 1), `none found` (not a Timber theme, or nothing readable). A host with no SSH alias on the machine shows as `UNREACHABLE`.
+The timber source says which path a site is on: `the plugin` (theme already migrated), `composer v2.x` (section 3), `composer 1.x` or `timber-library plugin` (the `timber-migration` skill first; a leftover `timber-library` folder beside a Composer theme is not Timber 1), `none found` (not a Timber theme, or nothing readable). A host with no SSH alias on the machine shows as `UNREACHABLE`.
 
 Keep the list of which sites are on which version out of this repository: it is public.
