@@ -36,7 +36,7 @@ class FeatureFieldsTest extends TestCase {
 		$this->assertSame( 'tomorrow-security', $this->settings['tomorrow_wordpress_move_login_value'] );
 		$this->assertSame( 'writing', $this->settings['tomorrow_wordpress_order_posts_types'] );
 		$this->assertSame( 'tomorrow-email', $this->settings['tomorrow_wordpress_smtp2go_api_key'] );
-		$this->assertCount( count( Features::all() ) + 5, $this->settings );
+		$this->assertCount( count( Features::all() ) + 7, $this->settings );
 	}
 
 	public function test_everything_about_email_is_in_one_row(): void {

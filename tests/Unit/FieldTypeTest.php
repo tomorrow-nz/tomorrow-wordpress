@@ -62,6 +62,13 @@ class FieldTypeTest extends TestCase {
 		$this->assertSame( $saved, FieldType::Secret->clean( $saved, '' ) );
 	}
 
+	public function test_a_tick_box_is_saved_as_ticked_or_empty(): void {
+		$this->assertSame( '1', FieldType::Toggle->clean( 'on', '' ) );
+		$this->assertSame( '1', FieldType::Toggle->clean( '1', '' ) );
+		$this->assertSame( '', FieldType::Toggle->clean( null, '1' ) );
+		$this->assertSame( '', FieldType::Toggle->clean( '', '1' ) );
+	}
+
 	public function test_post_types_are_saved_as_a_list_of_names(): void {
 		$this->assertSame( [ 'page', 'case_study' ], FieldType::PostTypes->clean( [ 'page', 'Case_Study!', '' ], [] ) );
 		$this->assertSame( [], FieldType::PostTypes->clean( null, [ 'page' ] ) );

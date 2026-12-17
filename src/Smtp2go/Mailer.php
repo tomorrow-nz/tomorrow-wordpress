@@ -37,13 +37,19 @@ final class Mailer extends PHPMailer {
 	private string $name = '';
 
 	/**
+	 * @var Option[]
+	 */
+	private array $options = [];
+
+	/**
 	 * Send through the account this key belongs to, as this sender unless the email names its own.
 	 */
-	public function through( string $key, string $address, string $name ): void {
+	public function through( string $key, string $address, string $name, Option ...$options ): void {
 		$this->Mailer  = self::NAME;
 		$this->key     = $key;
 		$this->address = $address;
 		$this->name    = $name;
+		$this->options = $options;
 	}
 
 	/**
@@ -73,9 +79,10 @@ final class Mailer extends PHPMailer {
 			'subject'        => $this->Subject,
 			'html_body'      => $html ? $this->Body : '',
 			'text_body'      => $html ? $this->AltBody : $this->Body,
-			'custom_headers' => self::replyTo( array_values( $this->getReplyToAddresses() ) ),
+			'custom_headers' => self::replyTo( $this->replies() ),
 			'attachments'    => array_map( self::attachment( ... ), $this->filed( self::ATTACHED ) ),
 			'inlines'        => array_map( self::inline( ... ), $this->filed( self::EMBEDDED ) ),
+			'fastaccept'     => in_array( Option::FastAccept, $this->options, true ),
 		] );
 	}
 
@@ -90,9 +97,29 @@ final class Mailer extends PHPMailer {
 	 * WordPress names itself as the sender when an email does not, and that is the one the settings replace.
 	 */
 	private function sender(): string {
-		$unnamed = self::WORDPRESS_DEFAULT === $this->FromName || '' === $this->From;
+		if ( $this->isUnnamed() ) {
+			return self::format( [ $this->address ?: $this->From, $this->name ?: $this->FromName ] );
+		}
 
-		return self::format( $unnamed ? [ $this->address ?: $this->From, $this->name ?: $this->FromName ] : [ $this->From, $this->FromName ] );
+		return self::format( [ $this->isForced() ? $this->address : $this->From, $this->FromName ] );
+	}
+
+	/**
+	 * A forced sender takes the email's own address off it, so replies are pointed back there unless the email says where they go.
+	 */
+	private function replies(): array {
+		$named    = array_values( $this->getReplyToAddresses() );
+		$replaced = $this->isForced() && ! $this->isUnnamed() && 0 !== strcasecmp( $this->From, $this->address );
+
+		return $named || ! $replaced ? $named : [ [ $this->From, $this->FromName ] ];
+	}
+
+	private function isUnnamed(): bool {
+		return self::WORDPRESS_DEFAULT === $this->FromName || '' === $this->From;
+	}
+
+	private function isForced(): bool {
+		return '' !== $this->address && in_array( Option::ForceSender, $this->options, true );
 	}
 
 	/**

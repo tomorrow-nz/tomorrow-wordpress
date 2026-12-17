@@ -34,6 +34,6 @@ class FieldTest extends TestCase {
 	public function test_the_smtp2go_fields_show_what_is_used_when_they_are_left_empty(): void {
 		$hints = array_map( fn ( Field $field ): string => $field->hint(), Features::find( 'smtp2go' )->fields );
 
-		$this->assertSame( [ 'api-…', 'wordpress@example.nz', 'WordPress' ], $hints );
+		$this->assertSame( [ 'api-…', 'wordpress@example.nz', 'WordPress', '', '' ], $hints );
 	}
 }

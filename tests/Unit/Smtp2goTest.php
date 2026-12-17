@@ -11,6 +11,7 @@ use Tomorrow\WordPress\Features\SendWithSmtp2go;
 use Tomorrow\WordPress\Hook;
 use Tomorrow\WordPress\Secret;
 use Tomorrow\WordPress\Smtp2go\Mailer;
+use Tomorrow\WordPress\Smtp2go\Option;
 use Tomorrow\WordPress\Smtp2go\OldKey;
 use Tomorrow\WordPress\Tests\TestCase;
 
@@ -130,6 +131,59 @@ class Smtp2goTest extends TestCase {
 		$this->assertSame( [ [ 'header' => 'Reply-To', 'value' => '"A Visitor" <visitor@example.nz>, office@example.nz' ] ], $this->request['body']['custom_headers'] );
 	}
 
+	public function test_a_forced_sender_replaces_the_emails_own_address_and_keeps_its_name(): void {
+		$mailer = new Mailer( true );
+		$mailer->through( 'api-123', 'no-reply@example.nz', 'Example Company', Option::ForceSender );
+		$mailer->setFrom( 'visitor@gmail.test', 'A Visitor' );
+		$mailer->addAddress( 'julie@example.nz' );
+		$mailer->Body = 'Hello';
+
+		$mailer->send();
+
+		$this->assertSame( '"A Visitor" <no-reply@example.nz>', $this->request['body']['sender'] );
+		$this->assertSame( [ [ 'header' => 'Reply-To', 'value' => '"A Visitor" <visitor@gmail.test>' ] ], $this->request['body']['custom_headers'] );
+	}
+
+	public function test_a_forced_sender_leaves_the_emails_own_reply_to_alone(): void {
+		$mailer = new Mailer( true );
+		$mailer->through( 'api-123', 'no-reply@example.nz', 'Example Company', Option::ForceSender );
+		$mailer->setFrom( 'forms@elsewhere.test', 'Forms' );
+		$mailer->addReplyTo( 'visitor@gmail.test' );
+		$mailer->addAddress( 'julie@example.nz' );
+		$mailer->Body = 'Hello';
+
+		$mailer->send();
+
+		$this->assertSame( '"Forms" <no-reply@example.nz>', $this->request['body']['sender'] );
+		$this->assertSame( [ [ 'header' => 'Reply-To', 'value' => 'visitor@gmail.test' ] ], $this->request['body']['custom_headers'] );
+	}
+
+	public function test_there_is_nothing_to_force_without_a_from_address_in_the_settings(): void {
+		$mailer = new Mailer( true );
+		$mailer->through( 'api-123', '', '', Option::ForceSender );
+		$mailer->setFrom( 'forms@example.nz', 'Forms' );
+		$mailer->addAddress( 'julie@example.nz' );
+		$mailer->Body = 'Hello';
+
+		$mailer->send();
+
+		$this->assertSame( '"Forms" <forms@example.nz>', $this->request['body']['sender'] );
+		$this->assertArrayNotHasKey( 'custom_headers', $this->request['body'] );
+	}
+
+	public function test_fast_accept_asks_smtp2go_not_to_wait(): void {
+		$mailer = new Mailer( true );
+		$mailer->through( 'api-123', 'no-reply@example.nz', 'Example Company', Option::FastAccept );
+		$mailer->setFrom( 'forms@example.nz', 'Forms' );
+		$mailer->addAddress( 'julie@example.nz' );
+		$mailer->Body = 'Hello';
+
+		$mailer->send();
+
+		$this->assertTrue( $this->request['body']['fastaccept'] );
+		$this->assertSame( '"Forms" <forms@example.nz>', $this->request['body']['sender'] );
+	}
+
 	public function test_a_plain_email_from_wordpress_itself_goes_out_as_the_sender_in_the_settings(): void {
 		$mailer = $this->mailer();
 		$mailer->setFrom( 'wordpress@example.nz', 'WordPress' );
@@ -189,6 +243,28 @@ class Smtp2goTest extends TestCase {
 		$feature->route( $GLOBALS['phpmailer'] );
 
 		$this->assertSame( 'smtp2go', $GLOBALS['phpmailer']->Mailer );
+	}
+
+	public function test_the_ways_of_sending_ticked_in_the_settings_reach_the_mailer(): void {
+		$this->options[ self::KEY_OPTION ]                           = Secret::seal( 'api-123' );
+		$this->options['tomorrow_wordpress_smtp2go_from_address'] = 'no-reply@example.nz';
+		$this->options['tomorrow_wordpress_smtp2go_force_from']   = '1';
+		$this->options['tomorrow_wordpress_smtp2go_fast_accept']  = '1';
+
+		Functions\when( 'is_email' )->justReturn( true );
+
+		$feature = new SendWithSmtp2go();
+		$feature->useMailer( null );
+
+		$mailer = $GLOBALS['phpmailer'];
+		$mailer->setFrom( 'visitor@gmail.test', 'A Visitor' );
+		$mailer->addAddress( 'julie@example.nz' );
+		$mailer->Body = 'Hello';
+		$feature->route( $mailer );
+		$mailer->send();
+
+		$this->assertSame( '"A Visitor" <no-reply@example.nz>', $this->request['body']['sender'] );
+		$this->assertTrue( $this->request['body']['fastaccept'] );
 	}
 
 	public function test_it_overrules_a_mailer_another_plugin_pointed_at_a_mail_relay(): void {
@@ -262,6 +338,8 @@ class Smtp2goTest extends TestCase {
 			'smtp2go_api_key'      => $this->theirs( 'api-456' ),
 			'smtp2go_from_address' => 'no-reply@example.nz',
 			'smtp2go_from_name'    => 'Example Company',
+			'smtp2go_force_from_address' => true,
+			'smtp2go_use_fast_accept'    => '',
 		];
 
 		new Features()->start();
@@ -272,6 +350,8 @@ class Smtp2goTest extends TestCase {
 		$this->assertSame( 'api-456', Secret::open( $feature->setting( 'api_key' ) ) );
 		$this->assertSame( 'no-reply@example.nz', $feature->setting( 'from_address' ) );
 		$this->assertSame( 'Example Company', $feature->setting( 'from_name' ) );
+		$this->assertSame( '1', $feature->setting( 'force_from' ) );
+		$this->assertSame( '', $feature->setting( 'fast_accept' ) );
 		$this->assertSame( [ 'smtp2go/smtp2go-wordpress-plugin.php' ], $deactivated );
 	}
 

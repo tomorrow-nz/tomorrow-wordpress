@@ -31,6 +31,13 @@ $saved = $feature->setting( $field->name );
 			<input type="password" class="regular-text" name="<?= esc_attr( $name ) ?>" value="<?= esc_attr( $saved ? Secret::MASK : '' ) ?>" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore placeholder="<?= esc_attr( $field->hint() ) ?>">
 		</label>
 	</p>
+<?php elseif ( FieldType::Toggle === $field->type ) : ?>
+	<p>
+		<label>
+			<input type="checkbox" name="<?= esc_attr( $name ) ?>" value="1" <?php checked( (bool) $saved ) ?>>
+			<?= esc_html( $field->label ) ?>
+		</label>
+	</p>
 <?php elseif ( FieldType::Slug === $field->type ) : ?>
 	<p>
 		<label>

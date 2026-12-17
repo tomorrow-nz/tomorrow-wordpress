@@ -19,6 +19,8 @@ enum FieldType {
 
 	case Slug;
 
+	case Toggle;
+
 	private const WORDPRESS_OWN = [ 'wp-admin', 'wp-content', 'wp-includes', 'wp-json' ];
 
 	/**
@@ -30,6 +32,7 @@ enum FieldType {
 			self::Secret    => self::seal( sanitize_text_field( (string) $value ), (string) $saved ),
 			self::PostTypes => array_values( array_filter( array_map( sanitize_key( ... ), (array) $value ) ) ),
 			self::Slug      => self::address( sanitize_title_with_dashes( (string) $value ) ),
+			self::Toggle    => $value ? '1' : '',
 		};
 	}
 

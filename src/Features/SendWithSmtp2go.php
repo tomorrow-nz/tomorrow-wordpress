@@ -14,6 +14,7 @@ use Tomorrow\WordPress\Secret;
 use Tomorrow\WordPress\Site;
 use Tomorrow\WordPress\Smtp2go\Mailer;
 use Tomorrow\WordPress\Smtp2go\OldKey;
+use Tomorrow\WordPress\Smtp2go\Option;
 use Tomorrow\WordPress\Smtp2go\Sender;
 use Tomorrow\WordPress\Smtp2go\Senders;
 use Tomorrow\WordPress\TakesOver;
@@ -26,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	key: 'smtp2go',
 	label: 'Send email through SMTP2GO',
 	description: 'Every email the site sends goes through the SMTP2GO account below.',
-	help: 'Email is signed for the site\'s domain, so it is less likely to be treated as spam. Emails that name no sender of their own go out from the address and name below. Takes over from the SMTP2GO plugin, keeping its key and sender, and deactivates it.',
+	help: 'Email is signed for the site\'s domain, so it is less likely to be treated as spam. Emails that name no sender of their own go out from the address and name below. SMTP2GO refuses a sender it has not verified, so tick the first box where forms or other plugins send from addresses of their own: replies still go to that address. With the second box ticked a page does not wait for each email, but an email SMTP2GO refuses is no longer noted under Activity. Takes over from the SMTP2GO plugin, keeping its key, sender and both choices, and deactivates it.',
 	page: Page::Email,
 	group: 'Email',
 	replaces: [ 'smtp2go/smtp2go-wordpress-plugin.php' ],
@@ -34,6 +35,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 		new Field( self::API_KEY, 'API key', FieldType::Secret, 'api-…' ),
 		new Field( self::FROM_ADDRESS, 'From address', placeholder: 'wordpress@{domain}' ),
 		new Field( self::FROM_NAME, 'From name', placeholder: 'WordPress' ),
+		new Field( self::FORCE_FROM, 'Send every email from the From address, keeping the name it was sent under', FieldType::Toggle ),
+		new Field( self::FAST_ACCEPT, 'Hand each email over without waiting for SMTP2GO to check it', FieldType::Toggle ),
 	],
 )]
 final class SendWithSmtp2go implements TakesOver {
@@ -46,6 +49,10 @@ final class SendWithSmtp2go implements TakesOver {
 
 	const FROM_NAME = 'from_name';
 
+	const FORCE_FROM = 'force_from';
+
+	const FAST_ACCEPT = 'fast_accept';
+
 	private const KEY_CONSTANT = 'SMTP2GO_API_KEY';
 
 	private const OLD_PLUGIN_SENDS = 'smtp2go_enabled';
@@ -57,6 +64,13 @@ final class SendWithSmtp2go implements TakesOver {
 	private const OLD_PLUGIN_OPTIONS = [
 		self::FROM_ADDRESS => 'smtp2go_from_address',
 		self::FROM_NAME    => 'smtp2go_from_name',
+		self::FORCE_FROM   => 'smtp2go_force_from_address',
+		self::FAST_ACCEPT  => 'smtp2go_use_fast_accept',
+	];
+
+	private const OPTIONS = [
+		self::FORCE_FROM  => Option::ForceSender,
+		self::FAST_ACCEPT => Option::FastAccept,
 	];
 
 	/**
@@ -88,7 +102,9 @@ final class SendWithSmtp2go implements TakesOver {
 
 		$feature = Features::find( self::KEY );
 
-		$mailer->through( self::apiKey(), (string) $feature->setting( self::FROM_ADDRESS ), (string) $feature->setting( self::FROM_NAME ) );
+		$options = array_filter( self::OPTIONS, fn ( string $field ): bool => (bool) $feature->setting( $field ), ARRAY_FILTER_USE_KEY );
+
+		$mailer->through( self::apiKey(), (string) $feature->setting( self::FROM_ADDRESS ), (string) $feature->setting( self::FROM_NAME ), ...array_values( $options ) );
 	}
 
 	#[Hook( 'wp_mail_failed' )]
@@ -113,7 +129,7 @@ final class SendWithSmtp2go implements TakesOver {
 
 		foreach ( self::OLD_PLUGIN_OPTIONS as $field => $old ) {
 			if ( '' === $feature->setting( $field ) ) {
-				update_option( $feature->fieldOption( $field ), (string) get_option( $old, '' ) );
+				update_option( $feature->fieldOption( $field ), self::carried( get_option( $old, '' ) ) );
 			}
 		}
 
@@ -143,6 +159,13 @@ final class SendWithSmtp2go implements TakesOver {
 		}
 
 		return $sender;
+	}
+
+	/**
+	 * The SMTP2GO plugin saved a ticked box as true or "1", which ours keeps as "1".
+	 */
+	private static function carried( mixed $theirs ): string {
+		return is_bool( $theirs ) ? ( $theirs ? '1' : '' ) : (string) $theirs;
 	}
 
 	/**
