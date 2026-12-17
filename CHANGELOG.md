@@ -2,7 +2,8 @@
 
 ## 0.5.3 (2026-12-18)
 
-- Changed: Tomorrow Forms 0.20.2 in the bundled packages. A file in an entry saved by Advanced Forms is deleted with the entry only when it is certain the submission uploaded it; any other file stays in the media library
+- Changed: The forms' code now lives in this plugin, in `forms/`, and is no longer a separate plugin or Composer package. Nothing changes for a site or its theme
+- Changed: A file in an entry saved by Advanced Forms is deleted with the entry only when it is certain the submission uploaded it; any other file stays in the media library
 - Changed: A failed send through SMTP2GO is tried again only when the host was not found or the connection was refused, so an email SMTP2GO may already hold is not sent twice
 - Fixed: The forms stay off, and say why, on a site whose theme has loaded its own class under a name the forms use. Every request failed there before
 - Fixed: With Force From on, an email that gave only a From address lost it without a Reply-To

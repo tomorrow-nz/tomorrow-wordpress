@@ -109,7 +109,7 @@ With **Send email through SMTP2GO** on, `wp_mail()` hands every email to SMTP2GO
 
 ## Forms
 
-With **Use Tomorrow Forms** on, the site's forms run from the copy of [Tomorrow Forms](https://github.com/tomorrow-nz/tomorrow-forms) in `lib/`, started before the theme loads. It keeps Advanced Forms' forms, entries, hooks and functions, so nothing in the theme changes. Advanced Forms, and the Tomorrow Forms plugin itself, are deactivated on the next page load; an update never does this by itself. It needs ACF Pro 6.8 or later. Switching it off does not reactivate Advanced Forms. Forms fixes reach a site with a release of this plugin: update the copy with `composer update -d lib --no-dev tomorrow/forms`.
+With **Use Tomorrow Forms** on, the site's forms run from [`forms/`](forms/README.md) in this plugin, started before the theme loads. It keeps Advanced Forms' forms, entries, hooks and functions, so nothing in the theme changes. Advanced Forms, and the old standalone Tomorrow Forms plugin, are deactivated on the next page load; an update never does this by itself. It needs ACF Pro 6.8 or later. Switching it off does not reactivate Advanced Forms. Forms fixes reach a site with a release of this plugin: update the copy with `composer update -d lib --no-dev tomorrow/forms`.
 
 ## Support tab
 
