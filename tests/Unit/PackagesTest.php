@@ -4,6 +4,8 @@ namespace Tomorrow\WordPress\Tests\Unit;
 
 use Brain\Monkey\Functions;
 use Composer\Autoload\ClassLoader;
+use ReflectionProperty;
+use Tomorrow\WordPress\FormsLibrary;
 use Tomorrow\WordPress\Packages\Packages;
 use Tomorrow\WordPress\Tests\TestCase;
 
@@ -24,6 +26,18 @@ class PackagesTest extends TestCase {
 
 	public function test_a_vendor_folder_the_theme_never_loads_is_not_listed(): void {
 		$this->assertSame( [], Packages::installed() );
+	}
+
+	public function test_the_forms_carried_here_are_only_listed_on_a_site_that_runs_them(): void {
+		$this->assertNotContains( 'tomorrow/forms', array_column( Packages::installed(), 'name' ) );
+
+		$started = new ReflectionProperty( FormsLibrary::class, 'started' );
+		$started->setValue( null, true );
+		$packages = Packages::installed();
+		$started->setValue( null, false );
+
+		$this->assertSame( [ 'tomorrow/forms' ], array_column( $packages, 'name' ) );
+		$this->assertSame( 'Plugin', $packages[0]->source );
 	}
 
 	public function test_the_packages_a_theme_loads_are_listed_as_the_themes(): void {
