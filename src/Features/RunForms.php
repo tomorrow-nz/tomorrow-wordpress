@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	key: self::KEY,
 	label: 'Use Tomorrow Forms',
 	description: 'Runs the site\'s forms from this plugin.',
-	help: 'Takes over from Advanced Forms, which it deactivates. Forms, entries and theme code stay as they are. Needs ACF Pro 6.8 or later: Advanced Forms stays until the site has it.',
+	help: 'Takes over from Advanced Forms, which it deactivates. Forms, entries and theme code stay as they are. Needs ACF Pro 6.8 or later: Advanced Forms stays until the site has it. Entries older than 90 days are deleted each day with their uploads, those Advanced Forms saved included, unless Forms › Settings › Privacy sets another limit.',
 	page: Page::General,
 	group: 'Forms',
 	replaces: [ 'advanced-forms-pro/advanced-forms.php', 'advanced-forms/advanced-forms.php', 'tomorrow-forms/tomorrow-forms.php' ],

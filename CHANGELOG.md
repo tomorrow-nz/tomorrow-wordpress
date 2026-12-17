@@ -1,9 +1,10 @@
 # Changelog
 
-## 0.4.0 (2026-12-17)
+## 0.4.0 (2026-12-18)
 
 - Added: Use Tomorrow Forms, a switch on Settings › General that runs the site's forms from this plugin in place of Advanced Forms and deactivates that plugin. Forms, entries, settings and theme code carry over, and switching it off brings Advanced Forms back
-- Added: Tomorrow Forms 0.19 in the bundled packages, which keeps what themes built on Advanced Forms lean on: its AJAX address, uploads, validation filters, error markup and the parts of ACF's script they call
+- Added: Tomorrow Forms 0.20 in the bundled packages, which keeps what themes built on Advanced Forms lean on: its AJAX address, uploads, validation filters, error markup and the parts of ACF's script they call
+- Added: With the forms switched on, entries older than 90 days are deleted each day with their uploads, those Advanced Forms saved included. Forms › Settings › Privacy sets another limit, or 0 to keep them forever
 - Fixed: On a post type nobody had dragged into order, a list asking for oldest first came out newest first
 - Fixed: Previous and next links found no post on an ordered post type whose posts share a position
 - Fixed: The Packages tab listed a theme's old vendor folder as outdated packages after the theme moved onto the plugin's
