@@ -94,10 +94,10 @@ final class Mailer extends PHPMailer {
 	}
 
 	/**
-	 * @return array[] The files PHPMailer holds as attachments, or as images the email's HTML shows by content ID.
+	 * @return array[] The images the email's HTML shows by content ID, or every other file PHPMailer holds, which is attached.
 	 */
 	private function filed( string $disposition ): array {
-		return array_values( array_filter( $this->getAttachments(), fn ( array $attachment ): bool => $disposition === $attachment[6] ) );
+		return array_values( array_filter( $this->getAttachments(), fn ( array $attachment ): bool => ( self::EMBEDDED === $disposition ) === ( self::EMBEDDED === $attachment[6] ) ) );
 	}
 
 	/**

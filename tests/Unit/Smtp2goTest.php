@@ -118,6 +118,17 @@ class Smtp2goTest extends TestCase {
 		$this->assertSame( '0', $this->request['body']['inlines'][0]['filename'] );
 	}
 
+	public function test_a_file_added_without_saying_how_it_is_shown_is_still_attached(): void {
+		$mailer = $this->mailer();
+		$mailer->addAddress( 'julie@example.nz' );
+		$mailer->addStringAttachment( 'PDF', 'quote.pdf', 'base64', 'application/pdf', '' );
+		$mailer->Body = 'Hello';
+
+		$mailer->send();
+
+		$this->assertSame( [ 'quote.pdf' ], array_column( $this->request['body']['attachments'], 'filename' ) );
+	}
+
 	public function test_several_reply_to_addresses_share_one_header(): void {
 		$mailer = $this->mailer();
 		$mailer->addAddress( 'julie@example.nz' );
