@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 (2026-12-17)
+
+- Added: Use Tomorrow Forms, a switch on Settings › General that runs the site's forms from this plugin in place of Advanced Forms and deactivates that plugin. Forms, entries, settings and theme code carry over, and switching it off brings Advanced Forms back
+- Added: Tomorrow Forms 0.19 in the bundled packages, which keeps what themes built on Advanced Forms lean on: its AJAX address, uploads, validation filters, error markup and the parts of ACF's script they call
+- Fixed: On a post type nobody had dragged into order, a list asking for oldest first came out newest first
+- Fixed: Previous and next links found no post on an ordered post type whose posts share a position
+- Fixed: The Packages tab listed a theme's old vendor folder as outdated packages after the theme moved onto the plugin's
+- Fixed: An image embedded in an email sent through SMTP2GO arrived as an attachment with a broken image in the body
+- Fixed: An email with several reply-to addresses, sent through SMTP2GO, carried one Reply-To header each
+
 ## 0.3.0 (2026-12-17)
 
 - Added: Send email through SMTP2GO, in place of the SMTP2GO plugin. It keeps that plugin's API key and sender, and the key is saved sealed with the site's own keys
