@@ -84,7 +84,7 @@ final class Validator {
 		}
 
 		if ( self::isBlank( $field ) ) {
-			return empty( $field['required'] ) ? null : self::missing( $field );
+			return empty( $field['required'] ) ? self::rowsError( $field ) : self::missing( $field );
 		}
 
 		return self::choiceError( $field ) ?? self::dateError( $field ) ?? self::rangeError( $field ) ?? self::rowsError( $field );

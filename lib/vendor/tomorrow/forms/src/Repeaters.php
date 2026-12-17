@@ -15,6 +15,8 @@ final class Repeaters {
 
 	const ROW_PREFIX = 'row-';
 
+	const ROW_MARKER = '_row';
+
 	/**
 	 * The sub-fields of each row to show: the stored rows, padded to the minimum and to one row when required.
 	 */
@@ -47,8 +49,11 @@ final class Repeaters {
 	public static function view( array $repeater ): array {
 		return [
 			'min'          => self::min( $repeater ),
-			'max'          => self::max( $repeater ),
+			'max'          => self::limit( $repeater ),
 			'placeholder'  => self::placeholder( $repeater ),
+			'name'         => self::name( $repeater ),
+			'row_prefix'   => self::ROW_PREFIX,
+			'row_marker'   => self::ROW_MARKER,
 			'button_label' => ( $repeater['button_label'] ?? '' ) ?: __( 'Add Row', 'tomorrow-forms' ),
 			'remove_label' => __( 'Remove row', 'tomorrow-forms' ),
 			'move_label'   => __( 'Move row: drag, or use the up and down arrow keys', 'tomorrow-forms' ),
@@ -56,23 +61,29 @@ final class Repeaters {
 	}
 
 	/**
-	 * The posted rows in the shape ACF stores: a list of values by sub-field key.
+	 * The posted rows in the shape ACF stores: a list of values by sub-field key. One row past the limit is kept, for violation() to refuse.
 	 */
 	public static function storable( array $repeater, mixed $posted ): array {
-		$posted = array_filter( is_array( $posted ) ? $posted : [], 'is_array' );
-		$posted = array_slice( array_values( $posted ), 0, self::max( $repeater ) ?: self::ROW_LIMIT );
+		$posted = array_slice( array_values( self::posted( $posted ) ), 0, self::limit( $repeater ) + 1 );
 
 		return array_map( fn ( array $row ): array => Groups::storable( $repeater, $row ), $posted );
 	}
 
 	/**
-	 * The sub-fields each submitted row shows, carrying their posted input.
+	 * The posted rows under the keys the form gave them, which storing drops.
 	 */
-	public static function submitted( array $repeater ): array {
+	public static function posted( mixed $posted ): array {
+		return array_filter( is_array( $posted ) ? $posted : [], 'is_array' );
+	}
+
+	/**
+	 * The sub-fields each submitted row shows, carrying their posted input. Rows are named by position unless their own keys are given.
+	 */
+	public static function submitted( array $repeater, array $row_keys = [] ): array {
 		$rows = [];
 
 		foreach ( array_values( (array) ( $repeater['_input'] ?? [] ) ) as $index => $input ) {
-			$rows[] = Groups::submitted( self::row( $repeater, (string) $index, [ '_input' => $input ] ) );
+			$rows[] = Groups::submitted( self::row( $repeater, (string) ( $row_keys[ $index ] ?? $index ), [ '_input' => $input ] ) );
 		}
 
 		return $rows;
@@ -88,15 +99,15 @@ final class Repeaters {
 			return sprintf( __( 'Please add at least %d rows.', 'tomorrow-forms' ), self::min( $repeater ) );
 		}
 
-		if ( self::max( $repeater ) && $count > self::max( $repeater ) ) {
-			return sprintf( __( 'Please add no more than %d rows.', 'tomorrow-forms' ), self::max( $repeater ) );
+		if ( $count > self::limit( $repeater ) ) {
+			return sprintf( __( 'Please add no more than %d rows.', 'tomorrow-forms' ), self::limit( $repeater ) );
 		}
 
 		return null;
 	}
 
 	private static function row( array $repeater, string $row_key, array $extra ): array {
-		$name = $repeater[ Groups::INPUT_NAME ] ?? "acf[{$repeater['key']}]";
+		$name = self::name( $repeater );
 		$path = $repeater[ Groups::ID_PATH ] ?? $repeater['key'];
 
 		return $extra + [
@@ -108,11 +119,15 @@ final class Repeaters {
 		];
 	}
 
+	private static function name( array $repeater ): string {
+		return $repeater[ Groups::INPUT_NAME ] ?? "acf[{$repeater['key']}]";
+	}
+
 	private static function min( array $repeater ): int {
 		return max( 0, (int) ( $repeater['min'] ?? 0 ) );
 	}
 
-	private static function max( array $repeater ): int {
-		return max( 0, (int) ( $repeater['max'] ?? 0 ) );
+	private static function limit( array $repeater ): int {
+		return max( 0, (int) ( $repeater['max'] ?? 0 ) ) ?: self::ROW_LIMIT;
 	}
 }

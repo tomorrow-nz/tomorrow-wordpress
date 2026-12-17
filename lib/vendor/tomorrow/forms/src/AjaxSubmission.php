@@ -70,7 +70,8 @@ final class AjaxSubmission {
 	}
 
 	private static function inputs(): array {
-		$fields = Nested::flat( Forms::submission()?->fields ?? [] );
+		$posted = (array) ( wp_unslash( $_POST )[ Validator::INPUT_PREFIX ] ?? [] );
+		$fields = Nested::flat( Forms::submission()?->fields ?? [], $posted );
 
 		return array_combine( array_column( $fields, Nested::ERROR_KEY ), array_map( Nested::inputName( ... ), $fields ) );
 	}

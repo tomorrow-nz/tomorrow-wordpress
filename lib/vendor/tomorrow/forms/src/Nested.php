@@ -20,12 +20,13 @@ final class Nested {
 	/**
 	 * Every submitted field, each group and repeater followed by the sub-fields it shows.
 	 * A sub-field in a row is addressed as repeater/row/sub-field, which is how the browser finds it again.
+	 * Given what was posted, the inputs in a row are named with the row's own key, as the form printed them.
 	 */
-	public static function flat( array $fields ): array {
+	public static function flat( array $fields, array $posted = [] ): array {
 		$flat = [];
 
 		foreach ( $fields as $field ) {
-			array_push( $flat, ...self::walk( [ $field ], '', $field['key'], [] ) );
+			array_push( $flat, ...self::walk( [ $field ], '', $field['key'], [], $posted ) );
 		}
 
 		return $flat;
@@ -38,10 +39,11 @@ final class Nested {
 	/**
 	 * The path is the keys from the top-level field down, kept only while every step is a group.
 	 */
-	private static function walk( array $fields, string $scope, string $root, ?array $path ): array {
+	private static function walk( array $fields, string $scope, string $root, ?array $path, array $posted ): array {
 		$flat = [];
 
 		foreach ( $fields as $field ) {
+			$own    = is_array( $posted[ $field['key'] ] ?? null ) ? $posted[ $field['key'] ] : [];
 			$here   = null === $path ? null : [ ...$path, $field['key'] ];
 			$flat[] = [
 				self::ERROR_KEY => $scope . $field['key'],
@@ -50,15 +52,18 @@ final class Nested {
 			] + $field;
 
 			if ( FieldType::Group->value === $field['type'] ) {
-				array_push( $flat, ...self::walk( Groups::submitted( $field ), $scope, $root, $here ) );
+				array_push( $flat, ...self::walk( Groups::submitted( $field ), $scope, $root, $here, $own ) );
 			}
 
 			if ( FieldType::Repeater->value !== $field['type'] ) {
 				continue;
 			}
 
-			foreach ( Repeaters::submitted( $field ) as $index => $row ) {
-				array_push( $flat, ...self::walk( $row, "{$scope}{$field['key']}/{$index}/", $root, null ) );
+			$rows = Repeaters::posted( $own );
+			$keys = array_keys( $rows );
+
+			foreach ( Repeaters::submitted( $field, $keys ) as $index => $row ) {
+				array_push( $flat, ...self::walk( $row, "{$scope}{$field['key']}/{$index}/", $root, null, $rows[ $keys[ $index ] ?? '' ] ?? [] ) );
 			}
 		}
 

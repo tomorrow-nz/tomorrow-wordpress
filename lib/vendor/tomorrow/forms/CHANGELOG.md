@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.19.1 (2026-12-18)
+
+- Changed: A repeater with no maximum stops at 50 rows in the browser, as it already did when saved
+- Fixed: Adding a repeater row after removing one could give two rows the same name, so one was lost on submit
+- Fixed: Rows past a repeater's maximum were dropped without an error instead of being refused
+- Fixed: A repeater that is not required could be submitted with fewer rows than its minimum by posting none
+- Fixed: A repeater row holding only unticked boxes was not counted as a row
+- Fixed: An expired entry's upload was deleted while a field on an options page still used it
+- Fixed: An expired entry's uploads could be deleted after a failed check for where else they are used
+- Fixed: Errors from `admin-ajax.php?action=af_submission` named inputs in repeater rows by position, not by the name on the form
+- Fixed: A required file inside a group on a multi-page form showed its error on the group, without the form's wording
+
 ## 0.19.0 (2026-12-17)
 
 - Added: The parts of ACF's script themes built on Advanced Forms call (`acf.addAction`, `acf.getField().showError()` and the validation, page and row actions), with the same moments as plain `af:` events

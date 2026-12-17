@@ -2,6 +2,7 @@
 
 namespace Tomorrow\Forms\Retention;
 
+use RuntimeException;
 use Tomorrow\Forms\Forms;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -20,6 +21,10 @@ final class EntryFiles {
 	const UNATTACHED = 0;
 
 	const FILE_META = '_wp_attached_file';
+
+	private const META_VALUE = 'meta_value';
+
+	private const OPTION_VALUE = 'option_value';
 
 	/**
 	 * Record the attachments this request's submission stored on the entry it created.
@@ -82,20 +87,19 @@ final class EntryFiles {
 	}
 
 	/**
-	 * Attachments any post, user or term meta holds as its value or in a serialized list (as a string or a number), such as a featured image or a field the editing feature copied.
+	 * Attachments any post, user or term meta or any option holds as its value or in a serialized list (as a string or a number), such as a featured image or a field on an options page.
 	 */
 	private static function referenced( array $attachment_ids, array $ignored_posts ): array {
-		global $wpdb;
-
-		$values = [
-			...self::metaValues( 'postmeta', $attachment_ids, 'post_id', $ignored_posts ),
-			...self::metaValues( 'usermeta', $attachment_ids ),
-			...self::metaValues( 'termmeta', $attachment_ids ),
-		];
-		$placed = array_filter( $attachment_ids, self::isInContent( ... ) );
-
-		// A lookup that failed proves nothing, so every file is kept.
-		if ( '' !== (string) ( $wpdb->last_error ?? '' ) ) {
+		try {
+			$values = [
+				...self::storedValues( 'postmeta', self::META_VALUE, $attachment_ids, 'post_id', $ignored_posts ),
+				...self::storedValues( 'usermeta', self::META_VALUE, $attachment_ids ),
+				...self::storedValues( 'termmeta', self::META_VALUE, $attachment_ids ),
+				...self::storedValues( 'options', self::OPTION_VALUE, $attachment_ids ),
+			];
+			$placed = array_filter( $attachment_ids, self::isInContent( ... ) );
+		} catch ( RuntimeException ) {
+			// A lookup that failed proves nothing, so every file is kept.
 			return $attachment_ids;
 		}
 
@@ -112,7 +116,7 @@ final class EntryFiles {
 		$patterns = array_filter( [ "wp-image-{$attachment_id}", '' === $file ? '' : preg_replace( '/\.[^.\/]+$/', '', $file ) ] );
 		$likes    = implode( ' OR ', array_fill( 0, count( $patterns ), 'post_content LIKE %s' ) );
 
-		return (bool) $wpdb->get_col( $wpdb->prepare(
+		return (bool) self::found( $wpdb->prepare(
 			"SELECT ID FROM {$wpdb->posts} WHERE post_type NOT IN (%s, %s) AND ( {$likes} ) LIMIT 1",
 			self::ATTACHMENT,
 			'revision',
@@ -120,22 +124,37 @@ final class EntryFiles {
 		) );
 	}
 
-	private static function metaValues( string $table, array $attachment_ids, string $owner_column = '', array $ignored = [] ): array {
+	private static function storedValues( string $table, string $column, array $attachment_ids, string $owner_column = '', array $ignored = [] ): array {
 		global $wpdb;
 
 		$exact  = implode( ', ', array_fill( 0, count( $attachment_ids ), '%s' ) );
-		$listed = implode( ' OR ', array_fill( 0, 2 * count( $attachment_ids ), 'meta_value LIKE %s' ) );
+		$listed = implode( ' OR ', array_fill( 0, 2 * count( $attachment_ids ), "{$column} LIKE %s" ) );
 		$skip   = $ignored ? "{$owner_column} NOT IN (" . implode( ', ', array_fill( 0, count( $ignored ), '%d' ) ) . ') AND ' : '';
 		$quoted = array_map( fn( int $attachment_id ): string => '%' . $wpdb->esc_like( "\"{$attachment_id}\"" ) . '%', $attachment_ids );
 		$whole  = array_map( fn( int $attachment_id ): string => '%' . $wpdb->esc_like( "i:{$attachment_id};" ) . '%', $attachment_ids );
 
-		return (array) $wpdb->get_col( $wpdb->prepare(
-			"SELECT DISTINCT meta_value FROM {$wpdb->$table} WHERE {$skip}( meta_value IN ({$exact}) OR {$listed} )",
+		return self::found( $wpdb->prepare(
+			"SELECT DISTINCT {$column} FROM {$wpdb->$table} WHERE {$skip}( {$column} IN ({$exact}) OR {$listed} )",
 			...$ignored,
 			...array_map( 'strval', $attachment_ids ),
 			...$quoted,
 			...$whole
 		) );
+	}
+
+	/**
+	 * The first column of a lookup, which throws when it failed: the database forgets an error on its next query.
+	 */
+	private static function found( string $query ): array {
+		global $wpdb;
+
+		$found = (array) $wpdb->get_col( $query );
+
+		if ( '' !== (string) ( $wpdb->last_error ?? '' ) ) {
+			throw new RuntimeException( $wpdb->last_error );
+		}
+
+		return $found;
 	}
 
 	private static function isIn( int $attachment_id, array $values ): bool {
