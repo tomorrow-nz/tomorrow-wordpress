@@ -2,9 +2,10 @@
 
 ## 0.5.3 (2026-12-18)
 
-- Changed: The forms' code now lives in this plugin, in `forms/`, and is no longer a separate plugin or Composer package. Nothing changes for a site or its theme
+- Changed: The forms' code lives in this plugin's own `forms/` folder. Nothing changes for a site or its theme
 - Changed: A file in an entry saved by Advanced Forms is deleted with the entry only when it is certain the submission uploaded it; any other file stays in the media library
 - Changed: A failed send through SMTP2GO is tried again only when the host was not found or the connection was refused, so an email SMTP2GO may already hold is not sent twice
+- Fixed: The settings page called the channel's release the "Latest version", which read as wrong on a site updated by hand to a newer one. It now names the channel and says when the site is ahead of it
 - Fixed: The forms stay off, and say why, on a site whose theme has loaded its own class under a name the forms use. Every request failed there before
 - Fixed: With Force From on, an email that gave only a From address lost it without a Reply-To
 - Fixed: A fault or a rate limit at SMTP2GO was reported as the site's API key being turned down
@@ -13,7 +14,7 @@
 
 ## 0.5.2 (2026-12-18)
 
-- Changed: Tomorrow Forms 0.20.1 in the bundled packages. The first clean-up of old entries waits a day after the forms are switched on, leaving time to set another limit under Forms › Settings › Privacy
+- Changed: The first clean-up of old entries waits a day after the forms are switched on, leaving time to set another limit under Forms › Settings › Privacy
 - Changed: A form embedded by its ID prints nothing once it is drafted or binned
 - Fixed: Entries saved by Advanced Forms expired without the files uploaded with them
 - Fixed: An expired entry's upload was deleted while a gallery, playlist or block elsewhere still listed the file
@@ -35,7 +36,7 @@
 ## 0.4.0 (2026-12-18)
 
 - Added: Use Tomorrow Forms, a switch on Settings › General that runs the site's forms from this plugin in place of Advanced Forms and deactivates that plugin. Forms, entries, settings and theme code carry over. Switching it off stops the forms: Advanced Forms stays deactivated until someone activates it again
-- Added: Tomorrow Forms 0.20 in the bundled packages, which keeps what themes built on Advanced Forms lean on: its AJAX address, uploads, validation filters, error markup and the parts of ACF's script they call
+- Added: The forms keep what themes built on Advanced Forms lean on: its AJAX address, uploads, validation filters, error markup and the parts of ACF's script they call
 - Added: With the forms switched on, entries older than 90 days are deleted each day with their uploads, those Advanced Forms saved included. Forms › Settings › Privacy sets another limit, or 0 to keep them forever
 - Fixed: On a post type nobody had dragged into order, a list asking for oldest first came out newest first
 - Fixed: Previous and next links found no post on an ordered post type whose posts share a position
