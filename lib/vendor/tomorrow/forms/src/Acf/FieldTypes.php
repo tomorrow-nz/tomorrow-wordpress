@@ -18,7 +18,7 @@ final class FieldTypes {
 	const TYPES = [ PageField::class, CalculatedField::class, CalculatedEditor::class ];
 
 	public static function init(): void {
-		add_action( 'acf/include_field_types', [ self::class, 'register' ] );
+		Startup::on( Startup::FIELD_TYPES, [ self::class, 'register' ] );
 	}
 
 	public static function register(): void {

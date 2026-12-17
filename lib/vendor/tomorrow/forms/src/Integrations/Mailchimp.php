@@ -2,6 +2,7 @@
 
 namespace Tomorrow\Forms\Integrations;
 
+use Tomorrow\Forms\Acf\Startup;
 use Tomorrow\Forms\Entries;
 use Tomorrow\Forms\Form;
 use Tomorrow\Forms\Forms;
@@ -44,7 +45,7 @@ final class Mailchimp {
 	public static function init(): void {
 		require_once __DIR__ . '/mailchimp-compat.php';
 
-		add_action( 'acf/include_field_types', [ self::class, 'registerPicker' ] );
+		Startup::on( Startup::FIELD_TYPES, [ self::class, 'registerPicker' ] );
 		add_filter( 'af/form/settings_fields', [ self::class, 'addFormFields' ] );
 		add_filter( 'af/settings_fields', [ self::class, 'addApiKeyField' ] );
 		add_filter( 'acf/update_value/key=' . MailchimpFields::API_KEY_FIELD, [ self::class, 'forgetAudiences' ] );

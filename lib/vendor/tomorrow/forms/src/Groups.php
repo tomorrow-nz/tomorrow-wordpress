@@ -68,17 +68,24 @@ final class Groups {
 
 	/**
 	 * The posted values of a group in the shape ACF stores: by sub-field key, with hidden sub-fields left empty.
+	 * A file still being uploaded has no value yet, and counts as filled in for the sub-fields that depend on it.
 	 */
-	public static function storable( array $group, mixed $posted ): array {
-		$posted = is_array( $posted ) ? $posted : [];
-		$fields = self::subFields( $group );
-		$inputs = [];
+	public static function storable( array $group, mixed $posted, array $uploads = [] ): array {
+		$posted  = is_array( $posted ) ? $posted : [];
+		$fields  = self::subFields( $group );
+		$inputs  = [];
+		$pending = [];
 
 		foreach ( $fields as $field ) {
-			$inputs[ $field['key'] ] = SubmissionFactory::storable( $field, $posted[ $field['key'] ] ?? null );
+			$inputs[ $field['key'] ] = SubmissionFactory::storable( $field, $posted[ $field['key'] ] ?? null, $uploads );
+			$upload                  = $uploads[ Nested::inputName( $field ) ] ?? null;
+
+			if ( null !== $upload ) {
+				$pending[ $field['key'] ] = $upload['name'];
+			}
 		}
 
-		foreach ( Conditions::shown( $fields, $inputs ) as $key => $shown ) {
+		foreach ( Conditions::shown( $fields, $pending + $inputs ) as $key => $shown ) {
 			$inputs[ $key ] = $shown ? $inputs[ $key ] : '';
 		}
 

@@ -37,12 +37,26 @@ final class CustomFields {
 	 * Only submitted, allow-listed fields are written; ACF's metadata calls unslash, so values are slashed here.
 	 */
 	public static function save( array $settings, int|string $object_id, Submission $submission, array $skipped_keys = [] ): void {
-		foreach ( $submission->fields as $field ) {
-			if ( in_array( $field['key'], $skipped_keys, true ) || ! self::maps( $settings, $field ) ) {
-				continue;
-			}
+		self::write( $object_id, self::written( $settings, $submission, $skipped_keys ) );
+	}
 
+	/**
+	 * The fields save() would write, each carrying what the object holds now, to write back if the submission fails later.
+	 */
+	public static function held( array $settings, int|string $object_id, Submission $submission, array $skipped_keys = [] ): array {
+		return array_map(
+			fn( array $field ): array => [ '_input' => acf_get_value( $object_id, $field ) ] + $field,
+			self::written( $settings, $submission, $skipped_keys )
+		);
+	}
+
+	public static function write( int|string $object_id, array $fields ): void {
+		foreach ( $fields as $field ) {
 			acf_update_value( wp_slash( $field['_input'] ?? '' ), $object_id, $field );
 		}
+	}
+
+	private static function written( array $settings, Submission $submission, array $skipped_keys ): array {
+		return array_filter( $submission->fields, fn( array $field ): bool => ! in_array( $field['key'], $skipped_keys, true ) && self::maps( $settings, $field ) );
 	}
 }

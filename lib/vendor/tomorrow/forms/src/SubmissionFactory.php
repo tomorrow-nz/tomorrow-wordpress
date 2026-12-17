@@ -31,7 +31,7 @@ final class SubmissionFactory {
 
 			$submitted[] = isset( $uploads[ $field['key'] ] )
 				? self::awaitingUpload( $field )
-				: self::withValue( $field, self::storable( $field, $posted[ $field['key'] ] ?? null ), $form, $args );
+				: self::withValue( $field, self::storable( $field, $posted[ $field['key'] ] ?? null, $uploads ), $form, $args );
 		}
 
 		return new Submission( $form, $args, $submitted, $origin );
@@ -55,7 +55,7 @@ final class SubmissionFactory {
 	/**
 	 * Coerce a posted value into the shape acf_update_value() stores for the field type.
 	 */
-	public static function storable( array $field, mixed $posted ): mixed {
+	public static function storable( array $field, mixed $posted, array $uploads = [] ): mixed {
 		return match ( FieldType::of( (string) ( $field['type'] ?? '' ) ) ) {
 			FieldType::File,
 			FieldType::Image      => self::REMOVE_FILE === $posted ? '' : ( self::storedFile( $field ) ?: '' ),
@@ -64,7 +64,7 @@ final class SubmissionFactory {
 			FieldType::Select     => empty( $field['multiple'] ) ? self::text( $posted ) : self::choices( $posted ),
 			FieldType::DatePicker => Conditions::storedDate( self::text( $posted ) ),
 			FieldType::Calculated => '',
-			FieldType::Group      => Groups::storable( $field, $posted ),
+			FieldType::Group      => Groups::storable( $field, $posted, $uploads ),
 			FieldType::Repeater   => Repeaters::storable( $field, $posted ),
 			default               => self::text( $posted ),
 		};

@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * How many days a form's entries are kept: the form's own period, else the site's, with the filter having the last word.
+ * How many days a form's entries are kept: the form's own period, else the site's or 90 days, with the filter having the last word.
  */
 final class Period {
 
@@ -23,6 +23,8 @@ final class Period {
 	const OPTIONS = 'options';
 
 	const FOREVER = 0;
+
+	const SITE_DEFAULT = 90;
 
 	/**
 	 * Days to keep the entries of a form, where 0 keeps them forever.
@@ -43,7 +45,7 @@ final class Period {
 	}
 
 	public static function site(): int {
-		return self::parse( get_field( self::SITE_FIELD, self::OPTIONS ) ) ?? self::FOREVER;
+		return self::parse( get_field( self::SITE_FIELD, self::OPTIONS ) ) ?? self::SITE_DEFAULT;
 	}
 
 	/**

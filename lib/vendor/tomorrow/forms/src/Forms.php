@@ -2,6 +2,8 @@
 
 namespace Tomorrow\Forms;
 
+use Tomorrow\Forms\Acf\Startup;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -68,7 +70,8 @@ final class Forms {
 			$component::init();
 		}
 
-		add_action( 'acf/init', [ self::class, 'registerForms' ], 1 );
+		Startup::on( Startup::READY, [ self::class, 'registerForms' ], 1 );
+		Startup::catchUp();
 	}
 
 	public static function registerForms(): void {

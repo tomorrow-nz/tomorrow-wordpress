@@ -2,6 +2,7 @@
 
 namespace Tomorrow\Forms\Admin;
 
+use Tomorrow\Forms\Acf\Startup;
 use Tomorrow\Forms\FieldScope;
 use Tomorrow\Forms\FieldType;
 use Tomorrow\Forms\FormRepository;
@@ -26,7 +27,7 @@ final class FormSettings {
 	const SETTINGS_FILTER = 'af/form/settings_fields';
 
 	public static function init(): void {
-		add_action( 'acf/init', [ self::class, 'registerFields' ] );
+		Startup::on( Startup::READY, [ self::class, 'registerFields' ] );
 		add_action( 'save_post_' . self::POST_TYPE, [ self::class, 'addFormKey' ] );
 		add_filter( 'add_post_metadata', [ self::class, 'keepFormKey' ], 10, 3 );
 		add_filter( 'af/form/from_post', [ self::class, 'loadEmails' ], 10, 2 );

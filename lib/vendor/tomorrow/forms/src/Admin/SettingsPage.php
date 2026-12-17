@@ -2,6 +2,7 @@
 
 namespace Tomorrow\Forms\Admin;
 
+use Tomorrow\Forms\Acf\Startup;
 use Tomorrow\Forms\Forms;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -28,7 +29,7 @@ final class SettingsPage {
 	const INTEGRATIONS_TAB = 'field_af_settings_integrations_tab';
 
 	public static function init(): void {
-		add_action( 'acf/init', [ self::class, 'register' ] );
+		Startup::on( Startup::READY, [ self::class, 'register' ] );
 		add_action( 'acf/input/admin_enqueue_scripts', [ self::class, 'enqueue' ] );
 	}
 

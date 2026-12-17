@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.20.0 (2026-12-18)
+
+- Changed: Entries older than 90 days are now deleted, with the files uploaded with them, on a site whose "Delete entries after" setting is blank. Enter 0 there, or on a form's Entries tab, to keep entries forever
+- Fixed: An expired entry's upload was deleted while a link or an editor field elsewhere still pointed to the file
+- Fixed: A form that updates a user and saves a post left the user changed when the post could not be saved
+- Fixed: A required file waived through `acf/validate_value` still stopped a multi-page form at its page
+- Fixed: An answer shown only when a file in the same group is filled in was emptied when that file was uploaded with it
+- Fixed: Forms booted after ACF had already started, as when a theme calls `acf_init()` while loading, registered no field types, settings or forms
+
 ## 0.19.1 (2026-12-18)
 
 - Changed: A repeater with no maximum stops at 50 rows in the browser, as it already did when saved

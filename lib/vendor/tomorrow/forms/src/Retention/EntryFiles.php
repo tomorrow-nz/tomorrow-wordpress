@@ -97,7 +97,7 @@ final class EntryFiles {
 				...self::storedValues( 'termmeta', self::META_VALUE, $attachment_ids ),
 				...self::storedValues( 'options', self::OPTION_VALUE, $attachment_ids ),
 			];
-			$placed = array_filter( $attachment_ids, self::isInContent( ... ) );
+			$placed = array_filter( $attachment_ids, fn( int $attachment_id ): bool => self::isInContent( $attachment_id ) || self::isLinked( $attachment_id, $ignored_posts ) );
 		} catch ( RuntimeException ) {
 			// A lookup that failed proves nothing, so every file is kept.
 			return $attachment_ids;
@@ -112,8 +112,7 @@ final class EntryFiles {
 	private static function isInContent( int $attachment_id ): bool {
 		global $wpdb;
 
-		$file     = (string) get_post_meta( $attachment_id, self::FILE_META, true );
-		$patterns = array_filter( [ "wp-image-{$attachment_id}", '' === $file ? '' : preg_replace( '/\.[^.\/]+$/', '', $file ) ] );
+		$patterns = array_filter( [ "wp-image-{$attachment_id}", self::path( $attachment_id ) ] );
 		$likes    = implode( ' OR ', array_fill( 0, count( $patterns ), 'post_content LIKE %s' ) );
 
 		return (bool) self::found( $wpdb->prepare(
@@ -124,12 +123,50 @@ final class EntryFiles {
 		) );
 	}
 
+	/**
+	 * Whether any meta or option holds the file's path, as a link or an editor field stores its address.
+	 */
+	private static function isLinked( int $attachment_id, array $ignored_posts ): bool {
+		$path = self::path( $attachment_id );
+
+		if ( '' === $path ) {
+			return false;
+		}
+
+		return self::holds( 'postmeta', self::META_VALUE, $path, 'post_id', $ignored_posts )
+			|| self::holds( 'usermeta', self::META_VALUE, $path )
+			|| self::holds( 'termmeta', self::META_VALUE, $path )
+			|| self::holds( 'options', self::OPTION_VALUE, $path );
+	}
+
+	/**
+	 * The file's place in the uploads folder without its extension, which its resized copies share.
+	 */
+	private static function path( int $attachment_id ): string {
+		return (string) preg_replace( '/\.[^.\/]+$/', '', (string) get_post_meta( $attachment_id, self::FILE_META, true ) );
+	}
+
+	private static function holds( string $table, string $column, string $path, string $owner_column = '', array $ignored = [] ): bool {
+		global $wpdb;
+
+		$skip = self::skipping( $owner_column, $ignored );
+
+		return (bool) self::found( $wpdb->prepare(
+			"SELECT 1 FROM {$wpdb->$table} WHERE {$skip}{$column} LIKE %s LIMIT 1",
+			...[ ...$ignored, '%' . $wpdb->esc_like( $path ) . '%' ]
+		) );
+	}
+
+	private static function skipping( string $owner_column, array $ignored ): string {
+		return $ignored ? "{$owner_column} NOT IN (" . implode( ', ', array_fill( 0, count( $ignored ), '%d' ) ) . ') AND ' : '';
+	}
+
 	private static function storedValues( string $table, string $column, array $attachment_ids, string $owner_column = '', array $ignored = [] ): array {
 		global $wpdb;
 
 		$exact  = implode( ', ', array_fill( 0, count( $attachment_ids ), '%s' ) );
 		$listed = implode( ' OR ', array_fill( 0, 2 * count( $attachment_ids ), "{$column} LIKE %s" ) );
-		$skip   = $ignored ? "{$owner_column} NOT IN (" . implode( ', ', array_fill( 0, count( $ignored ), '%d' ) ) . ') AND ' : '';
+		$skip   = self::skipping( $owner_column, $ignored );
 		$quoted = array_map( fn( int $attachment_id ): string => '%' . $wpdb->esc_like( "\"{$attachment_id}\"" ) . '%', $attachment_ids );
 		$whole  = array_map( fn( int $attachment_id ): string => '%' . $wpdb->esc_like( "i:{$attachment_id};" ) . '%', $attachment_ids );
 

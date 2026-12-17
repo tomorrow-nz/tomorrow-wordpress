@@ -2,6 +2,7 @@
 
 namespace Tomorrow\Forms\Admin;
 
+use Tomorrow\Forms\Acf\Startup;
 use Tomorrow\Forms\Form;
 use Tomorrow\Forms\FormRepository;
 use WP_Query;
@@ -28,7 +29,7 @@ final class EntriesList {
 	const HALF = [ 'width' => '50' ];
 
 	public static function init(): void {
-		add_action( 'acf/init', [ self::class, 'registerFields' ] );
+		Startup::on( Startup::READY, [ self::class, 'registerFields' ] );
 
 		add_filter( 'manage_' . self::POST_TYPE . '_posts_columns', [ self::class, 'columns' ] );
 		add_action( 'manage_' . self::POST_TYPE . '_posts_custom_column', [ self::class, 'renderColumn' ], 10, 2 );

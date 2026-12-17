@@ -2,6 +2,7 @@
 
 namespace Tomorrow\Forms\Editing;
 
+use Tomorrow\Forms\Acf\Startup;
 use Tomorrow\Forms\Form;
 use Tomorrow\Forms\Forms;
 use Tomorrow\Forms\Submission;
@@ -37,7 +38,7 @@ final class Editing {
 		add_filter( 'tomorrow/forms/submission_array', [ Results::class, 'expose' ], 10, 2 );
 
 		add_filter( 'af/form/settings_fields', [ Fields::class, 'add' ] );
-		add_action( 'acf/include_field_types', [ self::class, 'registerPicker' ] );
+		Startup::on( Startup::FIELD_TYPES, [ self::class, 'registerPicker' ] );
 
 		Choices::init();
 	}

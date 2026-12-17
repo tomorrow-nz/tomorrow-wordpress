@@ -6,6 +6,7 @@ use Tomorrow\Forms\AcfWriter;
 use Tomorrow\Forms\Form;
 use Tomorrow\Forms\Hooks;
 use Tomorrow\Forms\Submission;
+use WeakMap;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -27,6 +28,10 @@ final class UserWriter {
 	const GENERATE = 'generate';
 
 	const NOTIFY = 'both';
+
+	private const NEVER_PUT_BACK = [ 'ID' => 0, 'user_pass' => '' ];
+
+	private static ?WeakMap $replaced = null;
 
 	public static function write( Form $form, array $args, Submission $submission ): void {
 		$legacy   = $form->toArray();
@@ -59,8 +64,10 @@ final class UserWriter {
 			return;
 		}
 
-		$user_id = self::save( $data, $target );
-		$user    = $user_id ? get_userdata( $user_id ) : null;
+		$skipped  = self::unsavedKeys( $settings, $submission );
+		$replaced = $target->exists() ? self::replacing( $data, CustomFields::held( $settings, Prefill::USER_PREFIX . $target->id, $submission, $skipped ) ) : null;
+		$user_id  = self::save( $data, $target );
+		$user     = $user_id ? get_userdata( $user_id ) : null;
 
 		if ( ! $user ) {
 			$submission->addError( __( 'The account could not be saved. Please try again.', 'tomorrow-forms' ) );
@@ -68,7 +75,10 @@ final class UserWriter {
 			return;
 		}
 
-		CustomFields::save( $settings, Prefill::USER_PREFIX . $user->ID, $submission, self::unsavedKeys( $settings, $submission ) );
+		self::$replaced             ??= new WeakMap();
+		self::$replaced[ $submission ] = $replaced;
+
+		CustomFields::save( $settings, Prefill::USER_PREFIX . $user->ID, $submission, $skipped );
 		Results::record( $submission, Results::USER, $user->ID );
 
 		Hooks::action( $target->creates() ? self::CREATED_HOOK : self::UPDATED_HOOK, $form, $user, $legacy, $args );
@@ -89,12 +99,14 @@ final class UserWriter {
 	}
 
 	/**
-	 * Remove the account a submission created when a later save failed, so the visitor can submit again.
+	 * When a later save failed, remove the account a submission created and give one it updated its details back.
 	 */
 	public static function discard( array $args, Submission $submission ): void {
 		$user_id = self::created( $args, $submission );
 
 		if ( ! $user_id ) {
+			self::putBack( $submission );
+
 			return;
 		}
 
@@ -119,6 +131,41 @@ final class UserWriter {
 		}
 
 		return Picker::text( $settings['username'] ?? null, $submission );
+	}
+
+	/**
+	 * What an update is about to replace on the account: its own details and the custom fields the form maps.
+	 */
+	private static function replacing( array $data, array $fields ): ?array {
+		$user = get_userdata( $data['ID'] );
+
+		if ( ! $user ) {
+			return null;
+		}
+
+		$details = [ 'ID' => $data['ID'] ];
+
+		foreach ( array_keys( array_diff_key( $data, self::NEVER_PUT_BACK ) ) as $name ) {
+			$details[ $name ] = 'role' === $name ? (string) ( $user->roles[0] ?? '' ) : (string) ( $user->$name ?? '' );
+		}
+
+		return [ $details, $fields ];
+	}
+
+	private static function putBack( Submission $submission ): void {
+		$replaced = self::$replaced[ $submission ] ?? null;
+
+		if ( ! $replaced ) {
+			return;
+		}
+
+		[ $details, $fields ] = $replaced;
+
+		self::save( $details, Target::fromArg( $details['ID'] ) );
+		CustomFields::write( Prefill::USER_PREFIX . $details['ID'], $fields );
+		Results::forget( $submission, Results::USER );
+
+		unset( self::$replaced[ $submission ] );
 	}
 
 	private static function created( array $args, Submission $submission ): int {
