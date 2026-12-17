@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cdf75d36adc05158ce5477850116d60e",
+    "content-hash": "f4afb518bf52dfc7bbd3a45065d6c89d",
     "packages": [
         {
             "name": "enshrined/svg-sanitize",
@@ -707,6 +707,57 @@
             ],
             "time": "2026-12-11T15:31:51+00:00",
             "published-time": "2026-12-11T15:46:57+00:00"
+        },
+        {
+            "name": "tomorrow/forms",
+            "version": "v0.18.5",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/tomorrow-nz/tomorrow-forms.git",
+                "reference": "e6855792a09466baa5ab44f170f1cce39ce623f2"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/tomorrow-nz/tomorrow-forms/zipball/e6855792a09466baa5ab44f170f1cce39ce623f2",
+                "reference": "e6855792a09466baa5ab44f170f1cce39ce623f2",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "brain/monkey": "^2.6",
+                "phpunit/phpunit": "^11.5",
+                "timber/timber": "^2.0"
+            },
+            "type": "wordpress-plugin",
+            "autoload": {
+                "psr-4": {
+                    "Tomorrow\\Forms\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Tomorrow Studio",
+                    "homepage": "https://tomorrowstudio.co.nz"
+                }
+            ],
+            "description": "Front-end forms for WordPress built from ACF field groups",
+            "keywords": [
+                "Forms",
+                "acf",
+                "wordpress"
+            ],
+            "support": {
+                "issues": "https://github.com/tomorrow-nz/tomorrow-forms/issues",
+                "source": "https://github.com/tomorrow-nz/tomorrow-forms/tree/v0.18.5"
+            },
+            "time": "2026-12-11T03:22:24+00:00",
+            "published-time": "2026-12-11T03:22:33+00:00"
         },
         {
             "name": "twig/twig",

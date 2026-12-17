@@ -730,6 +730,60 @@
             "install-path": "../timber/timber"
         },
         {
+            "name": "tomorrow/forms",
+            "version": "v0.18.5",
+            "version_normalized": "0.18.5.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/tomorrow-nz/tomorrow-forms.git",
+                "reference": "e6855792a09466baa5ab44f170f1cce39ce623f2"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/tomorrow-nz/tomorrow-forms/zipball/e6855792a09466baa5ab44f170f1cce39ce623f2",
+                "reference": "e6855792a09466baa5ab44f170f1cce39ce623f2",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "brain/monkey": "^2.6",
+                "phpunit/phpunit": "^11.5",
+                "timber/timber": "^2.0"
+            },
+            "time": "2026-12-11T03:22:24+00:00",
+            "published-time": "2026-12-11T03:22:33+00:00",
+            "type": "wordpress-plugin",
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "Tomorrow\\Forms\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Tomorrow Studio",
+                    "homepage": "https://tomorrowstudio.co.nz"
+                }
+            ],
+            "description": "Front-end forms for WordPress built from ACF field groups",
+            "keywords": [
+                "Forms",
+                "acf",
+                "wordpress"
+            ],
+            "support": {
+                "issues": "https://github.com/tomorrow-nz/tomorrow-forms/issues",
+                "source": "https://github.com/tomorrow-nz/tomorrow-forms/tree/v0.18.5"
+            },
+            "install-path": "../tomorrow/forms"
+        },
+        {
             "name": "twig/twig",
             "version": "v3.31.1",
             "version_normalized": "3.31.1.0",

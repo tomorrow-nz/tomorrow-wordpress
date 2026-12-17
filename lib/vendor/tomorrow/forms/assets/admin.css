@@ -1,0 +1,285 @@
+.af-merge-tags {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 6px;
+}
+
+.af-picker-format {
+    position: relative;
+    margin-top: 8px;
+}
+
+.af-picker-format > .af-merge-tags,
+.acf-field-text > .acf-input > .af-merge-tags {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    z-index: 1;
+    margin: 0;
+    transform: translateY(-50%);
+}
+
+.af-merge-tags:has(.af-merge-tags-menu:not([hidden])) {
+    z-index: 100;
+}
+
+.acf-field-text > .acf-input {
+    position: relative;
+}
+
+.af-picker-format:has(> .af-merge-tags) input[type="text"],
+.acf-field-text > .acf-input:has(> .af-merge-tags) input[type="text"] {
+    padding-right: 96px;
+}
+
+.af-merge-tags-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 100;
+    width: 280px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 4px;
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 6px;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 12%);
+}
+
+.af-merge-tags-item {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    justify-content: space-between;
+    width: 100%;
+    padding: 7px 10px;
+    color: #1d2327;
+    font-size: 13px;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.af-merge-tags-item:hover,
+.af-merge-tags-item:focus-visible {
+    color: #fff;
+    background: var(--wp-admin-theme-color, #2271b1);
+    outline: none;
+}
+
+.af-merge-tags-item[data-depth="1"] {
+    padding-left: 24px;
+}
+
+.af-merge-tags-item[data-depth="2"] {
+    padding-left: 38px;
+}
+
+.af-merge-tags-type {
+    flex-shrink: 0;
+    color: #787c82;
+    font-size: 11px;
+    text-transform: capitalize;
+}
+
+.af-merge-tags-item:hover .af-merge-tags-type,
+.af-merge-tags-item:focus-visible .af-merge-tags-type {
+    color: rgb(255 255 255 / 75%);
+}
+
+.acf-field[data-key="field_form_mailchimp"] > .acf-label label::before,
+.acf-field[data-key="field_af_mailchimp_api_key"] > .acf-label label::before,
+.acf-field[data-key="field_af_recaptcha"] > .acf-label label::before,
+.acf-field[data-key="field_form_integrations_recaptcha"] > .acf-label label::before {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin: -3px 6px 0 0;
+    vertical-align: middle;
+    background: center / contain no-repeat;
+    content: "";
+}
+
+.acf-field[data-key="field_form_mailchimp"] > .acf-label label::before,
+.acf-field[data-key="field_af_mailchimp_api_key"] > .acf-label label::before {
+    background-image: url("images/mailchimp.png");
+}
+
+.acf-field[data-key="field_af_recaptcha"] > .acf-label label::before,
+.acf-field[data-key="field_form_integrations_recaptcha"] > .acf-label label::before {
+    background-image: url("images/recaptcha.png");
+}
+
+.af-hint {
+    width: 16px;
+    height: 16px;
+    color: #8c8f94;
+    font-size: 16px;
+    vertical-align: text-bottom;
+    cursor: help;
+}
+
+.af-shortcode {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    max-width: 450px;
+}
+
+.af-shortcode code {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 10px;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    background: #f0f0f1;
+    color: #2c3338;
+    font-size: 13px;
+    user-select: all;
+}
+
+.acf-field[data-key="field_form_shortcode_message"] p {
+    margin-bottom: 0;
+}
+
+.af-form-key {
+    margin: 8px 0 0;
+}
+
+.acf-fields > .acf-field[data-key="field_form_editing_divider"] {
+    min-height: 0;
+    padding: 3px 0;
+    background: #f9f9f9;
+}
+
+.acf-field[data-key="field_form_editing_divider"] > * {
+    display: none;
+}
+
+.af-stats-periods {
+    display: inline-flex;
+    margin: 0 0 12px;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.af-stats-periods label {
+    position: relative;
+}
+
+.af-stats-periods input {
+    position: absolute;
+    opacity: 0;
+}
+
+.af-stats-periods span {
+    display: block;
+    padding: 4px 12px;
+    color: #2c3338;
+    cursor: pointer;
+}
+
+.af-stats-periods label + label span {
+    border-left: 1px solid #c3c4c7;
+}
+
+.af-stats-periods input:checked + span {
+    color: #fff;
+    background: var(--wp-admin-theme-color, #2271b1);
+}
+
+.af-stats-periods input:focus-visible + span {
+    outline: 2px solid var(--wp-admin-theme-color, #2271b1);
+    outline-offset: -4px;
+    box-shadow: inset 0 0 0 3px #fff;
+}
+
+.af-stats-panel {
+    display: none;
+}
+
+.af-stats:has(input[value="7"]:checked) .af-stats-panel[data-period="7"],
+.af-stats:has(input[value="30"]:checked) .af-stats-panel[data-period="30"],
+.af-stats:has(input[value="90"]:checked) .af-stats-panel[data-period="90"] {
+    display: block;
+}
+
+.af-stats-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    margin: 0 0 16px;
+}
+
+.af-stats-summary div {
+    padding: 10px 12px;
+    background: #f6f7f7;
+    border-radius: 4px;
+}
+
+.af-stats-summary dt {
+    color: #646970;
+    font-size: 12px;
+}
+
+.af-stats-summary dd {
+    margin: 2px 0 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.af-stats-table {
+    margin-bottom: 16px;
+}
+
+.af-stats-table caption {
+    padding: 0 0 6px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.af-stats-table tbody th {
+    font-weight: 400;
+}
+
+.af-stats-share {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.af-stats-track {
+    flex: 0 0 160px;
+    height: 8px;
+    overflow: hidden;
+    background: #f0f0f1;
+    border-radius: 2px;
+}
+
+.af-stats-bar {
+    display: block;
+    height: 100%;
+    background: var(--wp-admin-theme-color, #2271b1);
+}
+
+.af-field-group-table {
+    margin-bottom: 12px;
+}
+
+.af-field-group-heading th {
+    border-top: 1px solid #e1e1e1;
+    border-bottom: 1px solid #e1e1e1;
+    background: #f9f9f9;
+    font-weight: 600;
+}
+
+.af-field-group-table tbody tr:first-child th {
+    border-top: 0;
+}

@@ -1,0 +1,600 @@
+.af-form {
+	--af-field-padding: 16px;
+	--af-label-gap: 10px;
+	--af-error-color: #b32d2e;
+}
+
+.af-form [hidden],
+.af-form .acf-hidden {
+	display: none !important;
+}
+
+/* Fields stay in normal flow so margins between them collapse as themes built on ACF expect. Making .af-fields a flex or grid container switches the floats off. */
+:where(.af-form) .acf-fields::after {
+	clear: both;
+	content: "";
+	display: block;
+}
+
+:where(.af-form) .acf-field {
+	clear: both;
+}
+
+:where(.af-form) .acf-field[data-width] {
+	clear: none;
+	float: left;
+}
+
+:where(.af-form) .acf-field.-c0 {
+	clear: both;
+}
+
+:where(.af-fields > *) {
+	box-sizing: border-box;
+	min-width: 0;
+}
+
+/* Spacing themes built on ACF already adjust, kept at ACF's specificity. */
+:where(.af-form) .acf-field,
+:where(.af-form) .acf-field .acf-label,
+:where(.af-form) .acf-field .acf-input {
+	box-sizing: border-box;
+	position: relative;
+}
+
+:where(.af-form) .acf-fields > .acf-field {
+	margin: 0;
+	padding: var(--af-field-padding);
+}
+
+:where(.af-form) .acf-field .acf-label {
+	margin: 0 0 var(--af-label-gap);
+}
+
+:where(.af-form) .acf-field .acf-label label {
+	display: block;
+	font-weight: 500;
+	margin: 0 0 3px;
+	padding: 0;
+}
+
+:where(.af-form) .acf-field input:where([type="text"], [type="email"], [type="url"], [type="password"], [type="number"], [type="date"], [type="tel"], [type="search"]),
+:where(.af-form) .acf-field textarea,
+:where(.af-form) .acf-field select {
+	box-sizing: border-box;
+	line-height: 1.4;
+	margin: 0;
+	width: 100%;
+}
+
+:where(.af-form) .acf-field textarea {
+	resize: vertical;
+}
+
+:where(.af-form) .af-submit {
+	clear: both;
+	padding: 15px 12px;
+}
+
+:where(.af-form) .af-turnstile {
+	clear: both;
+	padding: 0 12px;
+}
+
+:where(.af-form) .hide-label .af-label {
+	display: none;
+}
+
+:where(.af-field-instructions) {
+	margin: 0;
+}
+
+:where(.af-field-instructions.-placement-field) {
+	margin-top: 5px;
+}
+
+/* Label beside the field */
+:where(.af-form) .acf-fields.-left > .acf-field {
+	display: grid;
+	grid-template-columns: 20% minmax(0, 1fr);
+}
+
+:where(.af-form) .acf-fields.-left > .acf-field > .acf-label {
+	margin: 0;
+	padding-right: 12px;
+}
+
+:where(.af-form) .acf-fields.-left > .acf-field > :not(.acf-label) {
+	grid-column: 2;
+}
+
+@media (max-width: 640px) {
+	:where(.af-form) .acf-fields.-left > .acf-field {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	:where(.af-form) .acf-fields.-left > .acf-field > .acf-label {
+		margin-bottom: var(--af-label-gap);
+	}
+
+	:where(.af-form) .acf-fields.-left > .acf-field > :not(.acf-label) {
+		grid-column: 1;
+	}
+}
+
+/* Checkbox, radio and button group options */
+:where(.af-form) ul.acf-radio-list,
+:where(.af-form) ul.acf-checkbox-list {
+	border: 1px solid transparent;
+	list-style: none;
+	margin: 0;
+	padding: 1px;
+	position: relative;
+}
+
+/* ACF's option sizing, kept because themes styled on it measure from these. */
+:where(.af-form) ul.acf-radio-list li,
+:where(.af-form) ul.acf-checkbox-list li {
+	font-size: 13px;
+	line-height: 22px;
+	margin: 0;
+	overflow-wrap: break-word;
+	position: relative;
+}
+
+:where(.af-form) ul.acf-radio-list li label,
+:where(.af-form) ul.acf-checkbox-list li label {
+	display: inline;
+}
+
+:where(.af-form) ul.acf-radio-list li input[type="radio"],
+:where(.af-form) ul.acf-checkbox-list li input[type="checkbox"] {
+	margin: -1px 4px 0 0;
+	vertical-align: middle;
+}
+
+:where(.af-form) .acf-hl {
+	display: flex;
+	flex-wrap: wrap;
+}
+
+:where(.af-form) ul.acf-radio-list.acf-hl li,
+:where(.af-form) ul.acf-checkbox-list.acf-hl li {
+	margin-right: 20px;
+}
+
+:where(.af-button-group) {
+	display: inline-flex;
+}
+
+:where(.af-button-group.-vertical) {
+	flex-direction: column;
+}
+
+:where(.af-button-group .af-choice) {
+	border: 1px solid;
+	cursor: pointer;
+	flex: 1;
+	margin: 0 0 0 -1px;
+	padding: 5px 10px;
+	text-align: center;
+	white-space: nowrap;
+}
+
+:where(.af-button-group .af-choice.selected) {
+	background: color-mix(in srgb, currentColor 15%, transparent);
+	font-weight: 600;
+}
+
+:where(.af-button-group .af-choice:has(:focus-visible)) {
+	outline: 2px solid;
+	outline-offset: 2px;
+}
+
+:where(.af-button-group input) {
+	block-size: 1px;
+	clip-path: inset(50%);
+	inline-size: 1px;
+	overflow: hidden;
+	position: absolute;
+}
+
+/* Prepended and appended text */
+:where(.af-input:has(> .af-input-prepend, > .af-input-append)) {
+	align-items: stretch;
+	display: flex;
+}
+
+:where(.af-input-wrap) {
+	flex: 1;
+	min-width: 0;
+}
+
+:where(.af-input-prepend, .af-input-append) {
+	align-items: center;
+	border: 1px solid;
+	display: flex;
+	padding: 4px 8px;
+}
+
+/* Validation and submission messages */
+:where(.af-form) .acf-required {
+	color: var(--af-error-color);
+}
+
+:where(.af-field-error) {
+	color: var(--af-error-color);
+	font-size: 0.875em;
+	margin: 6px 0 0;
+}
+
+:where(.af-field.af-field-invalid) :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), textarea, select) {
+	border-color: var(--af-error-color);
+}
+
+:where(.af-messages:has(.af-form-error)) {
+	margin-bottom: 16px;
+}
+
+:where(.af-messages:focus) {
+	outline: none;
+}
+
+/* White on the error colour, as ACF's own notice is, so a theme that only restyles the background stays readable. */
+:where(.af-form-error) {
+	background: var(--af-error-color);
+	border-radius: 4px;
+	color: #fff;
+	margin: 0 0 8px;
+	padding: 10px 14px;
+}
+
+:where(.af-error-summary) :where(p, ul) {
+	margin: 0;
+}
+
+:where(.af-error-summary) :where(ul) {
+	list-style: disc;
+	padding: 4px 0 0 20px;
+}
+
+:where(.af-error-summary) :where(a) {
+	color: inherit;
+	text-decoration: underline;
+}
+
+:where(.af-error-count) {
+	clip-path: inset(50%);
+	height: 1px;
+	margin: 0;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+	width: 1px;
+}
+
+/* Restored draft */
+:where(.af-draft-notice:not(:empty)) {
+	align-items: center;
+	border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+	border-radius: 4px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	justify-content: space-between;
+	margin: 0 0 16px;
+	padding: 10px 14px;
+}
+
+:where(.af-draft-notice) :where(p) {
+	margin: 0;
+}
+
+:where(.af-toast) {
+	animation: af-toast-in 0.2s ease-out;
+	background: CanvasText;
+	border-radius: 6px;
+	bottom: 24px;
+	box-shadow: 0 6px 24px rgb(0 0 0 / 20%);
+	color: Canvas;
+	cursor: pointer;
+	font-size: 14px;
+	left: 50%;
+	max-width: calc(100vw - 32px);
+	padding: 10px 16px;
+	position: fixed;
+	translate: -50% 0;
+	z-index: 1000;
+}
+
+@keyframes af-toast-in {
+	from {
+		opacity: 0;
+		translate: -50% 8px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:where(.af-toast) {
+		animation: none;
+	}
+}
+
+:where(.af-form.af-submitting) :where(.af-submit-button) {
+	cursor: progress;
+	opacity: 0.6;
+}
+
+:where(.af-calculating) {
+	opacity: 0.6;
+}
+
+/* Repeater rows */
+:where(.af-form) .af-row {
+	align-items: flex-start;
+	display: flex;
+	gap: 4px;
+}
+
+:where(.af-form) .af-row {
+	transition: box-shadow 0.18s, scale 0.18s;
+}
+
+:where(.af-form) .af-row-dragging {
+	box-shadow: 0 8px 24px color-mix(in srgb, currentColor 18%, transparent);
+	position: relative;
+	scale: 1.01;
+	user-select: none;
+	z-index: 1;
+}
+
+:where(.af-form) .af-row-fields {
+	flex: 1;
+	min-width: 0;
+}
+
+:where(.af-form) .af-row-fields::after {
+	clear: both;
+	content: "";
+	display: block;
+}
+
+:where(.af-form) :where(.af-row-handle, .af-row-remove, .af-row-add) {
+	appearance: none;
+	background: none;
+	border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+	border-radius: 4px;
+	color: inherit;
+	cursor: pointer;
+	font: inherit;
+	line-height: 1;
+}
+
+:where(.af-form) :where(.af-row-handle, .af-row-remove) {
+	flex-shrink: 0;
+	height: 28px;
+	margin-top: calc(var(--af-field-padding, 16px) + 1.4em + var(--af-label-gap, 10px));
+	padding: 0;
+	width: 28px;
+}
+
+:where(.af-form) .af-row-handle {
+	border-color: transparent;
+	cursor: grab;
+	touch-action: none;
+}
+
+:where(.af-form) .af-row-dragging .af-row-handle {
+	cursor: grabbing;
+}
+
+:where(.af-form) .af-row-grip {
+	background: radial-gradient(circle, currentColor 1.25px, transparent 1.75px) 0 0 / 5px 5px;
+	display: inline-block;
+	height: 15px;
+	opacity: 0.5;
+	vertical-align: middle;
+	width: 10px;
+}
+
+:where(.af-form) .af-row-remove {
+	font-size: 18px;
+}
+
+:where(.af-form) .af-row-add {
+	margin-top: 4px;
+	padding: 8px 14px;
+}
+
+:where(.af-form) .af-row-add::before {
+	content: "+ ";
+}
+
+:where(.af-form) :where(.af-row-handle, .af-row-remove, .af-row-add):where(:hover, :focus-visible):not(:disabled) {
+	border-color: currentColor;
+}
+
+:where(.af-form) .af-row-remove:where(:hover, :focus-visible):not(:disabled) {
+	color: var(--af-error-color);
+}
+
+:where(.af-form) :where(.af-row-handle, .af-row-remove, .af-row-add):disabled {
+	cursor: default;
+	opacity: 0.35;
+}
+
+/* Multi-page steps */
+:where(.af-page-wrap) {
+	clear: both;
+	display: flex;
+	gap: 4px 24px;
+	flex-wrap: wrap;
+	padding: var(--af-field-padding);
+}
+
+/* Shaped as Advanced Forms shaped them, so a theme that restyled its steps (background, width, margin) still clears ours. */
+:where(.af-page-button) {
+	appearance: none;
+	background: none;
+	border: 0;
+	color: inherit;
+	cursor: pointer;
+	flex: 1;
+	font: inherit;
+	padding: 4px 0;
+	text-align: left;
+}
+
+:where(.af-page-button:disabled) {
+	cursor: default;
+}
+
+:where(.af-page-button:disabled .title) {
+	opacity: 0.5;
+}
+
+:where(.af-page-button.current) {
+	font-weight: 600;
+}
+
+:where(.af-page-button .index) {
+	background: color-mix(in srgb, currentColor 12%, transparent);
+	border-radius: 999px;
+	display: inline-block;
+	font-size: 0.75em;
+	line-height: 1.75em;
+	margin-right: 8px;
+	text-align: center;
+	vertical-align: middle;
+	width: 1.75em;
+}
+
+:where(.af-page-button.current .index) {
+	background: color-mix(in srgb, currentColor 25%, transparent);
+}
+
+:where(.af-page-button .title) {
+	vertical-align: middle;
+}
+
+:where(.af-previous-button, .af-next-button) {
+	margin-right: 10px;
+}
+
+/* Date picker */
+:where(.af-date-picker) {
+	position: relative;
+}
+
+:where(.af-date-text) {
+	cursor: pointer;
+}
+
+:where(.af-calendar) {
+	background: Canvas;
+	border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+	border-radius: 6px;
+	box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+	color: CanvasText;
+	color-scheme: light;
+	font-size: 14px;
+	inset: calc(100% + 4px) auto auto 0;
+	line-height: 1.4;
+	padding: 12px;
+	position: absolute;
+	width: 280px;
+	z-index: 20;
+}
+
+:where(.af-calendar-header) {
+	align-items: center;
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 8px;
+}
+
+:where(.af-calendar-title) {
+	font-weight: 600;
+}
+
+:where(.af-calendar-grid) {
+	display: grid;
+	gap: 2px;
+	grid-template-columns: repeat(7, 1fr);
+}
+
+:where(.af-calendar-weekday) {
+	font-size: 12px;
+	opacity: 0.6;
+	padding: 4px 0;
+	text-align: center;
+}
+
+:where(.af-calendar button) {
+	appearance: none;
+	background: none;
+	border: 0;
+	border-radius: 4px;
+	color: inherit;
+	cursor: pointer;
+	font: inherit;
+	height: auto;
+	margin: 0;
+	min-width: 0;
+	padding: 0;
+	width: auto;
+}
+
+:where(.af-calendar-previous, .af-calendar-next) {
+	height: 32px;
+	width: 32px;
+}
+
+:where(.af-calendar-previous, .af-calendar-next)::before {
+	border: solid currentColor;
+	border-width: 0 0 1.5px 1.5px;
+	content: "";
+	display: inline-block;
+	height: 7px;
+	rotate: 45deg;
+	translate: 2px 0;
+	width: 7px;
+}
+
+:where(.af-calendar-next)::before {
+	rotate: -135deg;
+	translate: -2px 0;
+}
+
+:where(.af-calendar-day) {
+	aspect-ratio: 1;
+	text-align: center;
+}
+
+:where(.af-calendar button:hover) {
+	background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+:where(.af-calendar button:focus-visible) {
+	outline: 2px solid currentColor;
+	outline-offset: 1px;
+}
+
+:where(.af-calendar-day[aria-current="date"]) {
+	box-shadow: inset 0 0 0 1px currentColor;
+}
+
+:where(.af-calendar-day[aria-pressed="true"]) {
+	background: CanvasText;
+	color: Canvas;
+}
+
+:where(.af-calendar-footer) {
+	margin-top: 8px;
+	text-align: right;
+}
+
+:where(.af-calendar-clear) {
+	opacity: 0.7;
+	padding: 4px 8px;
+}
