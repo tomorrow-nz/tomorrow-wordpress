@@ -182,7 +182,7 @@ Not covered by those checks, so say so or do them: the admin screens, a real for
 
 ## 7. Before switching on Tomorrow Forms
 
-"Use Tomorrow Forms" (feature key `forms`, Settings › General) runs the site's forms from the Tomorrow Forms package the plugin carries. It is never automatic: it stays off until someone switches it on for that site. It is in 0.4.0 and later, and no site should have it on until an audit of the forms code has passed: ask before switching it on anywhere.
+"Use Tomorrow Forms" (feature key `forms`, Settings › General) runs the site's forms from the forms code in this plugin (`forms/`). There is no separate Tomorrow Forms plugin or package any more. It is never automatic: it stays off until someone switches it on for that site. It is in 0.4.0 and later, and no site should have it on until an audit of the forms code has passed: ask before switching it on anywhere.
 
 Switched on, it deactivates `advanced-forms-pro`, `advanced-forms` and the standalone `tomorrow-forms` plugin on the next page load. Switching it off again does not reactivate them. It needs ACF Pro 6.8 or later.
 
@@ -192,13 +192,13 @@ Switched on, it deactivates `advanced-forms-pro`, `advanced-forms` and the stand
 wp plugin is-active gravityforms && echo "Gravity Forms site: leave the forms switch off"
 ```
 
-**Switching it on deletes old entries.** With the forms on, entries older than 90 days are deleted every day with their uploads, including the ones Advanced Forms saved. The limit is under Forms › Settings › Privacy (0 keeps them forever), but that screen only exists once the forms are on, and the first clean-up can run before anyone reaches it. So before the switch: ask how long this site's entries must be kept, export the database, and count what would go (`wp post list --post_type=af_entry --post_status=any --date_query='{"before":"90 days ago"}' --format=count`). If old entries must stay, do not switch it on until the limit can be set first.
+**Switching it on deletes old entries.** With the forms on, entries older than 90 days are deleted every day with their uploads, including the ones Advanced Forms saved. The limit is under Forms › Settings › Privacy (0 keeps them forever), but that screen only exists once the forms are on. The first clean-up runs a day after the switch goes on, so set the limit the same day. Before the switch: ask how long this site's entries must be kept, export the database, and count what would go (`wp post list --post_type=af_entry --post_status=any --date_query='{"before":"90 days ago"}' --format=count`). If old entries must stay, set the limit to what was agreed straight after switching on and confirm it saved.
 
-**Check the theme for a namespace clash first.** The package's classes are `Tomorrow\Forms\*`, and some themes keep their own classes in `inc/Forms/` under the same namespace. The plugin's forms start before the theme loads, so where a class name matches, the theme's `new Forms\Emails` silently gets the plugin's class and the theme's hooks never register. Nothing errors.
+**Check the theme for a namespace clash first.** The forms' classes are `Tomorrow\Forms\*`, and some themes keep their own classes in `inc/Forms/` under the same namespace. With the switch off the theme's classes are its own. With it on, a theme class that has taken a name the forms use makes them stand down: Advanced Forms stays active and a notice names the class, so the switch does nothing until that class moves.
 
 ```sh
 theme=<site>/wp-content/themes/<theme>
-package=lib/vendor/tomorrow/forms/src
+package=forms/src
 
 grep -rHoE '^namespace Tomorrow\\Forms(\\[A-Za-z\\]+)?;' --include='*.php' --exclude-dir=vendor --exclude-dir=node_modules "$theme" | while IFS=: read -r file namespace; do
   sub=$(printf '%s' "$namespace" | sed -E 's/^namespace Tomorrow\\Forms\\?//; s/;$//; s/\\/\//g')
@@ -207,14 +207,14 @@ done
 ```
 
 - `clash`: move that class to another namespace of the theme's own, and update its `use` lines and references, before the switch goes on for that site.
-- `shares the namespace`: works today, and breaks the day the package adds a class of that name. Move it in the same pass.
+- `shares the namespace`: works today, and breaks the day the forms add a class of that name. Move it in the same pass.
 - No output: the theme is clear.
 
-The fix belongs in the theme, as part of the per-theme work that extracts its bootstrapper logic and updates namespaces anyway. Decided (Dec 2026): no guard in the plugin and no renaming of the package.
+The fix belongs in the theme, as part of the per-theme work that extracts its bootstrapper logic and updates namespaces anyway. Decided (Dec 2026): no renaming of the forms' namespace.
 
-**Check the theme for code written against Advanced Forms' internals.** Tomorrow Forms is meant to emulate Advanced Forms, so a theme that worked on Advanced Forms and breaks on Tomorrow Forms has found a Tomorrow Forms bug. These get fixed in `tomorrow-nz/tomorrow-forms`, not in themes (decided 17 Dec 2026). Do not rewrite theme code to suit it.
+**Check the theme for code written against Advanced Forms' internals.** Tomorrow Forms is meant to emulate Advanced Forms, so a theme that worked on Advanced Forms and breaks on Tomorrow Forms has found a Tomorrow Forms bug. These get fixed in this plugin's `forms/`, not in themes (decided 17 Dec 2026). Do not rewrite theme code to suit it.
 
-The `[advanced_form]` shortcode, the `af/…` hooks, the `af_*` functions, `AF()->submission`, forms registered in code, existing entries and settings, and reCAPTCHA keys carry over. Since the forms package in 0.4.0, so do the things themes reach into: `$_POST['af_form']`, the `af_submission` AJAX action, ACF's notice markup, and a `window.acf` shim (`addAction`, `add_action`, `addFilter`, field errors, `af/form/page_changed`) that loads jQuery.
+The `[advanced_form]` shortcode, the `af/…` hooks, the `af_*` functions, `AF()->submission`, forms registered in code, existing entries and settings, and reCAPTCHA keys carry over. Since 0.4.0, so do the things themes reach into: `$_POST['af_form']`, the `af_submission` AJAX action, ACF's notice markup, and a `window.acf` shim (`addAction`, `add_action`, `addFilter`, field errors, `af/form/page_changed`) that loads jQuery.
 
 Still not emulated, and each fails without a PHP error:
 
@@ -230,11 +230,11 @@ grep -rnE "date_picker_args|datepicker\(|acfL10n|acf\.validation" \
 | `acfL10n` | ACF's translated strings object does not exist on the front end |
 | `acf.validation` | ACF's validation internals are not there; only the events and field error methods are |
 
-A match means: leave the switch off for that site and report it against `tomorrow-nz/tomorrow-forms`; leave the theme alone.
+A match means: leave the switch off for that site and report it against this repository; leave the theme alone.
 
 Search the whole theme, not only `inc/` and `src/`: older themes keep this code in `includes/`. A match in a script that only loads in wp-admin (a custom ACF field's JS) is fine: ACF is there.
 
-Whatever the grep says, smoke-test every form on the local site with the switch on: submit each one complete and incomplete, including multi-step forms, file uploads and anything submitted by the theme's own JS. Anything that worked on Advanced Forms and does not now is a bug to report against `tomorrow-nz/tomorrow-forms`, with the theme file and line that relies on it.
+Whatever the grep says, smoke-test every form on the local site with the switch on: submit each one complete and incomplete, including multi-step forms, file uploads and anything submitted by the theme's own JS. Anything that worked on Advanced Forms and does not now is a bug to report against this repository, with the theme file and line that relies on it.
 
 ## Rolling back
 
