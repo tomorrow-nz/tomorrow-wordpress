@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 (2026-12-18)
+
+- Added: Two choices under Send email through SMTP2GO, both carried over from the SMTP2GO plugin. One sends every email from the From address in the settings, keeping the name it was sent under and pointing replies at the address it named. The other hands each email over without waiting for SMTP2GO to check it
+- Added: A notice across the admin area when SMTP2GO turns the site's API key down, or the key is not allowed to send
+- Added: A warning on Settings › Email when the server already sends its email through a mail relay, which sending through SMTP2GO overrules for the site
+- Changed: An email that could not reach SMTP2GO is tried once more before it fails
+
 ## 0.4.0 (2026-12-18)
 
 - Added: Use Tomorrow Forms, a switch on Settings › General that runs the site's forms from this plugin in place of Advanced Forms and deactivates that plugin. Forms, entries, settings and theme code carry over, and switching it off brings Advanced Forms back
