@@ -42,8 +42,10 @@ class RunFormsTest extends TestCase {
 	}
 
 	public function test_the_old_forms_plugin_goes_though_its_classes_are_already_loaded(): void {
-		require dirname( __DIR__ ) . '/fixtures/standalone/src/Autoloader.php';
-		require dirname( __DIR__ ) . '/fixtures/standalone/src/Restrictions.php';
+		define( 'WP_PLUGIN_DIR', dirname( __DIR__ ) . '/fixtures/plugins' );
+
+		require WP_PLUGIN_DIR . '/tomorrow-forms/src/Autoloader.php';
+		require WP_PLUGIN_DIR . '/tomorrow-forms/src/Restrictions.php';
 
 		$this->assertSame( [ 'tomorrow-forms/tomorrow-forms.php' ], $this->deactivated( [ 'tomorrow-forms/tomorrow-forms.php' ] ) );
 	}

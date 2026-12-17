@@ -30,6 +30,8 @@ final class FormsLibrary {
 
 	private const OWN_PLUGIN = 'Tomorrow\Forms\Autoloader';
 
+	private const OLD_FOLDER = 'tomorrow-forms';
+
 	private const ANONYMOUS = "\0";
 
 	private const ACF_NEEDED = '6.8';
@@ -165,14 +167,22 @@ final class FormsLibrary {
 	}
 
 	private static function isIn( string $folder, string $file ): bool {
-		return '' !== $folder && '' !== $file && str_starts_with( (string) realpath( $file ), realpath( $folder ) . DIRECTORY_SEPARATOR );
+		$root = '' === $folder ? false : realpath( $folder );
+
+		return false !== $root && '' !== $file && str_starts_with( (string) realpath( $file ), $root . DIRECTORY_SEPARATOR );
 	}
 
 	/**
-	 * Where the forms' own plugin keeps its classes on a site that still has it active, until the switch deactivates it.
+	 * The folder of the forms' own plugin on a site that still has it active, until the switch deactivates it. A theme's class of the same name is not it.
 	 */
 	private static function oldPlugin(): string {
-		return class_exists( self::OWN_PLUGIN, false ) ? dirname( (string) new ReflectionClass( self::OWN_PLUGIN )->getFileName() ) : '';
+		if ( ! class_exists( self::OWN_PLUGIN, false ) || ! defined( 'WP_PLUGIN_DIR' ) ) {
+			return '';
+		}
+
+		$folder = WP_PLUGIN_DIR . '/' . self::OLD_FOLDER;
+
+		return self::isIn( $folder, (string) new ReflectionClass( self::OWN_PLUGIN )->getFileName() ) ? $folder : '';
 	}
 
 	/**
@@ -206,6 +216,6 @@ final class FormsLibrary {
 	}
 
 	private static function isRunningElsewhere(): bool {
-		return class_exists( self::ADVANCED_FORMS, false ) || class_exists( self::OWN_PLUGIN, false );
+		return class_exists( self::ADVANCED_FORMS, false ) || '' !== self::oldPlugin();
 	}
 }

@@ -6,6 +6,7 @@ use Brain\Monkey\Functions;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use ReflectionClass;
 use stdClass;
+use Tomorrow\Forms\Autoloader as ThemeAutoloader;
 use Tomorrow\Forms\Emails;
 use Tomorrow\Forms\Forms;
 use Tomorrow\Forms\Retention\Retention;
@@ -107,10 +108,28 @@ class FormsLibraryTest extends TestCase {
 	}
 
 	public function test_the_old_forms_plugin_is_no_clash_as_the_switch_deactivates_it(): void {
-		require dirname( __DIR__ ) . '/fixtures/standalone/src/Autoloader.php';
-		require dirname( __DIR__ ) . '/fixtures/standalone/src/Restrictions.php';
+		$this->oldPlugin();
 
 		$this->assertSame( '', FormsLibrary::clash() );
+	}
+
+	public function test_a_themes_own_autoloader_class_does_not_pass_its_folder_off_as_the_old_plugin(): void {
+		define( 'WP_PLUGIN_DIR', dirname( __DIR__ ) . '/fixtures/plugins' );
+		spl_autoload_register( Autoloader::loader( 'Tomorrow\\', dirname( __DIR__ ) . '/fixtures/theme/inc' ), true, true );
+		class_exists( ThemeAutoloader::class );
+		class_exists( Emails::class );
+
+		$this->assertSame( Emails::class, FormsLibrary::clash() );
+	}
+
+	public function test_a_themes_own_autoloader_class_does_not_keep_the_forms_from_starting(): void {
+		define( 'WP_PLUGIN_DIR', dirname( __DIR__ ) . '/fixtures/plugins' );
+		spl_autoload_register( Autoloader::loader( 'Tomorrow\\', dirname( __DIR__ ) . '/fixtures/theme/inc' ), true, true );
+		class_exists( ThemeAutoloader::class );
+
+		$this->started();
+
+		$this->assertTrue( FormsLibrary::isStarted() );
 	}
 
 	public function test_a_class_built_in_passing_on_one_of_the_themes_own_is_no_clash(): void {
@@ -149,7 +168,7 @@ class FormsLibraryTest extends TestCase {
 	}
 
 	public function test_the_forms_wait_while_their_own_plugin_is_still_running(): void {
-		class_alias( stdClass::class, 'Tomorrow\Forms\Autoloader' );
+		$this->oldPlugin();
 
 		$this->started();
 
@@ -208,6 +227,13 @@ class FormsLibraryTest extends TestCase {
 
 		$library->switchedOff( 'blogname', 'Old', '' );
 		$library->switchedOff( Features::find( self::KEY )->option(), '0', '1' );
+	}
+
+	private function oldPlugin(): void {
+		define( 'WP_PLUGIN_DIR', dirname( __DIR__ ) . '/fixtures/plugins' );
+
+		require WP_PLUGIN_DIR . '/tomorrow-forms/src/Autoloader.php';
+		require WP_PLUGIN_DIR . '/tomorrow-forms/src/Restrictions.php';
 	}
 
 	private function acfPro( string $version ): void {
