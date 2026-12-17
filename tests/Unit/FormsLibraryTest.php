@@ -9,6 +9,7 @@ use stdClass;
 use Tomorrow\Forms\Emails;
 use Tomorrow\Forms\Forms;
 use Tomorrow\Forms\Retention\Retention;
+use Tomorrow\Forms\Signup;
 use Tomorrow\Forms\Submission;
 use Tomorrow\WordPress\Autoloader;
 use Tomorrow\WordPress\Features;
@@ -102,6 +103,26 @@ class FormsLibraryTest extends TestCase {
 		$this->started();
 
 		$this->assertFalse( FormsLibrary::isStarted() );
+		$this->assertSame( Emails::class, FormsLibrary::clash() );
+	}
+
+	public function test_the_old_forms_plugin_is_no_clash_as_the_switch_deactivates_it(): void {
+		require dirname( __DIR__ ) . '/fixtures/standalone/src/Autoloader.php';
+		require dirname( __DIR__ ) . '/fixtures/standalone/src/Restrictions.php';
+
+		$this->assertSame( '', FormsLibrary::clash() );
+	}
+
+	public function test_a_class_built_in_passing_on_one_of_the_themes_own_is_no_clash(): void {
+		spl_autoload_register( Autoloader::loader( 'Tomorrow\\', dirname( __DIR__ ) . '/fixtures/theme/inc' ), true, true );
+		new class() extends Signup {};
+
+		$this->assertSame( '', FormsLibrary::clash() );
+	}
+
+	public function test_another_class_given_a_name_of_the_forms_clashes(): void {
+		class_alias( stdClass::class, Emails::class );
+
 		$this->assertSame( Emails::class, FormsLibrary::clash() );
 	}
 

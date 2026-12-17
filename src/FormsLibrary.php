@@ -3,6 +3,9 @@
 namespace Tomorrow\WordPress;
 
 use Closure;
+use FilesystemIterator;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use ReflectionClass;
 use Tomorrow\Forms\Forms;
 use Tomorrow\Forms\Retention\Retention;
@@ -27,11 +30,15 @@ final class FormsLibrary {
 
 	private const OWN_PLUGIN = 'Tomorrow\Forms\Autoloader';
 
+	private const ANONYMOUS = "\0";
+
 	private const ACF_NEEDED = '6.8';
 
 	private static ?Closure $loader = null;
 
 	private static bool $started = false;
+
+	private static ?array $names = null;
 
 	/**
 	 * Give the theme the functions of forms switched on in the settings before it loads, as Advanced Forms did.
@@ -67,8 +74,9 @@ final class FormsLibrary {
 	 */
 	public static function clash(): string {
 		$declared = array_merge( get_declared_classes(), get_declared_interfaces(), get_declared_traits() );
+		$taken    = array_find( $declared, self::isTaken( ... ) );
 
-		return array_find( $declared, self::isTaken( ... ) ) ?? '';
+		return null === $taken ? '' : self::names()[ strtolower( $taken ) ];
 	}
 
 	public static function start(): void {
@@ -143,14 +151,54 @@ final class FormsLibrary {
 		return Autoloader::loader( self::PREFIX, Plugin::path( self::SOURCE ) );
 	}
 
+	/**
+	 * PHP lists a class made with class_alias() in lowercase, and an anonymous one with a null byte in its name.
+	 */
 	private static function isTaken( string $class ): bool {
-		if ( ! str_starts_with( $class, self::PREFIX ) ) {
+		if ( 0 !== stripos( $class, self::PREFIX ) || str_contains( $class, self::ANONYMOUS ) || ! isset( self::names()[ strtolower( $class ) ] ) ) {
 			return false;
 		}
 
-		$bundled = realpath( Plugin::path( self::SOURCE . '/' . strtr( substr( $class, strlen( self::PREFIX ) ), '\\', '/' ) . '.php' ) );
+		$file = (string) new ReflectionClass( $class )->getFileName();
 
-		return false !== $bundled && realpath( (string) new ReflectionClass( $class )->getFileName() ) !== $bundled;
+		return ! self::isIn( Plugin::path( self::SOURCE ), $file ) && ! self::isIn( self::oldPlugin(), $file );
+	}
+
+	private static function isIn( string $folder, string $file ): bool {
+		return '' !== $folder && '' !== $file && str_starts_with( (string) realpath( $file ), realpath( $folder ) . DIRECTORY_SEPARATOR );
+	}
+
+	/**
+	 * Where the forms' own plugin keeps its classes on a site that still has it active, until the switch deactivates it.
+	 */
+	private static function oldPlugin(): string {
+		return class_exists( self::OWN_PLUGIN, false ) ? dirname( (string) new ReflectionClass( self::OWN_PLUGIN )->getFileName() ) : '';
+	}
+
+	/**
+	 * @return array<string, string> The forms' class names by their lowercase.
+	 */
+	private static function names(): array {
+		if ( null !== self::$names ) {
+			return self::$names;
+		}
+
+		$source      = Plugin::path( self::SOURCE );
+		$files       = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $source, FilesystemIterator::SKIP_DOTS ) );
+		self::$names = [];
+
+		foreach ( $files as $file ) {
+			$relative = substr( $file->getPathname(), strlen( $source ) + 1 );
+
+			if ( 'php' !== $file->getExtension() || in_array( $relative, self::FUNCTIONS, true ) ) {
+				continue;
+			}
+
+			$class                               = self::PREFIX . strtr( substr( $relative, 0, -4 ), '/', '\\' );
+			self::$names[ strtolower( $class ) ] = $class;
+		}
+
+		return self::$names;
 	}
 
 	private static function isWanted(): bool {

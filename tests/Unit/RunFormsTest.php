@@ -41,6 +41,13 @@ class RunFormsTest extends TestCase {
 		$this->assertSame( $plugins, $this->deactivated( $plugins ) );
 	}
 
+	public function test_the_old_forms_plugin_goes_though_its_classes_are_already_loaded(): void {
+		require dirname( __DIR__ ) . '/fixtures/standalone/src/Autoloader.php';
+		require dirname( __DIR__ ) . '/fixtures/standalone/src/Restrictions.php';
+
+		$this->assertSame( [ 'tomorrow-forms/tomorrow-forms.php' ], $this->deactivated( [ 'tomorrow-forms/tomorrow-forms.php' ] ) );
+	}
+
 	public function test_gravity_forms_is_never_deactivated(): void {
 		$this->assertSame( [], $this->deactivated( [ 'gravityforms/gravityforms.php' ] ) );
 		$this->assertNotContains( 'gravityforms/gravityforms.php', Features::find( self::KEY )->replaces );
