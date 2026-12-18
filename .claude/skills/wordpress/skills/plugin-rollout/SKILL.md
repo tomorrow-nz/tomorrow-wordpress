@@ -138,17 +138,23 @@ Step 6 only after the reload: until then PHP-FPM still runs the old `functions.p
 
 Finish and verify staging before starting production. Production follows Stable without any command.
 
-**Timber 1 swap.** Step 4 changes: the pulled theme is Timber 2 code, and `timber-library` must stop providing Timber 1 at the same moment. Twig files take effect as soon as they are pulled, PHP only after the reload, so do it behind maintenance mode:
+**Timber 1 swap.** Step 4 changes: the pulled theme is Timber 2 code, and `timber-library` must stop providing Timber 1 at the same moment. Twig files take effect as soon as they are pulled, PHP only after the reload, so do it behind maintenance mode, in one paste from your machine. Deactivate any plugin the theme stopped needing in the same window (an `acf-to-rest-api` the theme replaced with ACF's own REST output, say):
 
 ```sh
-wp maintenance-mode activate
-git -C wp-content/themes/<theme> pull --ff-only
-wp plugin deactivate timber-library
-# reload PHP-FPM, then:
-wp maintenance-mode deactivate
+ssh <site user>@<server> 'set -e; cd <WordPress root>; T=wp-content/themes/<theme>
+  wp maintenance-mode activate
+  git -C $T pull --ff-only
+  wp plugin deactivate timber-library --skip-themes' \
+&& ssh <forge alias> 'sudo -n service php8.4-fpm reload' \
+&& ssh <site user>@<server> 'cd <WordPress root> && wp maintenance-mode deactivate'
 ```
 
-This swap has not been run on a site yet. Rehearse it on staging, and update this file with what happened.
+Run on a production site with no staging copy (Dec 2026): the window lasted under a minute and the site came back on the plugin's Timber with nothing in the error log. What made it safe:
+
+- **Test before the pull.** Render each page twice through WP-CLI against the live database: once as it is, once from a `git archive origin/<branch>` copy of the migrated theme outside the web root. Load a `--require` file that filters `option_active_plugins` to drop `timber-library` for the second render only, and points `template_directory` and `stylesheet_directory` at the copy. Compare each page's title, meta, visible text, links and status, and any PHP warnings only the new render raises. A CLI render matched the live HTTP response to the byte, so a clean comparison is a fair stand-in for what PHP-FPM will serve. It cannot show that the CSS and JS run: check those in a browser after the swap.
+- **Commit `dist/`.** The server has no Node. Without `dist/manifest.json` in the commit, the new render logs "Manifest file does not exist" and the page has no assets.
+- **acf-json edited in wp-admin.** ACF on production writes field group edits into the theme's `acf-json/`, which leaves the checkout dirty and makes `--ff-only` refuse. Copy those files into a commit before the migration. Just before the swap, compare their hashes with that commit (`git hash-object` against `git ls-tree`). Clear them inside the window (`git checkout -- acf-json && git clean -f -- acf-json`), not before, because ACF reads the JSON on every request. That commit is also the rollback target: `git reset --hard <it>` puts back exactly what production served.
+- **Takeovers.** `simple-custom-post-order` with no `scporder_options` saved was ordering nothing, so the order-posts feature took over with no types ticked and no list changed.
 
 ## 5. Verify
 
