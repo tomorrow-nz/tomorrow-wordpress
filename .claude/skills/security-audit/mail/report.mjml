@@ -42,6 +42,7 @@
                 .chip { background-color: #1A1818 !important; border-color: #3A3736 !important; color: #ffffff !important; }
                 .button, .text a.button { background-color: #fafafa !important; color: #09090b !important; }
                 .icon { background-color: #ffffff !important; }
+                .band { background-color: #1A1818 !important; }
             }
         </mj-style>
     </mj-head>
@@ -49,19 +50,26 @@
     <mj-body background-color="#fafafa" width="640px">
         <mj-section padding="40px 24px 0">
             <mj-column>
-                <mj-text css-class="text" font-size="13px" line-height="24px" font-weight="500" letter-spacing="-0.01em">
-                    <img src="https://s.w.org/style/images/about/WordPress-logotype-wmark.png" alt="WordPress" width="24" height="24" style="display: inline-block; vertical-align: middle; border-radius: 6px; margin-right: 10px;" />Tomorrow&reg; WordPress
+                <mj-text>
+                    <table class="band" role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#000000" style="background-color: #000000; border-radius: 12px; border-collapse: separate;">
+                        <tr>
+                            <td style="padding: 18px 22px;">
+                                <img src="https://support.tmrw.nz/assets/img/logo-email.png" alt="Tomorrow" width="124" height="18" style="display: block; border: 0;" />
+                            </td>
+                            <td align="right" style="padding: 18px 22px; font-size: 13px; line-height: 18px; color: #a1a1aa;">%%DAY%%</td>
+                        </tr>
+                    </table>
                 </mj-text>
             </mj-column>
         </mj-section>
 
-        <mj-section padding="24px 24px 0">
+        <mj-section padding="28px 24px 0">
             <mj-column>
-                <mj-text css-class="muted" color="#71717a" font-size="13px" line-height="20px">
-                    Security audit &nbsp;&middot;&nbsp; %%DAY%%
+                <mj-text css-class="text" font-size="34px" line-height="42px" font-weight="300" letter-spacing="-0.03em">
+                    <img class="icon" src="https://s.w.org/style/images/about/WordPress-logotype-wmark.png" alt="WordPress" width="30" height="30" style="display: inline-block; vertical-align: middle; border-radius: 8px; margin: -4px 12px 0 0;" />Weekly security audit
                 </mj-text>
 
-                <mj-text css-class="text" font-size="34px" line-height="42px" font-weight="300" letter-spacing="-0.03em" padding="6px 0 14px">
+                <mj-text css-class="soft" color="#52525b" font-size="20px" line-height="28px" font-weight="300" letter-spacing="-0.02em" padding="4px 0 14px">
                     %%HEADING%%
                 </mj-text>
 
