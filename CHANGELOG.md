@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4 (2026-12-21)
+
+- Fixed: Text a visitor put in a form's paragraph field, through the page address or a submission sent back with errors, could run as code in their browser on a theme whose Vue app reads the page markup
+- Fixed: A theme that asks for the bootstrap under its older package name, `tomorrow/wp-bootstrap`, was given the plugin's Timber and classes before it had moved to them
+
 ## 0.5.3 (2026-12-18)
 
 - Changed: The forms' code lives in this plugin's own `forms/` folder. Nothing changes for a site or its theme
