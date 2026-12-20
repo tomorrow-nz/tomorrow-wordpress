@@ -28,6 +28,7 @@ use Tomorrow\WordPress\Features\RemoveEmoji;
 use Tomorrow\WordPress\Features\RunForms;
 use Tomorrow\WordPress\Features\SecurityHeaders;
 use Tomorrow\WordPress\Features\SendWithSmtp2go;
+use Tomorrow\WordPress\Features\SiteOverview;
 use Tomorrow\WordPress\Features\TidyDashboard;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -51,6 +52,7 @@ final class Features {
 		DisableApplicationPasswords::class,
 		BrandLogin::class,
 		TidyDashboard::class,
+		SiteOverview::class,
 		HideAcf::class,
 		ClassicEditor::class,
 		LimitRevisions::class,

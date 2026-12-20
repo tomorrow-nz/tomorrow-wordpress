@@ -22,6 +22,7 @@ PHP 8.4 and WordPress 6.8.
 | Label test sites in the admin bar | `environment-badge` | General | On |
 | Show the site's own logo on the login screen | `brand-login` | General | Off |
 | Tidy the dashboard | `tidy-dashboard` | General | Off |
+| Show a site overview on the dashboard | `site-overview` | General | Off |
 | Hide the ACF field editor | `hide-acf` | General | Off |
 | Use Tomorrow Forms | `forms` | General | Off. Switching it on deactivates Advanced Forms |
 | Hold email on local copies | `hold-local-email` | Email | Off |
@@ -110,6 +111,19 @@ With **Send email through SMTP2GO** on, `wp_mail()` hands every email to SMTP2GO
 ## Forms
 
 With **Use Tomorrow Forms** on, the site's forms run from [`forms/`](forms/README.md) in this plugin, started before the theme loads. It keeps Advanced Forms' forms, entries, hooks and functions, so nothing in the theme changes. Advanced Forms, and the old standalone Tomorrow Forms plugin, are deactivated on the next page load; an update never does this by itself. It needs ACF Pro 6.8 or later. Switching it off does not reactivate Advanced Forms. Forms fixes reach a site with a release of this plugin: update the copy with `composer update -d lib --no-dev tomorrow/forms`.
+
+## Site overview
+
+With **Show a site overview on the dashboard** on, the dashboard opens with one box that sums the site up. Each panel prints only where the site has its source and the person signed in may see it, and the box is left off when none does:
+
+| Panel | Source | Shown to |
+|---|---|---|
+| Needs attention | Updates WordPress has found, and a live site that asks search engines not to list it | The studio's own people, among those who may install updates; administrators |
+| Form submissions | `af_entry` posts, kept by Tomorrow Forms or Advanced Forms. The unread count needs Tomorrow Forms | Whoever may open entries, once the site has kept one |
+| Visitors | Google Analytics through Site Kit, where it is connected to a property | Whoever Site Kit shows its dashboard |
+| Recently edited | The post types visitors see | Whoever may edit pages |
+
+Counts are kept in transients, ten minutes for entries and posts and an hour for visitors, and entries and posts are counted again when one is saved or deleted. `src/Overview` holds the panels, each a `Panel` whose `data()` is printed by the file of the same name in `views/overview`; an empty array leaves the panel out. Visitor numbers come from the first connected `Analytics\Provider` listed in `Visitors::PROVIDERS`. `Chart` turns a run of daily counts into the line each chart draws, or into single days when fewer than four have any. `Studio::isSignedIn()` is true for an email address at the studio's domain, and the `tomorrow_wordpress_studio_member` filter (the verdict, then the user) can say otherwise. The box is a row of its own above the dashboard's columns, two columns wide where there are two or more: it collapses and hides from Screen Options like any other, but cannot be dragged. `assets/overview.js` moves it in beside the columns, counts the numbers up once and shows a day's count on a chart, and **Tidy the dashboard** leaves it alone.
 
 ## Support tab
 

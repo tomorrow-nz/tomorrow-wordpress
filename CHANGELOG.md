@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 (2026-12-21)
+
+- Added: Show a site overview on the dashboard, a switch on Settings › General. It adds one box, two columns wide, that sums the site up: form submissions over the last 7 and 30 days with the newest entries, and the pages and posts edited most recently with those still in draft
+- Added: Submissions are charted by day, with each day's count under the pointer or the arrow keys and as a table for screen readers. A month with only a few is marked by its days instead of a line. The box draws itself in once as the dashboard loads, and not at all for someone who asks for reduced motion
+- Added: The overview shows visitors, page views and the most viewed pages once Site Kit is connected to Google Analytics, to the people Site Kit shows its own dashboard. Without Site Kit that part stays out
+- Added: Updates waiting to be installed are shown only to someone signed in with a studio email address, which the `tomorrow_wordpress_studio_member` filter can widen
+- Added: Each part of the overview is left out where the site has no source for it or the person signed in may not see it, and the box with it when nothing is left
+
 ## 0.5.4 (2026-12-21)
 
 - Fixed: Text a visitor put in a form's paragraph field, through the page address or a submission sent back with errors, could run as code in their browser on a theme whose Vue app reads the page markup
