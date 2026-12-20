@@ -23,6 +23,6 @@ fi
 [[ -r "$secrets" ]] || refuse "$secrets is missing"
 source "$secrets"
 
-jq --arg from "$AUDIT_FROM" --arg to "$AUDIT_TO" '. + {from: $from, to: [$to]}' <<< "$email" |
+jq --arg from "$AUDIT_FROM" --arg to "$AUDIT_TO" --arg cc "${AUDIT_CC:-}" '. + {from: $from, to: [$to]} + (if $cc == "" then {} else {cc: [$cc]} end)' <<< "$email" |
   curl -fsS -m 30 -X POST https://api.resend.com/emails -H 'Content-Type: application/json' -d @- -K <(print -r -- "header = \"Authorization: Bearer $RESEND_API_KEY\"") >/dev/null
 jq -r '.subject' <<< "$email"

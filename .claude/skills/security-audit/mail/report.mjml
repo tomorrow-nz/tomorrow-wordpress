@@ -1,80 +1,72 @@
 <mjml>
     <mj-head>
         <mj-attributes>
-            <mj-all font-family="Aeonik, Helvetica, Arial, sans-serif" />
-            <mj-text color="#ffffff" font-size="15px" line-height="24px" />
+            <mj-all font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" />
+            <mj-text color="#09090b" font-size="14px" line-height="22px" padding="0" />
             <mj-section padding="0" />
         </mj-attributes>
         <mj-style>
-            @font-face {
-                font-family: 'Aeonik';
-                src: url('https://support.tmrw.nz/assets/font/Aeonik/Aeonik-Regular.woff2') format('woff2');
-                font-weight: 400;
-                font-display: swap;
-            }
-            .muted div { color: rgba(255, 255, 255, 0.55) !important; }
-            .dim div { color: rgba(255, 255, 255, 0.35) !important; }
-            a { color: #6A78FF; }
+            a { color: #18181b; }
         </mj-style>
     </mj-head>
 
-    <mj-body background-color="#000000" width="640px">
-        <mj-wrapper full-width="full-width" background-color="#000000" padding="0">
-            <mj-section padding="52px 32px 36px">
-                <mj-column>
-                    <mj-image src="https://support.tmrw.nz/assets/img/logo-email.png" alt="Tomorrow" width="140px" align="center" padding="0" />
-                </mj-column>
-            </mj-section>
+    <mj-body background-color="#fafafa" width="640px">
+        <mj-section padding="40px 24px 0">
+            <mj-column>
+                <mj-text font-size="13px" line-height="20px" font-weight="600" letter-spacing="-0.01em">
+                    Tomorrow&reg; WordPress
+                </mj-text>
+            </mj-column>
+        </mj-section>
 
-            <mj-section padding="0 40px">
-                <mj-column>
-                    <mj-text css-class="muted" align="center" padding="0 0 6px">
-                        WordPress security audit &nbsp;&middot;&nbsp; %%DAY%%
-                    </mj-text>
+        <mj-section padding="24px 24px 0">
+            <mj-column>
+                <mj-text color="#71717a" font-size="13px" line-height="20px">
+                    Security audit &nbsp;&middot;&nbsp; %%DAY%%
+                </mj-text>
 
-                    <mj-text align="center" font-size="26px" font-weight="500" line-height="34px" padding="0 0 16px">
-                        %%HEADING%%
-                    </mj-text>
+                <mj-text font-size="24px" line-height="32px" font-weight="600" letter-spacing="-0.025em" padding="4px 0 12px">
+                    %%HEADING%%
+                </mj-text>
 
-                    <mj-text align="center" padding="0 0 28px">
-                        %%TALLY%%
-                    </mj-text>
+                <mj-text padding="0 0 24px">
+                    %%TALLY%%
+                </mj-text>
 
-                    <mj-text padding="0 0 20px">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse: separate;">
-                            %%ITEMS%%
-                        </table>
-                    </mj-text>
+                <mj-text>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse: separate;">
+                        %%ITEMS%%
+                    </table>
+                </mj-text>
 
-                    <mj-text css-class="muted" font-size="12px" line-height="16px" padding="8px 0 4px">
-                        Patched this week
-                    </mj-text>
+                <mj-text font-size="14px" line-height="20px" font-weight="600" letter-spacing="-0.01em" padding="20px 0 8px">
+                    Patched this week
+                </mj-text>
 
-                    <mj-text padding="0 0 28px">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                            %%CHANGES%%
-                        </table>
-                    </mj-text>
+                <mj-text>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px; border-collapse: separate;">
+                        %%CHANGES%%
+                    </table>
+                </mj-text>
 
-                    <mj-text css-class="muted" font-size="12px" line-height="16px" padding="8px 0 4px">
-                        Checked and fine
-                    </mj-text>
+                <mj-text font-size="14px" line-height="20px" font-weight="600" letter-spacing="-0.01em" padding="28px 0 8px">
+                    Checked and fine
+                </mj-text>
 
-                    <mj-text padding="0">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                            %%CHECKED%%
-                        </table>
-                    </mj-text>
-                </mj-column>
-            </mj-section>
+                <mj-text>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px; border-collapse: separate;">
+                        %%CHECKED%%
+                    </table>
+                </mj-text>
+            </mj-column>
+        </mj-section>
 
-            <mj-section padding="40px 32px 48px">
-                <mj-column>
-                    <mj-text css-class="dim" align="center" font-size="12px" padding="0">
-                        Tomorrow&reg; WordPress &nbsp;&middot;&nbsp; run from pi-5 every Monday
-                    </mj-text>
-                </mj-column>
-            </mj-section>
-        </mj-wrapper>
+        <mj-section padding="32px 24px 48px">
+            <mj-column>
+                <mj-text color="#a1a1aa" font-size="12px" line-height="18px">
+                    Run from pi-5 every Monday at 07:00. Nothing is merged or released without you.
+                </mj-text>
+            </mj-column>
+        </mj-section>
     </mj-body>
 </mjml>
