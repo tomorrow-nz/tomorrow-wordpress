@@ -1,31 +1,61 @@
 <mjml>
     <mj-head>
+        <mj-raw>
+            <meta name="color-scheme" content="light dark" />
+            <meta name="supported-color-schemes" content="light dark" />
+        </mj-raw>
         <mj-attributes>
-            <mj-all font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" />
+            <mj-all font-family="Saans, 'Helvetica Neue', Helvetica, Arial, sans-serif" />
             <mj-text color="#09090b" font-size="14px" line-height="22px" padding="0" />
             <mj-section padding="0" />
         </mj-attributes>
         <mj-style>
+            @font-face {
+                font-family: 'Saans';
+                src: url('https://cactus.tmrw.nz/assets/saans-regular-vwtfJXYG.woff2') format('woff2');
+                font-weight: 400;
+                font-display: swap;
+            }
+            @font-face {
+                font-family: 'Saans';
+                src: url('https://cactus.tmrw.nz/assets/saans-medium-RzSgmYvJ.woff2') format('woff2');
+                font-weight: 500;
+                font-display: swap;
+            }
+            :root { color-scheme: light dark; }
             a { color: #18181b; }
+            @media (prefers-color-scheme: dark) {
+                body, body > div { background-color: #000000 !important; }
+                .card { background-color: #1A1818 !important; border-color: #2A2827 !important; }
+                .row { border-color: #2A2827 !important; }
+                .rule { border-color: #3A3736 !important; }
+                .text, .text div, .text a { color: #ffffff !important; }
+                .soft, .soft div { color: rgba(255, 255, 255, 0.7) !important; }
+                .muted, .muted div { color: rgba(255, 255, 255, 0.45) !important; }
+                .code { background-color: #0F0F0F !important; color: rgba(255, 255, 255, 0.8) !important; }
+                .chip { background-color: #1A1818 !important; border-color: #3A3736 !important; color: #ffffff !important; }
+                .button, .text a.button { background-color: #fafafa !important; color: #09090b !important; }
+                .icon { background-color: #ffffff !important; }
+            }
         </mj-style>
     </mj-head>
 
     <mj-body background-color="#fafafa" width="640px">
         <mj-section padding="40px 24px 0">
             <mj-column>
-                <mj-text font-size="13px" line-height="20px" font-weight="600" letter-spacing="-0.01em">
-                    Tomorrow&reg; WordPress
+                <mj-text css-class="text" font-size="13px" line-height="24px" font-weight="500" letter-spacing="-0.01em">
+                    <img src="https://s.w.org/style/images/about/WordPress-logotype-wmark.png" alt="WordPress" width="24" height="24" style="display: inline-block; vertical-align: middle; border-radius: 6px; margin-right: 10px;" />Tomorrow&reg; WordPress
                 </mj-text>
             </mj-column>
         </mj-section>
 
         <mj-section padding="24px 24px 0">
             <mj-column>
-                <mj-text color="#71717a" font-size="13px" line-height="20px">
+                <mj-text css-class="muted" color="#71717a" font-size="13px" line-height="20px">
                     Security audit &nbsp;&middot;&nbsp; %%DAY%%
                 </mj-text>
 
-                <mj-text font-size="24px" line-height="32px" font-weight="600" letter-spacing="-0.025em" padding="4px 0 12px">
+                <mj-text css-class="text" font-size="24px" line-height="32px" font-weight="500" letter-spacing="-0.025em" padding="4px 0 12px">
                     %%HEADING%%
                 </mj-text>
 
@@ -39,22 +69,22 @@
                     </table>
                 </mj-text>
 
-                <mj-text font-size="14px" line-height="20px" font-weight="600" letter-spacing="-0.01em" padding="20px 0 8px">
+                <mj-text css-class="text" font-size="14px" line-height="20px" font-weight="500" letter-spacing="-0.01em" padding="20px 0 8px">
                     Patched this week
                 </mj-text>
 
                 <mj-text>
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px; border-collapse: separate;">
+                    <table class="card" role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px; border-collapse: separate;">
                         %%CHANGES%%
                     </table>
                 </mj-text>
 
-                <mj-text font-size="14px" line-height="20px" font-weight="600" letter-spacing="-0.01em" padding="28px 0 8px">
+                <mj-text css-class="text" font-size="14px" line-height="20px" font-weight="500" letter-spacing="-0.01em" padding="28px 0 8px">
                     Checked and fine
                 </mj-text>
 
                 <mj-text>
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px; border-collapse: separate;">
+                    <table class="card" role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px; border-collapse: separate;">
                         %%CHECKED%%
                     </table>
                 </mj-text>
@@ -63,7 +93,7 @@
 
         <mj-section padding="32px 24px 48px">
             <mj-column>
-                <mj-text color="#a1a1aa" font-size="12px" line-height="18px">
+                <mj-text css-class="muted" color="#a1a1aa" font-size="12px" line-height="18px">
                     Run from pi-5 every Monday at 07:00. Nothing is merged or released without you.
                 </mj-text>
             </mj-column>

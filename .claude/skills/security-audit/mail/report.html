@@ -71,10 +71,88 @@
     }
   </style>
   <style type="text/css">
+    @font-face {
+      font-family: 'Saans';
+      src: url('https://cactus.tmrw.nz/assets/saans-regular-vwtfJXYG.woff2') format('woff2');
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Saans';
+      src: url('https://cactus.tmrw.nz/assets/saans-medium-RzSgmYvJ.woff2') format('woff2');
+      font-weight: 500;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: light dark;
+    }
+
     a {
       color: #18181b;
     }
+
+    @media (prefers-color-scheme: dark) {
+
+      body,
+      body>div {
+        background-color: #000000 !important;
+      }
+
+      .card {
+        background-color: #1A1818 !important;
+        border-color: #2A2827 !important;
+      }
+
+      .row {
+        border-color: #2A2827 !important;
+      }
+
+      .rule {
+        border-color: #3A3736 !important;
+      }
+
+      .text,
+      .text div,
+      .text a {
+        color: #ffffff !important;
+      }
+
+      .soft,
+      .soft div {
+        color: rgba(255, 255, 255, 0.7) !important;
+      }
+
+      .muted,
+      .muted div {
+        color: rgba(255, 255, 255, 0.45) !important;
+      }
+
+      .code {
+        background-color: #0F0F0F !important;
+        color: rgba(255, 255, 255, 0.8) !important;
+      }
+
+      .chip {
+        background-color: #1A1818 !important;
+        border-color: #3A3736 !important;
+        color: #ffffff !important;
+      }
+
+      .button,
+      .text a.button {
+        background-color: #fafafa !important;
+        color: #09090b !important;
+      }
+
+      .icon {
+        background-color: #ffffff !important;
+      }
+    }
   </style>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="supported-color-schemes" content="light dark" />
 </head>
 
 <body style="word-spacing:normal;background-color:#fafafa;">
@@ -90,8 +168,8 @@
                 <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
                   <tbody>
                     <tr>
-                      <td align="left" style="font-size:0px;padding:0;word-break:break-word;">
-                        <div style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:13px;font-weight:600;letter-spacing:-0.01em;line-height:20px;text-align:left;color:#09090b;">Tomorrow&reg; WordPress</div>
+                      <td align="left" class="text" style="font-size:0px;padding:0;word-break:break-word;">
+                        <div style="font-family:Saans, 'Helvetica Neue', Helvetica, Arial, sans-serif;font-size:13px;font-weight:500;letter-spacing:-0.01em;line-height:24px;text-align:left;color:#09090b;"><img src="https://s.w.org/style/images/about/WordPress-logotype-wmark.png" alt="WordPress" width="24" height="24" style="display: inline-block; vertical-align: middle; border-radius: 6px; margin-right: 10px;" />Tomorrow&reg; WordPress</div>
                       </td>
                     </tr>
                   </tbody>
@@ -114,48 +192,48 @@
                 <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
                   <tbody>
                     <tr>
-                      <td align="left" style="font-size:0px;padding:0;word-break:break-word;">
-                        <div style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:13px;line-height:20px;text-align:left;color:#71717a;">Security audit &nbsp;&middot;&nbsp; %%DAY%%</div>
+                      <td align="left" class="muted" style="font-size:0px;padding:0;word-break:break-word;">
+                        <div style="font-family:Saans, 'Helvetica Neue', Helvetica, Arial, sans-serif;font-size:13px;line-height:20px;text-align:left;color:#71717a;">Security audit &nbsp;&middot;&nbsp; %%DAY%%</div>
                       </td>
                     </tr>
                     <tr>
-                      <td align="left" style="font-size:0px;padding:4px 0 12px;word-break:break-word;">
-                        <div style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:24px;font-weight:600;letter-spacing:-0.025em;line-height:32px;text-align:left;color:#09090b;">%%HEADING%%</div>
+                      <td align="left" class="text" style="font-size:0px;padding:4px 0 12px;word-break:break-word;">
+                        <div style="font-family:Saans, 'Helvetica Neue', Helvetica, Arial, sans-serif;font-size:24px;font-weight:500;letter-spacing:-0.025em;line-height:32px;text-align:left;color:#09090b;">%%HEADING%%</div>
                       </td>
                     </tr>
                     <tr>
                       <td align="left" style="font-size:0px;padding:0 0 24px;word-break:break-word;">
-                        <div style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#09090b;">%%TALLY%%</div>
+                        <div style="font-family:Saans, 'Helvetica Neue', Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#09090b;">%%TALLY%%</div>
                       </td>
                     </tr>
                     <tr>
                       <td align="left" style="font-size:0px;padding:0;word-break:break-word;">
-                        <div style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#09090b;">
+                        <div style="font-family:Saans, 'Helvetica Neue', Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#09090b;">
                           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse: separate;"> %%ITEMS%% </table>
                         </div>
                       </td>
                     </tr>
                     <tr>
-                      <td align="left" style="font-size:0px;padding:20px 0 8px;word-break:break-word;">
-                        <div style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;font-weight:600;letter-spacing:-0.01em;line-height:20px;text-align:left;color:#09090b;">Patched this week</div>
+                      <td align="left" class="text" style="font-size:0px;padding:20px 0 8px;word-break:break-word;">
+                        <div style="font-family:Saans, 'Helvetica Neue', Helvetica, Arial, sans-serif;font-size:14px;font-weight:500;letter-spacing:-0.01em;line-height:20px;text-align:left;color:#09090b;">Patched this week</div>
                       </td>
                     </tr>
                     <tr>
                       <td align="left" style="font-size:0px;padding:0;word-break:break-word;">
-                        <div style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#09090b;">
-                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px; border-collapse: separate;"> %%CHANGES%% </table>
+                        <div style="font-family:Saans, 'Helvetica Neue', Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#09090b;">
+                          <table class="card" role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px; border-collapse: separate;"> %%CHANGES%% </table>
                         </div>
                       </td>
                     </tr>
                     <tr>
-                      <td align="left" style="font-size:0px;padding:28px 0 8px;word-break:break-word;">
-                        <div style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;font-weight:600;letter-spacing:-0.01em;line-height:20px;text-align:left;color:#09090b;">Checked and fine</div>
+                      <td align="left" class="text" style="font-size:0px;padding:28px 0 8px;word-break:break-word;">
+                        <div style="font-family:Saans, 'Helvetica Neue', Helvetica, Arial, sans-serif;font-size:14px;font-weight:500;letter-spacing:-0.01em;line-height:20px;text-align:left;color:#09090b;">Checked and fine</div>
                       </td>
                     </tr>
                     <tr>
                       <td align="left" style="font-size:0px;padding:0;word-break:break-word;">
-                        <div style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#09090b;">
-                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px; border-collapse: separate;"> %%CHECKED%% </table>
+                        <div style="font-family:Saans, 'Helvetica Neue', Helvetica, Arial, sans-serif;font-size:14px;line-height:22px;text-align:left;color:#09090b;">
+                          <table class="card" role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px; border-collapse: separate;"> %%CHECKED%% </table>
                         </div>
                       </td>
                     </tr>
@@ -179,8 +257,8 @@
                 <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
                   <tbody>
                     <tr>
-                      <td align="left" style="font-size:0px;padding:0;word-break:break-word;">
-                        <div style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:12px;line-height:18px;text-align:left;color:#a1a1aa;">Run from pi-5 every Monday at 07:00. Nothing is merged or released without you.</div>
+                      <td align="left" class="muted" style="font-size:0px;padding:0;word-break:break-word;">
+                        <div style="font-family:Saans, 'Helvetica Neue', Helvetica, Arial, sans-serif;font-size:12px;line-height:18px;text-align:left;color:#a1a1aa;">Run from pi-5 every Monday at 07:00. Nothing is merged or released without you.</div>
                       </td>
                     </tr>
                   </tbody>

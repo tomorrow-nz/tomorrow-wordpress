@@ -54,6 +54,9 @@ One line per verdict: `YYYY-MM-DD <key>: <verdict>, <reason>`. Keys: the CVE or 
   "needs_you": [{
     "title": "...",
     "severity": "critical|high|medium|low",
+    "topic": "plugins",
+    "slug": "advanced-custom-fields",
+    "package": null,
     "component": "Advanced Custom Fields Pro",
     "affected": "up to 6.4.1",
     "fixed_in": "6.4.2",
@@ -68,13 +71,14 @@ One line per verdict: `YYYY-MM-DD <key>: <verdict>, <reason>`. Keys: the CVE or 
     "command": null
   }],
   "changed": [{"summary": "...", "files": ["src/..."]}],
-  "checked": [{"summary": "..."}]
+  "checked": [{"summary": "...", "topic": "packages"}]
 }
 ```
 
 - `needs_you`: an advisory that reaches the plugin and `bump` could not fix; a high or critical hole in WordPress core or a watchlist plugin; a security fix waiting on Stable; a WordPress change you could not fix or could not test; a major version that carries a security fix; a check that could not run.
   - `title` says what is wrong in plain words. `severity` is always set: the advisory's own rating, or your judgement of the risk to a live site for anything else.
   - `component`, `affected`, `fixed_in`, `id`, `cvss`, `published` (the day the advisory was published) and `source` (the address of the advisory you read, `https` only) come from the advisory. Leave out what it does not give. Never guess an id or a score.
+  - `topic` is one of `wordpress`, `plugins`, `packages`, `php`, `releases`, on every item in `needs_you` and `checked`; the email picks its logo from it. For a plugin also give `slug`, its wordpress.org slug when it has one, and for a Composer package `package`, its `vendor/name`. Both must be the real identifier or left out.
   - `first_raised` is the day the ledger first lists the key, today for a new one. `exploited` is `true` only with a source saying so. `login` is the lowest account an attacker needs: `None`, `Subscriber`, `Editor`, `Admin`.
   - `detail` holds one line per point: how it is reached, how many watchlist sites it could touch, what to do. `command` is a concrete command or `null`.
 - `changed`: one entry per fix you made on the branch, what WordPress changed and what you did about it. Empty when you edited nothing.
