@@ -1,0 +1,57 @@
+#!/bin/zsh
+# Commits the agent's compatibility edits when the tests pass, then pushes the audit branch for review. Never touches main.
+set -uo pipefail
+source "${0:A:h}/lib.zsh"
+
+readonly repo="${0:A:h:h:h:h:h}"
+readonly remote="git@github.com:tomorrow-nz/tomorrow-wordpress.git"
+readonly compare="https://github.com/tomorrow-nz/tomorrow-wordpress/compare/main"
+readonly branch="${1:-}"
+readonly report="${2:-}"
+
+[[ "$branch" == audit/* ]] || refuse "usage: publish audit/<date> [report.json]"
+cd "$repo"
+[[ "$(git branch --show-current)" == "$branch" ]] || refuse "$branch is not checked out"
+
+commit_edits() {
+  local summaries
+
+  [[ -n "$(git status --porcelain)" ]] || return 0
+
+  if ! composer test > "$state/publish.log" 2>&1; then
+    git checkout -q -f -- .
+    git clean -fdq src forms tests views
+    line fail edits "the compatibility edits failed the tests and were dropped (log $state/publish.log on pi-5)"
+    tail -n 15 "$state/publish.log" | cut -c1-200 | indent
+    return 0
+  fi
+
+  summaries=$(jq -r '.changed[]?.summary' "$report" 2>/dev/null)
+  git add -A src forms tests views
+  git $as_audit commit -q -m "fix: Keep up with WordPress changes" -m "${summaries:-See the audit report.}"
+  line ok edits "compatibility edits committed, tests pass"
+  git show --stat --format= HEAD | sed '$d' | cut -c1-120 | indent
+}
+
+commit_edits
+commits=$(git rev-list --count "main..$branch")
+
+if (( commits == 0 )); then
+  line ok publish "nothing to change this week"
+  exit 0
+fi
+
+if [[ -n "${AUDIT_DRY_RUN:-}" ]]; then
+  line ok publish "dry run, would push $branch with $commits commits"
+  git log --format='%s' "main..$branch" | indent
+  exit 0
+fi
+
+if ! git push -q -f "$remote" "$branch" 2> "$state/publish.log"; then
+  line fail publish "$branch could not be pushed"
+  cut -c1-200 "$state/publish.log" | indent
+  exit 0
+fi
+
+line ok publish "$branch pushed with $commits commits, open the pull request to run CI and merge"
+print -- "$compare...$branch?expand=1" | indent

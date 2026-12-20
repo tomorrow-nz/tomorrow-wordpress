@@ -1,0 +1,63 @@
+#!/bin/zsh
+# Updates the shipped packages and build tools inside their constraints on the current branch, committing only when no package jumps a major and the tests pass.
+set -uo pipefail
+export LC_ALL=C
+source "${0:A:h}/lib.zsh"
+
+readonly repo="${0:A:h:h:h:h:h}"
+readonly log="$state/bump.log"
+
+versions() {
+  jq -r '(.packages + (."packages-dev" // []))[] | "\(.name) \(.version)"' lib/composer.lock composer.lock | sort -u -k1,1
+}
+
+version_changes() {
+  join <(print -r -- "$1") <(print -r -- "$2") | awk '$2 != $3 { print $1 "  " $2 " -> " $3 }'
+}
+
+major_jumps() {
+  awk -F'  ' '{ split($2, v, " -> "); sub(/^v/, "", v[1]); sub(/^v/, "", v[2]); split(v[1], a, "."); split(v[2], b, ".");
+    if (a[1] != b[1]) print }' <<< "$1"
+}
+
+discard() {
+  git checkout -q -f -- .
+  git clean -fdq lib/vendor
+}
+
+fail() {
+  discard
+  line fail bump "$1, nothing kept (log $log on pi-5)"
+  tail -n 15 "$log" | cut -c1-200 | indent
+  exit 0
+}
+
+step() {
+  print -- "--- $*" >> "$log"
+  "$@" >> "$log" 2>&1 || fail "${1} ${2} failed"
+}
+
+cd "$repo"
+mkdir -p "$state"
+print -- "=== $(date '+%F %T') $(git branch --show-current)" > "$log"
+
+before=$(versions)
+step composer update -d lib --no-dev --no-interaction --no-progress
+step composer update --no-interaction --no-progress
+changes=$(version_changes "$before" "$(versions)")
+
+if [[ -z "$changes" ]]; then
+  discard
+  line ok bump "every package is at the newest version its constraint allows"
+  exit 0
+fi
+
+majors=$(major_jumps "$changes")
+[[ -z "$majors" ]] || { print -r -- "$majors" >> "$log"; fail "a package would jump a major version"; }
+
+step composer test
+
+git add -A lib composer.lock
+git $as_audit commit -q -m "chore: Update packages to their newest minor" -m "$changes"
+line ok bump "$(grep -c . <<< "$changes") packages updated inside their constraints, tests pass"
+indent <<< "$changes"
