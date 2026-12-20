@@ -63,7 +63,10 @@ patched=$("$skill/bin/bump" 2>&1)
 rm -f "$json" "$json.fallback"
 [[ -n "$mode" ]] && cp "$state/ledger.md" "$state/ledger.md.before-dry-run"
 
-claude -p "/security-audit
+# The instructions go in the prompt itself: a headless run does not always load a skill named by its slash command.
+claude -p "$(awk 'rules >= 2; /^---$/ { rules++ }' "$skill/SKILL.md")
+
+---
 
 Today is $(date '+%A %-d %B %Y'). You are on the branch $branch.
 
