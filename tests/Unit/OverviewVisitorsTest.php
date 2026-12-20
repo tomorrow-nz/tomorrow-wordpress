@@ -102,9 +102,12 @@ class OverviewVisitorsTest extends OverviewTestCase {
 
 		$data = new Visitors()->data();
 
-		$this->assertSame( [ 1200, 900 ], [ $data['visitors']->now, $data['visitors']->before ] );
-		$this->assertSame( [ 3400, 2100 ], [ $data['views']->now, $data['views']->before ] );
-		$this->assertSame( Direction::Up, $data['views']->direction() );
+		$graph = $data['graph'];
+
+		$this->assertSame( [ 1200, 1200, 900 ], [ $graph->total, $graph->trend->now, $graph->trend->before ] );
+		$this->assertSame( Direction::Up, $graph->trend->direction() );
+		$this->assertSame( [ [ 'label' => 'Page views', 'value' => 3400, 'url' => '' ] ], $graph->facts );
+		$this->assertSame( [ '28 days', 'Google Analytics', true ], [ $graph->period(), $graph->link, $data['listed'] ] );
 		$this->assertSame( [ [ 'path' => '/', 'views' => 1500 ], [ 'path' => '/contact/', 'views' => 310 ] ], $data['pages'] );
 		$this->assertSame( [ 28, 'Google Analytics' ], [ $data['days'], $data['source'] ] );
 	}
@@ -128,12 +131,11 @@ class OverviewVisitorsTest extends OverviewTestCase {
 		$this->connect();
 
 		$data = new Visitors()->data();
-		$days = $data['chart']->values;
+		$days = $data['graph']->chart->values;
 
 		$this->assertCount( 28, $days );
 		$this->assertSame( [ '2026-02-10', '2026-03-09' ], [ array_key_first( $days ), array_key_last( $days ) ] );
 		$this->assertSame( [ 0, 40, 0 ], [ $days['2026-03-07'], $days['2026-03-08'], $days['2026-03-09'] ] );
-		$this->assertSame( 95, $data['sparks'][1]->values['2026-03-08'] );
 	}
 
 	public function test_the_numbers_are_kept_for_an_hour(): void {

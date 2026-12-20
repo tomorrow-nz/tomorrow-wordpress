@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * A count for each day of a period, worked out as the points and the smooth line the overview draws through them.
+ * A count for each day of a period, worked out as the bars or the smooth line the overview draws, under a round number at the top of its scale.
  */
 final readonly class Chart {
 
@@ -17,7 +17,11 @@ final readonly class Chart {
 
 	private const HEADROOM = 12;
 
-	private const BUSY_DAYS = 4;
+	private const SMALLEST_SCALE = 2;
+
+	private const READS_AS_A_LINE = 3;
+
+	private const ROUND = [ 10, 12, 14, 16, 18, 20, 24, 28, 30, 36, 40, 50, 60, 70, 80, 90, 100 ];
 
 	private const THIRD = 1 / 3;
 
@@ -37,24 +41,42 @@ final readonly class Chart {
 	}
 
 	/**
-	 * Too few days with anything on them for a line to say more than the days themselves.
+	 * The top of the scale: the first round, even number at or above the busiest day, so the line halfway up is a whole number too.
 	 */
-	public function isSparse(): bool {
-		return count( array_filter( $this->values ) ) < self::BUSY_DAYS;
+	public function ceiling(): int {
+		$peak = $this->peak();
+
+		if ( $peak < self::ROUND[0] ) {
+			return max( self::SMALLEST_SCALE, $peak + $peak % 2 );
+		}
+
+		$scale = 10 ** ( (int) floor( log10( $peak ) ) - 1 );
+
+		return (int) array_find( array_map( fn ( int $round ): int => $round * $scale, self::ROUND ), fn ( int $round ): bool => $round >= $peak );
 	}
 
 	/**
-	 * @return array<array{date: string, value: int, x: float, y: float}> Each day's place, as percentages from the left and the top.
+	 * Mostly empty days, or never more than a couple on one, which a line would draw as spikes. Those are drawn as a bar for each day.
+	 */
+	public function isSparse(): bool {
+		return 2 * count( array_filter( $this->values ) ) < count( $this->values ) || $this->peak() < self::READS_AS_A_LINE;
+	}
+
+	/**
+	 * @return array<array{date: string, value: int, x: float, y: float}> Each day's place, as percentages from the left and the top: a point on the line, or the top of its bar.
 	 */
 	public function marks(): array {
+		$across = $this->isSparse() ? $this->barCentres() : array_column( $this->points(), 0 );
+
 		return array_map(
-			fn ( array $point, string $date ): array => [
+			fn ( array $point, float $x, string $date ): array => [
 				'date'  => $date,
 				'value' => $this->values[ $date ],
-				'x'     => round( $point[0] / self::WIDTH * 100, 2 ),
+				'x'     => round( $x / self::WIDTH * 100, 2 ),
 				'y'     => round( $point[1] / self::HEIGHT * 100, 2 ),
 			],
 			$this->points(),
+			$across,
 			array_keys( $this->values )
 		);
 	}
@@ -102,14 +124,23 @@ final readonly class Chart {
 	private function points(): array {
 		$values = array_values( $this->values );
 		$last   = max( 1, count( $values ) - 1 );
-		$peak   = max( 1, $this->peak() );
+		$top    = $this->ceiling();
 		$room   = self::HEIGHT - self::HEADROOM;
 
 		return array_map(
-			fn ( int $value, int $index ): array => [ $index / $last * self::WIDTH, self::HEIGHT - $value / $peak * $room ],
+			fn ( int $value, int $index ): array => [ $index / $last * self::WIDTH, self::HEIGHT - $value / $top * $room ],
 			$values,
 			array_keys( $values )
 		);
+	}
+
+	/**
+	 * @return float[]
+	 */
+	private function barCentres(): array {
+		$days = count( $this->values );
+
+		return array_map( fn ( int $index ): float => ( $index + 0.5 ) / $days * self::WIDTH, range( 0, $days - 1 ) );
 	}
 
 	/**

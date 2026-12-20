@@ -3,6 +3,7 @@
 use Tomorrow\WordPress\ActivityLog;
 use Tomorrow\WordPress\Autoloader;
 use Tomorrow\WordPress\Features;
+use Tomorrow\WordPress\Features\SiteOverview;
 use Tomorrow\WordPress\Field;
 use Tomorrow\WordPress\Overview\Cache;
 use Tomorrow\WordPress\Packages\Packagist;
@@ -29,3 +30,4 @@ delete_site_option( Updater::ENABLED_OPTION );
 delete_site_transient( Updater::CACHE_KEY );
 delete_site_transient( Packagist::CACHE_KEY );
 array_map( Cache::forget( ... ), Cache::KEYS );
+array_map( fn ( string $choice ): bool => delete_metadata( 'user', 0, $choice, '', true ), [ SiteOverview::CHOSE_BOXES, SiteOverview::CHOSE_WELCOME ] );

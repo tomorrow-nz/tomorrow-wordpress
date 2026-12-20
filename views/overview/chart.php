@@ -8,6 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $marks   = array_map( fn ( array $mark ): array => [ ...$mark, 'label' => Overview::day( $mark['date'] ) ], $chart->marks() );
+$top     = $chart->ceiling();
 $latest  = $marks[ array_key_last( $marks ) ];
 $middle  = $marks[ intdiv( count( $marks ), 2 ) ];
 $busy    = array_filter( $marks, fn ( array $mark ): bool => $mark['value'] > 0 );
@@ -16,19 +17,25 @@ $summary = sprintf( '%s %s over %d days, with %s on the busiest day.', number_fo
 
 ?>
 <figure
-	class="tomorrow-chart <?= $chart->isSparse() ? 'tomorrow-chart--sparse' : '' ?>"
+	class="tomorrow-chart <?= $chart->isSparse() ? 'tomorrow-chart--bars' : 'tomorrow-chart--line' ?>"
 	data-marks="<?= esc_attr( wp_json_encode( $marks ) ) ?>"
 	data-one="<?= esc_attr( $nouns[0] ) ?>"
 	data-many="<?= esc_attr( $nouns[1] ) ?>"
 >
+	<div class="tomorrow-chart__scale" aria-hidden="true">
+		<span><?= esc_html( number_format_i18n( $top ) ) ?></span>
+		<span><?= esc_html( number_format_i18n( $top / 2 ) ) ?></span>
+		<span>0</span>
+	</div>
+
 	<div class="tomorrow-chart__plot" tabindex="0" role="group" aria-label="<?= esc_attr( "{$summary} Use the left and right arrow keys to read each day." ) ?>">
 		<?php if ( $chart->isSparse() ) : ?>
-			<?php foreach ( $busy as $mark ) : ?>
-				<span class="tomorrow-chart__dot" style="left: <?= esc_attr( $mark['x'] ) ?>%; --count: <?= esc_attr( min( 4, $mark['value'] ) ) ?>"></span>
-			<?php endforeach ?>
+			<div class="tomorrow-chart__bars" aria-hidden="true">
+				<?php foreach ( $marks as $day => $mark ) : ?>
+					<span class="tomorrow-chart__bar <?= $mark['value'] ? '' : 'is-empty' ?>" style="--share: <?= esc_attr( round( $mark['value'] / $top, 3 ) ) ?>; --day: <?= esc_attr( $day ) ?>"></span>
+				<?php endforeach ?>
+			</div>
 		<?php else : ?>
-			<span class="tomorrow-chart__peak" aria-hidden="true"><?= esc_html( number_format_i18n( $chart->peak() ) ) ?></span>
-
 			<svg viewBox="0 0 <?= esc_attr( Chart::WIDTH ) ?> <?= esc_attr( Chart::HEIGHT ) ?>" preserveAspectRatio="none" aria-hidden="true" focusable="false">
 				<defs>
 					<linearGradient id="<?= esc_attr( "tomorrow-chart-{$view}" ) ?>" x1="0" y1="0" x2="0" y2="1">

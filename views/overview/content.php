@@ -8,20 +8,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 ?>
 <header class="tomorrow-overview__head">
-	<h3><span class="dashicons dashicons-edit" aria-hidden="true"></span>Recently edited</h3>
+	<h3><span class="dashicons dashicons-edit" aria-hidden="true"></span>Recent updates</h3>
 </header>
 
 <ul class="tomorrow-overview__list">
 	<?php foreach ( $data['recent'] as $post ) : ?>
 		<li>
-			<?php if ( $post['url'] ) : ?>
-				<a href="<?= esc_url( $post['url'] ) ?>"><?= esc_html( $post['title'] ) ?></a>
-			<?php else : ?>
-				<span><?= esc_html( $post['title'] ) ?></span>
-			<?php endif ?>
+			<span class="tomorrow-overview__tile dashicons <?= esc_attr( $post['icon'] ) ?>" aria-hidden="true"></span>
+
+			<span class="tomorrow-overview__title">
+				<?php if ( $post['url'] ) : ?>
+					<a href="<?= esc_url( $post['url'] ) ?>"><?= esc_html( $post['title'] ) ?></a>
+				<?php else : ?>
+					<span><?= esc_html( $post['title'] ) ?></span>
+				<?php endif ?>
+
+				<?php if ( $post['status'] ) : ?>
+					<span class="tomorrow-overview__badge"><?= esc_html( $post['status'] ) ?></span>
+				<?php endif ?>
+			</span>
 
 			<time datetime="<?= esc_attr( wp_date( 'c', $post['time'] ) ) ?>" title="<?= esc_attr( Overview::moment( $post['time'] ) ) ?>"><?= esc_html( Overview::ago( $post['time'] ) ) ?></time>
-			<small><?= esc_html( implode( ' · ', array_filter( [ $post['type'], $post['status'], $post['editor'] ] ) ) ) ?></small>
+			<small><?= esc_html( implode( ' · ', array_filter( [ $post['type'], $post['editor'] ] ) ) ) ?></small>
 		</li>
 	<?php endforeach ?>
 </ul>

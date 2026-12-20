@@ -2,7 +2,6 @@
 
 namespace Tomorrow\WordPress\Overview;
 
-use DateTimeImmutable;
 use Tomorrow\WordPress\FormsLibrary;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -14,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Submissions implements Panel {
 
-	const CACHE = 'submissions';
+	const CACHE = 'entries';
 
 	const TYPE = 'af_entry';
 
@@ -36,8 +35,6 @@ final class Submissions implements Panel {
 
 	private const KEPT = 10 * MINUTE_IN_SECONDS;
 
-	private const DAY = 'Y-m-d';
-
 	public function view(): string {
 		return 'submissions';
 	}
@@ -55,65 +52,76 @@ final class Submissions implements Panel {
 
 		$list = admin_url( 'edit.php?post_type=' . self::TYPE );
 
+		$unread = $list . '&' . self::UNREAD_FILTER;
+
 		return [
-			'week'       => new Trend( $counted['week'], $counted['week_before'] ),
-			'month'      => $counted['month'],
+			'graph'      => self::graph( $counted, $list, $unread ),
 			'unread'     => $counted['unread'],
-			'chart'      => new Chart( $counted['days'] ),
-			'spark'      => new Chart( array_slice( $counted['days'], -self::WEEK, null, true ) ),
 			'latest'     => array_values( array_filter( array_map( self::describe( ... ), $counted['latest'] ) ) ),
 			'url'        => $list,
-			'unread_url' => $list . '&' . self::UNREAD_FILTER,
+			'unread_url' => $unread,
 		];
+	}
+
+	private static function graph( array $counted, string $list, string $unread ): Graph {
+		$facts = [
+			[ 'label' => 'Last 7 days', 'value' => $counted['week'], 'url' => '' ],
+			[ 'label' => 'Unread', 'value' => $counted['unread'], 'url' => $counted['unread'] ? $unread : '' ],
+		];
+
+		return new Graph(
+			key: 'submissions',
+			title: 'Form submissions',
+			icon: 'feedback',
+			total: $counted['month'],
+			chart: new Chart( $counted['days'] ),
+			nouns: [ 'submission', 'submissions' ],
+			trend: new Trend( $counted['month'], $counted['month_before'] ),
+			facts: array_values( array_filter( $facts, fn ( array $fact ): bool => null !== $fact['value'] ) ),
+			link: 'All entries',
+			url: $list,
+		);
 	}
 
 	/**
 	 * Only Tomorrow Forms marks entries unread, so beside Advanced Forms there is no unread count.
 	 */
 	private static function count(): array {
-		$today = current_datetime()->setTime( 0, 0 );
-		$week  = self::daysBack( $today, self::WEEK );
-		$month = self::daysBack( $today, self::MONTH );
+		$today = Period::today();
+		$month = Period::start( $today, self::MONTH );
 
 		return [
-			...self::totals( $week, self::daysBack( $today, 2 * self::WEEK ), $month ),
+			...self::totals( Period::start( $today, self::WEEK ), $month, Period::start( $today, 2 * self::MONTH ) ),
 			'unread' => FormsLibrary::isStarted() ? self::unread() : null,
-			'days'   => self::days( $today, $month ),
+			'days'   => Period::days( $today, self::MONTH, self::byDay( $month ) ),
 			'latest' => self::latest(),
 		];
 	}
 
-	/**
-	 * The first moment of a run of days that ends with today.
-	 */
-	private static function daysBack( DateTimeImmutable $today, int $days ): string {
-		return $today->modify( '-' . ( $days - 1 ) . ' days' )->format( 'Y-m-d H:i:s' );
-	}
-
-	private static function totals( string $week, string $week_before, string $month ): array {
+	private static function totals( string $week, string $month, string $month_before ): array {
 		global $wpdb;
 
 		$row = $wpdb->get_row( $wpdb->prepare(
 			"SELECT COUNT(*) AS total,
 				COALESCE(SUM(post_date >= %s), 0) AS week,
-				COALESCE(SUM(post_date >= %s AND post_date < %s), 0) AS week_before,
-				COALESCE(SUM(post_date >= %s), 0) AS month
+				COALESCE(SUM(post_date >= %s), 0) AS month,
+				COALESCE(SUM(post_date >= %s AND post_date < %s), 0) AS month_before
 			FROM {$wpdb->posts} WHERE post_type = %s AND post_status = %s",
 			$week,
-			$week_before,
-			$week,
+			$month,
+			$month_before,
 			$month,
 			self::TYPE,
 			self::STATUS
 		), ARRAY_A );
 
-		return array_map( intval( ... ), (array) $row ) + [ 'total' => 0, 'week' => 0, 'week_before' => 0, 'month' => 0 ];
+		return array_map( intval( ... ), (array) $row ) + [ 'total' => 0, 'week' => 0, 'month' => 0, 'month_before' => 0 ];
 	}
 
 	/**
-	 * @return array<string, int> Entries by day, oldest first, with the days that had none.
+	 * @return array<string, int> Entries by date, for the days that had any.
 	 */
-	private static function days( DateTimeImmutable $today, string $since ): array {
+	private static function byDay( string $since ): array {
 		global $wpdb;
 
 		$found = $wpdb->get_results( $wpdb->prepare(
@@ -124,15 +132,7 @@ final class Submissions implements Panel {
 			$since
 		), ARRAY_A );
 
-		$counts = array_map( intval( ... ), array_column( (array) $found, 'entries', 'day' ) );
-		$days   = [];
-
-		for ( $back = self::MONTH - 1; $back >= 0; $back-- ) {
-			$day          = $today->modify( "-{$back} days" )->format( self::DAY );
-			$days[ $day ] = $counts[ $day ] ?? 0;
-		}
-
-		return $days;
+		return array_map( intval( ... ), array_column( (array) $found, 'entries', 'day' ) );
 	}
 
 	private static function latest(): array {

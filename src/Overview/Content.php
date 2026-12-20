@@ -7,11 +7,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The pages and posts edited most recently, and those not yet published.
+ * The pages and posts edited most recently, how many were edited each day, and those not yet published.
  */
 final class Content implements Panel {
 
-	const CACHE = 'content';
+	const CACHE = 'edits';
 
 	private const CAPABILITY = 'edit_pages';
 
@@ -34,6 +34,8 @@ final class Content implements Panel {
 
 	private const RECENT = 5;
 
+	private const DAYS = 30;
+
 	private const KEPT = 10 * MINUTE_IN_SECONDS;
 
 	private const LAST_EDITOR = '_edit_last';
@@ -53,7 +55,34 @@ final class Content implements Panel {
 		$recent  = array_values( array_filter( array_map( fn ( int $id ): ?array => self::describe( $id, $types ), $counted['recent'] ) ) );
 		$waiting = self::waiting( $counted['waiting'], $types );
 
-		return $recent || $waiting ? [ 'recent' => $recent, 'waiting' => $waiting ] : [];
+		if ( ! $recent && ! $waiting ) {
+			return [];
+		}
+
+		return [
+			'graph'   => self::graph( $counted['days'], $waiting ),
+			'recent'  => $recent,
+			'waiting' => $waiting,
+		];
+	}
+
+	/**
+	 * A post keeps only the day of its last edit, so an earlier period always counts short and there is no trend to show.
+	 */
+	private static function graph( array $days, array $waiting ): Graph {
+		return new Graph(
+			key: 'content',
+			title: 'Content updates',
+			icon: 'edit',
+			total: array_sum( $days ),
+			chart: new Chart( $days ),
+			nouns: [ 'edited', 'edited' ],
+			facts: array_map(
+				fn ( string $label, array $types ): array => [ 'label' => $label, 'value' => array_sum( array_column( $types, 'count' ) ), 'url' => '' ],
+				array_keys( $waiting ),
+				$waiting
+			),
+		);
 	}
 
 	/**
@@ -66,10 +95,29 @@ final class Content implements Panel {
 	}
 
 	private static function count( array $types ): array {
+		$today = Period::today();
+
 		return [
 			'recent'  => self::recent( $types ),
+			'days'    => Period::days( $today, self::DAYS, self::editedByDay( $types, Period::start( $today, self::DAYS ) ) ),
 			'waiting' => self::unpublished( $types ),
 		];
+	}
+
+	/**
+	 * @return array<string, int> Posts by the date of their last edit, for the days that had any.
+	 */
+	private static function editedByDay( array $types, string $since ): array {
+		global $wpdb;
+
+		$marks = implode( ', ', array_fill( 0, count( $types ), '%s' ) );
+		$found = $wpdb->get_results( $wpdb->prepare(
+			"SELECT DATE(post_modified) AS day, COUNT(*) AS posts FROM {$wpdb->posts}
+			WHERE post_type IN ({$marks}) AND post_status IN (%s, %s, %s, %s, %s) AND post_modified >= %s GROUP BY day",
+			...[ ...$types, ...self::LISTED, $since ]
+		), ARRAY_A );
+
+		return array_map( intval( ... ), array_column( (array) $found, 'posts', 'day' ) );
 	}
 
 	private static function recent( array $types ): array {
@@ -115,11 +163,13 @@ final class Content implements Panel {
 		}
 
 		$editor = get_userdata( (int) get_post_meta( $post_id, self::LAST_EDITOR, true ) );
+		$type   = get_post_type_object( $post->post_type );
 
 		return [
 			'title'  => '' === $post->post_title ? '(no title)' : $post->post_title,
 			'url'    => current_user_can( 'edit_post', $post_id ) ? (string) get_edit_post_link( $post_id, 'raw' ) : '',
-			'type'   => (string) get_post_type_object( $post->post_type )->labels->singular_name,
+			'type'   => (string) $type->labels->singular_name,
+			'icon'   => Overview::icon( $type ),
 			'status' => self::UNPUBLISHED[ $post->post_status ] ?? '',
 			'time'   => (int) get_post_timestamp( $post, 'modified' ),
 			'editor' => $editor ? (string) $editor->display_name : '',

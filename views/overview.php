@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$order = 0;
+$order = count( $graphs );
 
 ?>
 <div class="tomorrow-overview-row">
@@ -25,11 +25,38 @@ $order = 0;
 
 		<div class="inside">
 			<div class="tomorrow-overview is-entering">
-				<?php foreach ( $panels as $view => $data ) : ?>
-					<section class="tomorrow-overview__panel tomorrow-overview__panel--<?= esc_attr( $view ) ?>" style="--order: <?= esc_attr( $order++ ) ?>">
-						<?php require Plugin::path( "views/overview/{$view}.php" ) ?>
-					</section>
-				<?php endforeach ?>
+				<section class="tomorrow-hero" aria-label="At a glance">
+					<header class="tomorrow-hero__head">
+						<div class="tomorrow-hero__site">
+							<h3><?= esc_html( get_bloginfo( 'name' ) ) ?></h3>
+
+							<p>
+								<a href="<?= esc_url( home_url( '/' ) ) ?>"><?= esc_html( wp_parse_url( home_url(), PHP_URL_HOST ) ) ?></a>
+								<span><?= esc_html( wp_date( 'l j F' ) ) ?></span>
+							</p>
+						</div>
+
+						<?php require Plugin::path( 'views/overview/new.php' ) ?>
+					</header>
+
+					<?php if ( $graphs ) : ?>
+						<div class="tomorrow-hero__graphs">
+							<?php foreach ( $graphs as $place => $graph ) : ?>
+								<?php require Plugin::path( 'views/overview/graph.php' ) ?>
+							<?php endforeach ?>
+						</div>
+					<?php endif ?>
+				</section>
+
+				<?php if ( $columns ) : ?>
+					<div class="tomorrow-overview__columns">
+						<?php foreach ( $columns as $view => $data ) : ?>
+							<section class="tomorrow-overview__panel tomorrow-overview__panel--<?= esc_attr( $view ) ?>" style="--order: <?= esc_attr( $order++ ) ?>">
+								<?php require Plugin::path( "views/overview/{$view}.php" ) ?>
+							</section>
+						<?php endforeach ?>
+					</div>
+				<?php endif ?>
 
 				<footer class="tomorrow-overview__foot" style="--order: <?= esc_attr( $order ) ?>">
 					<nav aria-label="Shortcuts">

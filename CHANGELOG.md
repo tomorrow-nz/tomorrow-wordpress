@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.0 (2026-12-21)
+
+- Changed: The site overview is on for every site, where it was a switch to turn on. Untick Show a site overview on the dashboard on Settings › General to go back to WordPress's own dashboard
+- Changed: The site overview is as wide as the whole dashboard. Its upper section takes the admin menu's own colours, whichever colour scheme the person uses, and holds the site's name, a New button and up to two charts; under it sit columns for site health, the newest submissions, recent updates and the most viewed pages
+- Changed: With the overview on, every other dashboard box and the welcome panel start hidden for everyone it is shown to, whatever they had chosen before. Each person can bring them back under Screen Options, and their first change there is kept
+- Changed: The charts are form submissions and visitors. Where the site has only one of them, the pages and posts edited each day take the other place, and a site with neither shows that chart alone
+- Changed: A chart has a scale and is drawn in the colour scheme's highlight. Days that are mostly empty, or never have more than two, are drawn as a bar each instead of a line. Submissions are compared over 30 days, not 7
+- Added: A New button in the overview lists Post, Page and each of the site's own post types the person may add, leaving out any whose menu the site has removed
+- Added: The overview shows how WordPress's Site Health last rated the site, to those who may open Site Health, with comments waiting to be approved beside the updates and search engine warning
+- Added: A Request Support button at the foot of the site health column, for administrators
+- Added: Recent updates show each post's type icon and who edited it, with a badge on those not yet published
+
 ## 0.6.0 (2026-12-21)
 
 - Added: Show a site overview on the dashboard, a switch on Settings › General. It adds one box, two columns wide, that sums the site up: form submissions over the last 7 and 30 days with the newest entries, and the pages and posts edited most recently with those still in draft

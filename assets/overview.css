@@ -15,48 +15,26 @@
 
 .tomorrow-overview {
 	--accent: var(--wp-admin-theme-color, #2271b1);
+	--ink: #1d2327;
 	--muted: #646970;
-	--rule: #f0f0f1;
+	--rule: #dcdcde;
+	--ground: #f6f7f7;
+	--night: #1d2327;
+	--night-text: #f0f0f1;
+	--night-raised: color-mix(in srgb, var(--night-text) 5%, var(--night));
+	--night-rule: color-mix(in srgb, var(--night-text) 15%, var(--night));
+	--night-axis: color-mix(in srgb, var(--night-text) 36%, var(--night));
+	--night-muted: color-mix(in srgb, var(--night-text) 66%, var(--night));
+	--series: var(--accent);
+	--bright: color-mix(in srgb, var(--accent) 52%, var(--night-text));
+	--plot: 148px;
 	--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
-	display: flex;
-	flex-wrap: wrap;
-	gap: 1px;
-	overflow: hidden;
-	border-radius: 0 0 8px 8px;
-	background: var(--rule);
-}
-
-.tomorrow-overview__panel,
-.tomorrow-overview__foot {
-	flex: 1 1 380px;
-	box-sizing: border-box;
-	min-width: 0;
-	padding: 16px;
-	background: #fff;
-}
-
-.tomorrow-overview__panel--attention,
-.tomorrow-overview__foot {
-	flex-basis: 100%;
-	padding-block: 10px;
-}
-
-.tomorrow-overview__head {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
+	display: grid;
 	gap: 12px;
-	margin-bottom: 14px;
-}
-
-.tomorrow-overview__head a {
-	font-size: 12px;
-	text-decoration: none;
-}
-
-.tomorrow-overview__head a:hover {
-	text-decoration: underline;
+	padding: 12px;
+	border-radius: 0 0 8px 8px;
+	background: var(--ground);
 }
 
 #dashboard-widgets .tomorrow-overview h3,
@@ -64,125 +42,315 @@
 .tomorrow-overview h3,
 .tomorrow-overview h4 {
 	margin: 0;
-	color: #1d2327;
+	color: var(--ink);
 	font-size: 14px;
 	font-weight: 600;
 	line-height: 1.4;
 }
 
-.tomorrow-overview h3 .dashicons {
-	width: 18px;
-	height: 18px;
-	margin: 0 6px 0 -1px;
-	color: var(--accent);
-	font-size: 18px;
-	vertical-align: -3px;
+.tomorrow-overview a {
+	text-decoration: none;
 }
 
-#dashboard-widgets .tomorrow-overview h4,
-.tomorrow-overview h4 {
-	margin: 16px 0 6px;
-	color: var(--muted);
-	font-size: 11px;
-	font-weight: 500;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
+.tomorrow-overview [hidden] {
+	display: none;
 }
 
-/* Headline numbers, with their change and sparkline */
+/* The dark upper section: the site's name, the New menu and the graphs */
 
-.tomorrow-overview__stats {
+.tomorrow-hero {
+	padding: 20px;
+	border: 1px solid var(--night);
+	border-radius: 12px;
+	background: var(--night);
+	color: var(--night-text);
+}
+
+.tomorrow-hero__head {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 12px 32px;
-}
-
-.tomorrow-overview__stat {
-	display: grid;
-	grid-template-columns: auto auto 1fr;
 	align-items: center;
-	gap: 2px 8px;
+	justify-content: space-between;
+	gap: 12px 24px;
 }
 
-.tomorrow-overview__label {
-	grid-column: 1 / -1;
-	color: var(--muted);
+#dashboard-widgets .tomorrow-hero__site h3,
+.tomorrow-hero__site h3 {
+	color: var(--night-text);
+	font-size: 20px;
+	letter-spacing: -0.01em;
+	line-height: 1.3;
+}
+
+.tomorrow-hero__site p {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 8px;
+	margin: 2px 0 0;
+	color: var(--night-muted);
 	font-size: 12px;
 }
 
-.tomorrow-overview__stat strong {
-	color: #1d2327;
-	font-size: 30px;
+.tomorrow-hero__site p span::before {
+	margin-right: 8px;
+	content: "·" / "";
+}
+
+.tomorrow-hero a {
+	color: var(--bright);
+}
+
+.tomorrow-hero a:hover,
+.tomorrow-hero a:focus {
+	color: var(--night-text);
+}
+
+.tomorrow-hero :focus-visible {
+	outline: 2px solid var(--bright);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+.tomorrow-new {
+	position: relative;
+}
+
+.tomorrow-new__button {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	height: 36px;
+	padding: 0 10px 0 14px;
+	border: 0;
+	border-radius: 8px;
+	background: var(--accent);
+	color: #fff;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 0.12s;
+}
+
+.tomorrow-new__button:hover,
+.tomorrow-new__button[aria-expanded="true"] {
+	background: color-mix(in srgb, var(--accent) 86%, #fff);
+}
+
+.tomorrow-new__button .dashicons {
+	width: 16px;
+	height: 16px;
+	font-size: 16px;
+	transition: transform 0.2s var(--ease);
+}
+
+.tomorrow-new__button[aria-expanded="true"] .dashicons {
+	transform: rotate(45deg);
+}
+
+.tomorrow-new__menu {
+	position: absolute;
+	top: calc(100% + 6px);
+	right: 0;
+	z-index: 10;
+	box-sizing: border-box;
+	min-width: 200px;
+	margin: 0;
+	padding: 4px;
+	border: 1px solid var(--night-rule);
+	border-radius: 10px;
+	background: var(--night-raised);
+	box-shadow: 0 12px 28px rgb(0 0 0 / 0.4);
+}
+
+.tomorrow-new__menu li {
+	margin: 0;
+}
+
+.tomorrow-hero .tomorrow-new__menu a {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 10px;
+	border-radius: 6px;
+	color: var(--night-text);
+	white-space: nowrap;
+}
+
+.tomorrow-hero .tomorrow-new__menu a:hover,
+.tomorrow-hero .tomorrow-new__menu a:focus {
+	outline: none;
+	background: var(--night-rule);
+	box-shadow: none;
+	color: var(--night-text);
+}
+
+.tomorrow-new__menu .dashicons {
+	width: 18px;
+	height: 18px;
+	color: var(--night-muted);
+	font-size: 18px;
+}
+
+.tomorrow-hero__graphs {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+	gap: 12px;
+	margin-top: 20px;
+}
+
+.tomorrow-graph {
+	min-width: 0;
+	padding: 16px 16px 12px;
+	border: 1px solid var(--night-rule);
+	border-radius: 8px;
+}
+
+.tomorrow-graph__head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	font-size: 12px;
+}
+
+#dashboard-widgets .tomorrow-graph h4,
+.tomorrow-graph h4 {
+	color: var(--night-text);
+	font-size: 13px;
 	font-weight: 500;
+}
+
+.tomorrow-graph h4 .dashicons {
+	width: 16px;
+	height: 16px;
+	margin-right: 6px;
+	color: var(--bright);
+	font-size: 16px;
+	vertical-align: -3px;
+}
+
+.tomorrow-graph__numbers {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 12px 24px;
+	margin: 12px 0 16px;
+}
+
+.tomorrow-graph__total {
+	display: grid;
+	grid-template-columns: auto auto;
+	align-items: center;
+	justify-content: start;
+	gap: 0 10px;
+	margin: 0;
+}
+
+.tomorrow-graph__total strong {
+	color: var(--night-text);
+	font-size: 36px;
+	font-weight: 600;
 	font-variant-numeric: tabular-nums;
 	letter-spacing: -0.02em;
-	line-height: 1.15;
+	line-height: 1.1;
+}
+
+.tomorrow-graph__period {
+	grid-column: 1 / -1;
+	color: var(--night-muted);
+	font-size: 12px;
+}
+
+.tomorrow-graph__facts {
+	display: flex;
+	margin: 0;
+}
+
+.tomorrow-graph__facts div {
+	padding: 0 16px;
+	border-left: 1px solid var(--night-rule);
+}
+
+.tomorrow-graph__facts div:last-child {
+	padding-right: 0;
+}
+
+.tomorrow-graph__facts dt {
+	color: var(--night-muted);
+	font-size: 11px;
+	white-space: nowrap;
+}
+
+.tomorrow-graph__facts dd {
+	margin: 0;
+	color: var(--night-text);
+	font-size: 16px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
 }
 
 .tomorrow-overview__chip {
-	padding: 2px 7px;
+	padding: 2px 8px;
 	border-radius: 999px;
-	background: #f0f0f1;
-	color: #50575e;
+	background: color-mix(in srgb, var(--series) 24%, var(--night));
+	color: var(--night-text);
 	font-size: 11px;
-	font-weight: 500;
+	font-weight: 600;
 	line-height: 1.5;
 	white-space: nowrap;
 }
 
-.tomorrow-overview__chip--up {
-	background: #edfaef;
-	color: #007017;
+.tomorrow-overview__chip--level {
+	background: var(--night-rule);
 }
 
-.tomorrow-overview__chip--down {
-	background: #fcf0f1;
-	color: #b32d2e;
-}
-
-.tomorrow-overview__spark {
-	width: 64px;
-	height: 26px;
-	overflow: visible;
-}
-
-.tomorrow-overview__spark-line,
-.tomorrow-chart__line {
-	fill: none;
-	stroke: var(--accent);
-	stroke-width: 2;
-	stroke-linecap: round;
-	stroke-linejoin: round;
-}
-
-.tomorrow-overview__spark-line {
-	stroke-width: 1.5;
-}
-
-.tomorrow-overview__spark-area {
-	fill: var(--accent);
-	opacity: 0.1;
-}
-
-/* The daily chart */
+/* A graph's chart: a line or a bar for each day, under a scale */
 
 .tomorrow-chart {
-	margin: 18px 0 14px;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 6px 8px;
+	margin: 0;
+	color: var(--night-muted);
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+}
+
+.tomorrow-chart__scale {
+	display: grid;
+	height: var(--plot);
+	text-align: right;
+}
+
+.tomorrow-chart__scale span {
+	grid-area: 1 / 1;
+	align-self: start;
+	transform: translateY(calc(var(--plot) * 0.1 - 50%));
+}
+
+.tomorrow-chart__scale span:nth-child(2) {
+	transform: translateY(calc(var(--plot) * 0.55 - 50%));
+}
+
+.tomorrow-chart__scale span:nth-child(3) {
+	transform: translateY(calc(var(--plot) - 50%));
 }
 
 .tomorrow-chart__plot {
 	position: relative;
-	height: 112px;
-	margin-left: 22px;
-	border-bottom: 1px solid #dcdcde;
-	background: linear-gradient(#f0f0f1, #f0f0f1) 0 50% / 100% 1px no-repeat;
-	outline-offset: 4px;
+	height: var(--plot);
+	border-radius: 2px;
+	background:
+		repeating-linear-gradient(90deg, var(--night-rule) 0 3px, transparent 3px 7px) 0 10% / 100% 1px no-repeat,
+		repeating-linear-gradient(90deg, var(--night-rule) 0 3px, transparent 3px 7px) 0 55% / 100% 1px no-repeat,
+		linear-gradient(var(--night-axis), var(--night-axis)) 0 100% / 100% 1px no-repeat;
 	cursor: crosshair;
 }
 
-.tomorrow-chart__plot:focus-visible {
-	outline: 2px solid var(--accent);
-	border-radius: 2px;
+.tomorrow-hero .tomorrow-chart__plot:focus-visible {
+	outline-offset: 4px;
 }
 
 .tomorrow-chart svg {
@@ -192,52 +360,82 @@
 	overflow: visible;
 }
 
+.tomorrow-chart__line {
+	fill: none;
+	stroke: var(--series);
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
 .tomorrow-chart__fade-from {
-	stop-color: var(--accent);
-	stop-opacity: 0.26;
+	stop-color: var(--series);
+	stop-opacity: 0.45;
 }
 
 .tomorrow-chart__fade-to {
-	stop-color: var(--accent);
+	stop-color: var(--series);
 	stop-opacity: 0;
 }
 
-.tomorrow-chart__peak,
-.tomorrow-chart__plot::before {
+.tomorrow-chart__point {
 	position: absolute;
-	top: 10%;
-	right: calc(100% + 6px);
-	color: var(--muted);
-	font-size: 11px;
-	font-variant-numeric: tabular-nums;
-	line-height: 1;
-	transform: translateY(-50%);
-}
-
-.tomorrow-chart__plot::before {
-	top: 100%;
-	content: "0";
-}
-
-.tomorrow-chart__point,
-.tomorrow-chart__dot {
-	position: absolute;
-	width: 9px;
-	height: 9px;
-	margin: -6.5px 0 0 -6.5px;
-	border: 2px solid #fff;
+	width: 8px;
+	height: 8px;
+	margin: -6px 0 0 -6px;
+	border: 2px solid var(--night);
 	border-radius: 50%;
-	background: var(--accent);
-	box-shadow: 0 0 0 1px var(--accent);
+	background: var(--series);
 	pointer-events: none;
 }
 
 .tomorrow-chart__point--latest {
-	box-shadow: 0 0 0 1px var(--accent), 0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent);
+	box-shadow: 0 0 0 4px color-mix(in srgb, var(--series) 30%, transparent);
 }
 
 .tomorrow-chart__point--hover {
+	border-color: var(--night-text);
 	transition: left 0.08s linear, top 0.08s linear;
+}
+
+.tomorrow-chart__bars {
+	display: grid;
+	grid-auto-columns: minmax(0, 1fr);
+	grid-auto-flow: column;
+	position: absolute;
+	inset: 0;
+}
+
+.tomorrow-chart__bar {
+	position: relative;
+	border-radius: 3px 3px 0 0;
+	transition: background-color 0.1s;
+}
+
+.tomorrow-chart__bar::before {
+	position: absolute;
+	bottom: 0;
+	left: 50%;
+	width: min(64%, 20px);
+	height: max(2px, calc(var(--share) * 90%));
+	border-radius: 3px 3px 0 0;
+	background: var(--series);
+	content: "";
+	transform: translateX(-50%);
+	transform-origin: bottom;
+}
+
+.tomorrow-chart__bar.is-empty::before {
+	border-radius: 1px;
+	background: var(--night-axis);
+}
+
+.tomorrow-chart__bar.is-current {
+	background: var(--night-rule);
+}
+
+.tomorrow-chart__bar.is-current::before {
+	background: color-mix(in srgb, var(--series) 55%, var(--night-text));
 }
 
 .tomorrow-chart__guide {
@@ -245,7 +443,7 @@
 	top: 0;
 	bottom: 0;
 	width: 1px;
-	background: color-mix(in srgb, var(--accent) 35%, transparent);
+	background: var(--night-axis);
 	pointer-events: none;
 	transition: left 0.08s linear;
 }
@@ -254,61 +452,236 @@
 	position: absolute;
 	top: 0;
 	z-index: 2;
-	padding: 5px 9px;
-	border-radius: 4px;
-	background: #1d2327;
-	color: #f0f0f1;
+	padding: 6px 10px;
+	border-radius: 6px;
+	background: #fff;
+	box-shadow: 0 6px 16px rgb(0 0 0 / 0.35);
+	color: #50575e;
 	font-size: 12px;
 	line-height: 1.4;
 	white-space: nowrap;
 	pointer-events: none;
-	transform: translateX(10px);
+	transform: translateX(12px);
 }
 
 .tomorrow-chart__tip.is-before {
-	transform: translateX(calc(-100% - 10px));
+	transform: translateX(calc(-100% - 12px));
 }
 
 .tomorrow-chart__tip strong {
 	display: block;
-	color: #fff;
+	color: var(--ink);
 	font-weight: 600;
-}
-
-.tomorrow-chart [hidden] {
-	display: none;
 }
 
 .tomorrow-chart figcaption {
 	display: flex;
+	grid-column: 2;
 	justify-content: space-between;
-	margin: 5px 0 0 22px;
+}
+
+/* The columns under it: site health, submissions, recent updates and the most viewed pages */
+
+.tomorrow-overview__columns {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.tomorrow-overview__panel {
+	flex: 1 1 270px;
+	box-sizing: border-box;
+	min-width: 0;
+	padding: 16px;
+	border: 1px solid var(--rule);
+	border-radius: 8px;
+	background: #fff;
+}
+
+.tomorrow-overview__head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 12px;
+	font-size: 12px;
+}
+
+.tomorrow-overview__head a:hover {
+	text-decoration: underline;
+}
+
+.tomorrow-overview h3 > .dashicons {
+	width: 18px;
+	height: 18px;
+	margin: 0 6px 0 -1px;
+	color: var(--accent);
+	font-size: 18px;
+	vertical-align: -3px;
+}
+
+#dashboard-widgets .tomorrow-overview__panel h4,
+.tomorrow-overview__panel h4 {
+	margin: 16px 0 2px;
 	color: var(--muted);
 	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
 }
 
-.tomorrow-chart--sparse .tomorrow-chart__plot {
-	height: 36px;
-	margin-left: 0;
-	background: none;
+.tomorrow-overview__badge {
+	flex: none;
+	padding: 1px 7px;
+	border-radius: 999px;
+	background: #f0f0f1;
+	color: #50575e;
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1.5;
+	white-space: nowrap;
 }
 
-.tomorrow-chart--sparse .tomorrow-chart__plot::before {
-	content: none;
+.tomorrow-overview__badge--new {
+	margin-left: 6px;
+	background: color-mix(in srgb, var(--accent) 12%, #fff);
+	color: color-mix(in srgb, var(--accent) 88%, #000);
+	vertical-align: 1px;
 }
 
-.tomorrow-chart--sparse figcaption {
-	margin-left: 0;
+.tomorrow-overview__panel--health {
+	display: flex;
+	flex-direction: column;
 }
 
-.tomorrow-chart__dot {
-	top: 100%;
-	width: calc(7px + var(--count) * 3px);
-	height: calc(7px + var(--count) * 3px);
-	margin: calc((11px + var(--count) * 3px) / -2) 0 0 calc((11px + var(--count) * 3px) / -2);
+.tomorrow-overview__support {
+	margin: auto 0 0;
+	padding-top: 16px;
 }
 
-/* Lists */
+.tomorrow-health {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	gap: 12px;
+	padding: 12px;
+	border: 1px solid var(--rule);
+	border-radius: 8px;
+	background: var(--ground);
+}
+
+.tomorrow-health__ring {
+	width: 44px;
+	height: 44px;
+	transform: rotate(-90deg);
+}
+
+.tomorrow-health__ring circle {
+	fill: none;
+	stroke: var(--rule);
+	stroke-width: 4;
+	stroke-linecap: round;
+}
+
+.tomorrow-health--good .tomorrow-health__ring circle + circle {
+	stroke: #00a32a;
+}
+
+.tomorrow-health--improve .tomorrow-health__ring circle + circle {
+	stroke: #dba617;
+}
+
+.tomorrow-health--unknown .tomorrow-health__ring circle + circle {
+	stroke: none;
+}
+
+.tomorrow-health p {
+	margin: 0;
+	color: var(--muted);
+	font-size: 12px;
+}
+
+.tomorrow-health p strong {
+	display: block;
+	color: var(--ink);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.tomorrow-health dl {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	margin: 0;
+	border: 1px solid var(--rule);
+	border-radius: 6px;
+	background: #fff;
+}
+
+.tomorrow-health dl div {
+	padding: 8px 10px;
+}
+
+.tomorrow-health dl div + div {
+	border-left: 1px solid var(--rule);
+}
+
+.tomorrow-health dt {
+	overflow: hidden;
+	color: var(--muted);
+	font-size: 11px;
+	text-overflow: ellipsis;
+}
+
+.tomorrow-health dd {
+	margin: 0;
+	color: var(--ink);
+	font-size: 16px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.tomorrow-overview__notes {
+	margin: 0;
+}
+
+.tomorrow-overview__notes li {
+	display: grid;
+	grid-template-columns: 20px minmax(0, 1fr);
+	gap: 0 8px;
+	margin: 0;
+	padding: 8px 0;
+}
+
+.tomorrow-overview__notes li + li {
+	border-top: 1px solid #f0f0f1;
+}
+
+.tomorrow-overview__notes .dashicons {
+	grid-row: span 2;
+	color: #996800;
+}
+
+.tomorrow-overview__notes a {
+	grid-column: 2;
+	font-size: 12px;
+}
+
+.tomorrow-overview__clear,
+.tomorrow-overview__aside {
+	margin: 12px 0 0;
+	color: var(--muted);
+	font-size: 12px;
+}
+
+.tomorrow-overview__clear .dashicons {
+	width: 16px;
+	height: 16px;
+	margin-right: 6px;
+	color: #00a32a;
+	font-size: 16px;
+	vertical-align: -3px;
+}
 
 .tomorrow-overview__list {
 	margin: 0 -8px;
@@ -316,44 +689,83 @@
 
 .tomorrow-overview__list li {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
-	gap: 0 12px;
+	grid-template-columns: 32px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0 10px;
 	position: relative;
 	margin: 0;
 	padding: 7px 8px;
-	border-radius: 4px;
+	border-radius: 6px;
 	transition: background-color 0.12s;
 }
 
-.tomorrow-overview__list li + li::after {
+.tomorrow-overview__list li:hover {
+	background: var(--ground);
+}
+
+.tomorrow-overview__tile.dashicons {
+	grid-row: span 2;
+	position: relative;
+	box-sizing: border-box;
+	width: 32px;
+	height: 32px;
+	border: 1px solid var(--rule);
+	border-radius: 6px;
+	background: var(--ground);
+	color: #50575e;
+	font-size: 16px;
+	line-height: 30px;
+}
+
+.tomorrow-overview__list li:hover .tomorrow-overview__tile {
+	background: #fff;
+}
+
+.is-unread .tomorrow-overview__tile::after {
 	position: absolute;
-	top: 0;
-	right: 8px;
-	left: 8px;
-	border-top: 1px solid var(--rule);
+	top: -4px;
+	right: -4px;
+	width: 8px;
+	height: 8px;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	background: var(--accent);
 	content: "";
 }
 
-.tomorrow-overview__list li:hover {
-	background: #f6f7f7;
+.tomorrow-overview__title {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
 }
 
-.tomorrow-overview__list li > :first-child {
+.tomorrow-overview__title > :first-child {
 	overflow: hidden;
-	text-decoration: none;
+	color: var(--ink);
+	font-weight: 500;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-.tomorrow-overview__list li > a:first-child::before {
+.tomorrow-overview__title > a:hover,
+.tomorrow-overview__title > a:focus {
+	color: var(--accent);
+}
+
+.tomorrow-overview__list a::before {
 	position: absolute;
 	inset: 0;
 	content: "";
 }
 
+.tomorrow-overview__list .is-unread a {
+	font-weight: 600;
+}
+
 .tomorrow-overview__list time,
 .tomorrow-overview__list small,
-.tomorrow-overview__list li > span:last-child {
+.tomorrow-overview__list--ranked li > span {
 	color: var(--muted);
 	font-size: 12px;
 	font-variant-numeric: tabular-nums;
@@ -361,13 +773,9 @@
 }
 
 .tomorrow-overview__list small {
-	grid-column: 1 / -1;
+	grid-column: 2 / -1;
 	overflow: hidden;
 	text-overflow: ellipsis;
-}
-
-.tomorrow-overview__list .is-unread a {
-	font-weight: 600;
 }
 
 .tomorrow-overview__list--ranked {
@@ -375,32 +783,43 @@
 }
 
 .tomorrow-overview__list--ranked li {
-	padding-bottom: 11px;
+	grid-template-columns: minmax(0, 1fr) auto;
+	padding-bottom: 12px;
 }
 
-.tomorrow-overview__list--ranked li::before {
+.tomorrow-overview__list--ranked li > a {
+	overflow: hidden;
+	color: var(--ink);
+	font-weight: 500;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tomorrow-overview__list--ranked li::before,
+.tomorrow-overview__list--ranked li::after {
 	position: absolute;
 	bottom: 5px;
 	left: 8px;
-	width: calc((100% - 16px) * var(--share));
+	width: calc(100% - 16px);
 	height: 3px;
 	border-radius: 2px;
-	background: var(--accent);
+	background: #f0f0f1;
 	content: "";
-	transform-origin: left;
 }
 
-.tomorrow-overview__list--ranked li + li::after {
-	content: none;
+.tomorrow-overview__list--ranked li::after {
+	width: calc((100% - 16px) * var(--share));
+	background: var(--accent);
+	transform-origin: left;
 }
 
 .tomorrow-overview__waiting {
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr);
-	gap: 4px 12px;
+	gap: 6px 12px;
 	margin: 8px 0 0;
 	padding-top: 12px;
-	border-top: 1px solid var(--rule);
+	border-top: 1px solid #f0f0f1;
 	font-size: 12px;
 }
 
@@ -417,37 +836,19 @@
 
 .tomorrow-overview__waiting a {
 	padding: 1px 8px;
+	border: 1px solid var(--rule);
 	border-radius: 999px;
-	background: #f6f7f7;
-	text-decoration: none;
+	background: var(--ground);
 	transition: background-color 0.12s;
 }
 
 .tomorrow-overview__waiting a:hover {
-	background: color-mix(in srgb, var(--accent) 12%, #fff);
+	background: color-mix(in srgb, var(--accent) 10%, #fff);
 }
 
 .tomorrow-overview__waiting a span {
 	color: var(--muted);
 	font-variant-numeric: tabular-nums;
-}
-
-.tomorrow-overview__notes {
-	margin: 0;
-}
-
-.tomorrow-overview__notes li {
-	margin: 0;
-	padding: 2px 0 2px 26px;
-}
-
-.tomorrow-overview__notes .dashicons {
-	margin-left: -26px;
-	color: #996800;
-}
-
-.tomorrow-overview__panel--attention {
-	background: #fcf9e8;
 }
 
 /* Shortcuts and the studio's mark */
@@ -458,7 +859,7 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 6px 24px;
-	background: #f6f7f7;
+	padding: 2px 4px;
 	font-size: 12px;
 }
 
@@ -466,6 +867,10 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 4px 16px;
+}
+
+.tomorrow-overview__foot nav a:hover {
+	text-decoration: underline;
 }
 
 .tomorrow-overview__credit {
@@ -479,7 +884,7 @@
 
 .tomorrow-overview__credit a {
 	display: flex;
-	color: #1d2327;
+	color: var(--ink);
 	transition: color 0.12s;
 }
 
@@ -498,55 +903,67 @@
 }
 
 .tomorrow-overview__credit > .tomorrow-overview__mark {
-	color: #1d2327;
+	color: var(--ink);
 }
 
 /* Arriving, once, when the dashboard loads */
 
 @media (prefers-reduced-motion: no-preference) {
+	.js .is-entering .tomorrow-hero {
+		animation: tomorrow-rise 0.5s var(--ease) both;
+	}
+
+	.js .is-entering .tomorrow-graph,
 	.js .is-entering .tomorrow-overview__panel,
 	.js .is-entering .tomorrow-overview__foot {
-		animation: tomorrow-rise 0.45s var(--ease) both;
-		animation-delay: calc(var(--order) * 60ms);
+		animation: tomorrow-rise 0.5s var(--ease) both;
+		animation-delay: calc(120ms + var(--order) * 70ms);
 	}
 
-	.js .is-entering .tomorrow-chart__line,
-	.js .is-entering .tomorrow-overview__spark-line {
-		animation: tomorrow-draw 0.9s var(--ease) both;
-		animation-delay: calc(var(--order) * 60ms + 150ms);
+	.js .is-entering .tomorrow-chart__line {
+		animation: tomorrow-draw 1.1s var(--ease) both;
+		animation-delay: calc(300ms + var(--order) * 70ms);
 	}
 
-	.js .is-entering .tomorrow-chart__area,
-	.js .is-entering .tomorrow-overview__spark-area {
-		animation: tomorrow-fill 0.6s ease-out both;
-		animation-delay: calc(var(--order) * 60ms + 550ms);
+	.js .is-entering .tomorrow-chart__area {
+		animation: tomorrow-fill 0.7s ease-out both;
+		animation-delay: calc(800ms + var(--order) * 70ms);
 	}
 
-	.js .is-entering .tomorrow-chart__point--latest,
-	.js .is-entering .tomorrow-chart__dot {
+	.js .is-entering .tomorrow-chart__point--latest {
 		animation: tomorrow-pop 0.35s var(--ease) both;
-		animation-delay: calc(var(--order) * 60ms + 950ms);
+		animation-delay: calc(1300ms + var(--order) * 70ms);
 	}
 
-	.js .is-entering .tomorrow-chart__dot {
-		animation-delay: calc(var(--order) * 60ms + 250ms);
-	}
-
-	.js .is-entering .tomorrow-overview__list--ranked li::before {
-		animation: tomorrow-grow 0.6s var(--ease) both;
-		animation-delay: calc(var(--order) * 60ms + 300ms + var(--rank) * 70ms);
+	.js .is-entering .tomorrow-chart__bar::before {
+		animation: tomorrow-grow-up 0.6s var(--ease) both;
+		animation-delay: calc(300ms + var(--order) * 70ms + var(--day) * 18ms);
 	}
 
 	.js .is-entering .tomorrow-overview__chip {
 		animation: tomorrow-pop 0.3s var(--ease) both;
-		animation-delay: calc(var(--order) * 60ms + 700ms);
+		animation-delay: calc(800ms + var(--order) * 70ms);
+	}
+
+	.js .is-entering .tomorrow-health__ring circle + circle {
+		animation: tomorrow-sweep 0.9s var(--ease) both;
+		animation-delay: calc(300ms + var(--order) * 70ms);
+	}
+
+	.js .is-entering .tomorrow-overview__list--ranked li::after {
+		animation: tomorrow-grow 0.6s var(--ease) both;
+		animation-delay: calc(300ms + var(--order) * 70ms + var(--rank) * 70ms);
+	}
+
+	.tomorrow-new__menu:not([hidden]) {
+		animation: tomorrow-drop 0.16s var(--ease);
 	}
 }
 
 @keyframes tomorrow-rise {
 	from {
 		opacity: 0;
-		transform: translateY(8px);
+		transform: translateY(10px);
 	}
 }
 
@@ -563,7 +980,6 @@
 @keyframes tomorrow-fill {
 	from {
 		opacity: 0;
-		transform: translateY(6px);
 	}
 }
 
@@ -580,16 +996,37 @@
 	}
 }
 
+@keyframes tomorrow-grow-up {
+	from {
+		transform: translateX(-50%) scaleY(0);
+	}
+}
+
+@keyframes tomorrow-sweep {
+	from {
+		stroke-dasharray: 0 100;
+	}
+}
+
+@keyframes tomorrow-drop {
+	from {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+}
+
+/* The box in the dashboard: ahead of the columns and as wide as all of them */
+
 .tomorrow-overview-row {
 	margin: 16px 20px 0 0;
 }
 
 #dashboard-widgets .tomorrow-overview-row {
-	margin: 0;
+	margin: 0 8px 16px;
 }
 
 #dashboard-widgets #tomorrow_site_overview {
-	margin: 0 8px 16px;
+	margin: 0;
 	border-radius: 8px;
 }
 
@@ -597,58 +1034,32 @@
 	cursor: pointer;
 }
 
-@media only screen and (min-width: 800px) {
-	#wpbody-content #dashboard-widgets:has(> .tomorrow-overview-row):not(.columns-1) {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		grid-template-rows: auto auto auto 1fr;
-	}
-
-	#wpbody-content #dashboard-widgets:has(> .tomorrow-overview-row):not(.columns-1) .postbox-container:is(#postbox-container-1, #postbox-container-2, #postbox-container-3, #postbox-container-4) {
-		float: none;
-		width: auto;
-		grid-column: 2;
-	}
-
-	#dashboard-widgets:not(.columns-1) > .tomorrow-overview-row {
-		grid-column: 1 / span 2;
-		grid-row: 1;
-	}
-
-	#wpbody-content #dashboard-widgets:has(> .tomorrow-overview-row):not(.columns-1) .postbox-container#postbox-container-1 {
-		grid-column: 1;
-		grid-row: 2 / -1;
-	}
+body:not(.is-dragging-metaboxes) #dashboard-widgets:has(> .tomorrow-overview-row) .postbox-container .empty-container {
+	height: 0;
+	min-height: 0;
+	margin-block: 0;
+	outline: none;
 }
 
-@media only screen and (min-width: 1500px) {
-	#wpbody-content #dashboard-widgets:has(> .tomorrow-overview-row):not(.columns-1, .columns-2) {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		grid-template-rows: auto 1fr;
-	}
-
-	#wpbody-content #dashboard-widgets:has(> .tomorrow-overview-row):not(.columns-1, .columns-2) .postbox-container#postbox-container-2 {
-		grid-row: 2 / -1;
-	}
-
-	#wpbody-content #dashboard-widgets:has(> .tomorrow-overview-row):not(.columns-1, .columns-2) .postbox-container#postbox-container-3 {
-		grid-column: 3;
-		grid-row: 1 / -1;
-	}
-
-	#wpbody-content #dashboard-widgets:has(> .tomorrow-overview-row):not(.columns-1, .columns-2) .postbox-container#postbox-container-4 {
-		grid-column: 3;
-		grid-row: 3;
-	}
+body:not(.is-dragging-metaboxes) #dashboard-widgets:has(> .tomorrow-overview-row) .postbox-container .empty-container::after {
+	content: none;
 }
 
-@media only screen and (min-width: 1801px) {
-	#wpbody-content #dashboard-widgets:has(> .tomorrow-overview-row):not(.columns-1, .columns-2) {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+@media only screen and (max-width: 782px) {
+	.tomorrow-overview {
+		padding: 8px;
 	}
 
-	#wpbody-content #dashboard-widgets:has(> .tomorrow-overview-row):not(.columns-1, .columns-2) .postbox-container#postbox-container-4 {
-		grid-column: 4;
-		grid-row: 1 / -1;
+	.tomorrow-hero {
+		padding: 14px;
+	}
+
+	.tomorrow-graph {
+		padding: 12px 12px 10px;
+	}
+
+	.tomorrow-graph__facts div:first-child {
+		padding-left: 0;
+		border-left: 0;
 	}
 }

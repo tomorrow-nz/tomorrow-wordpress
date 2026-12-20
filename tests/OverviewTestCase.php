@@ -40,6 +40,7 @@ abstract class OverviewTestCase extends TestCase {
 		Functions\when( 'current_datetime' )->alias( fn (): DateTimeImmutable => new DateTimeImmutable( self::NOW, new DateTimeZone( 'Pacific/Auckland' ) ) );
 		Functions\when( 'admin_url' )->alias( fn ( string $path = '' ): string => "https://example.nz/wp-admin/{$path}" );
 		Functions\when( 'self_admin_url' )->alias( fn ( string $path = '' ): string => "https://example.nz/wp-admin/{$path}" );
+		Functions\when( 'get_bloginfo' )->justReturn( 'Example & Co' );
 		Functions\when( 'home_url' )->alias( fn ( string $path = '' ): string => "https://example.nz{$path}" );
 		Functions\when( 'number_format_i18n' )->alias( fn ( int|float $number ): string => number_format( $number ) );
 		Functions\when( 'human_time_diff' )->justReturn( '3 days' );

@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Visitors, page views and the most viewed pages, from the first analytics source the site has connected.
+ * Visitors by day, page views and the most viewed pages, from the first analytics source the site has connected.
  */
 final class Visitors implements Panel {
 
@@ -43,15 +43,28 @@ final class Visitors implements Panel {
 		$traffic = Traffic::fromArray( $kept );
 
 		return [
-			'visitors' => $traffic->visitorTrend(),
-			'views'    => $traffic->viewTrend(),
-			'chart'    => new Chart( $traffic->daily( 'visitors' ) ),
-			'sparks'   => [ new Chart( $traffic->daily( 'visitors' ) ), new Chart( $traffic->daily( 'views' ) ) ],
-			'pages'    => $traffic->pages,
-			'days'     => self::DAYS,
-			'source'   => $provider->name(),
-			'url'      => $provider->url(),
+			'graph'  => self::graph( $traffic, $provider ),
+			'pages'  => $traffic->pages,
+			'listed' => (bool) $traffic->pages,
+			'days'   => self::DAYS,
+			'source' => $provider->name(),
+			'url'    => $provider->url(),
 		];
+	}
+
+	private static function graph( Traffic $traffic, Provider $provider ): Graph {
+		return new Graph(
+			key: 'visitors',
+			title: 'Visitors',
+			icon: 'chart-area',
+			total: $traffic->visitors,
+			chart: new Chart( $traffic->daily( 'visitors' ) ),
+			nouns: [ 'visitor', 'visitors' ],
+			trend: $traffic->visitorTrend(),
+			facts: [ [ 'label' => 'Page views', 'value' => $traffic->views, 'url' => '' ] ],
+			link: $provider->name(),
+			url: $provider->url(),
+		);
 	}
 
 	private static function provider(): ?Provider {

@@ -14,7 +14,7 @@ use Tomorrow\WordPress\Tests\OverviewTestCase;
 #[RunTestsInSeparateProcesses]
 class OverviewSubmissionsTest extends OverviewTestCase {
 
-	private const TOTALS = [ 'total' => '743', 'week' => '6', 'week_before' => '4', 'month' => '19' ];
+	private const TOTALS = [ 'total' => '743', 'week' => '6', 'month' => '19', 'month_before' => '12' ];
 
 	private const ENTRIES = [
 		41 => [ 'entry_form' => 'form_contact', '_email' => 'field_1', 'first_name' => 'Ana', 'email' => 'ana@example.org', '_tomorrow_forms_unread' => '1' ],
@@ -52,9 +52,12 @@ class OverviewSubmissionsTest extends OverviewTestCase {
 
 		$data = new Submissions()->data();
 
-		$this->assertSame( [ 6, 4 ], [ $data['week']->now, $data['week']->before ] );
-		$this->assertSame( Direction::Up, $data['week']->direction() );
-		$this->assertSame( 19, $data['month'] );
+		$graph = $data['graph'];
+
+		$this->assertSame( [ 19, 19, 12 ], [ $graph->total, $graph->trend->now, $graph->trend->before ] );
+		$this->assertSame( Direction::Up, $graph->trend->direction() );
+		$this->assertSame( [ [ 'label' => 'Last 7 days', 'value' => 6, 'url' => '' ] ], $graph->facts );
+		$this->assertSame( [ '30 days', 'All entries' ], [ $graph->period(), $graph->link ] );
 		$this->assertNull( $data['unread'] );
 		$this->assertSame( 'https://example.nz/wp-admin/edit.php?post_type=af_entry', $data['url'] );
 	}
@@ -65,6 +68,7 @@ class OverviewSubmissionsTest extends OverviewTestCase {
 		$data = new Submissions()->data();
 
 		$this->assertSame( 3, $data['unread'] );
+		$this->assertSame( [ 'label' => 'Unread', 'value' => 3, 'url' => 'https://example.nz/wp-admin/edit.php?post_type=af_entry&entry_read=unread' ], $data['graph']->facts[1] );
 		$this->assertSame( 'https://example.nz/wp-admin/edit.php?post_type=af_entry&entry_read=unread', $data['unread_url'] );
 	}
 
@@ -73,19 +77,18 @@ class OverviewSubmissionsTest extends OverviewTestCase {
 
 		new Submissions()->data();
 
-		$this->assertSame( [ '2026-03-04 00:00:00', '2026-02-25 00:00:00', '2026-03-04 00:00:00', '2026-02-09 00:00:00', 'af_entry', 'publish' ], $GLOBALS['wpdb']->asked['total'] );
+		$this->assertSame( [ '2026-03-04 00:00:00', '2026-02-09 00:00:00', '2026-01-10 00:00:00', '2026-02-09 00:00:00', 'af_entry', 'publish' ], $GLOBALS['wpdb']->asked['total'] );
 	}
 
 	public function test_every_one_of_the_last_thirty_days_has_a_bar_even_with_no_entries(): void {
 		$this->runAdvancedForms();
 
 		$data = new Submissions()->data();
-		$days = $data['chart']->values;
+		$days = $data['graph']->chart->values;
 
 		$this->assertCount( 30, $days );
 		$this->assertSame( [ '2026-02-09', '2026-03-10' ], [ array_key_first( $days ), array_key_last( $days ) ] );
 		$this->assertSame( [ 2, 0, 5 ], [ $days['2026-03-08'], $days['2026-03-09'], $days['2026-03-10'] ] );
-		$this->assertSame( [ '2026-03-04', '2026-03-10' ], [ array_key_first( $data['spark']->values ), array_key_last( $data['spark']->values ) ] );
 	}
 
 	public function test_the_newest_entries_are_named_by_the_senders_address_or_their_form(): void {
@@ -115,7 +118,7 @@ class OverviewSubmissionsTest extends OverviewTestCase {
 
 	public function test_a_site_that_has_never_kept_an_entry_has_no_empty_panel(): void {
 		$this->runAdvancedForms();
-		$this->totals = [ 'total' => '0', 'week' => '0', 'week_before' => '0', 'month' => '0' ];
+		$this->totals = [ 'total' => '0', 'week' => '0', 'month' => '0', 'month_before' => '0' ];
 
 		$this->assertSame( [], new Submissions()->data() );
 	}
@@ -127,7 +130,7 @@ class OverviewSubmissionsTest extends OverviewTestCase {
 		$asked = $GLOBALS['wpdb']->asked;
 		new Submissions()->data();
 
-		$this->assertSame( [ 'tomorrow_overview_submissions' => 600 ], $this->kept );
+		$this->assertSame( [ 'tomorrow_overview_entries' => 600 ], $this->kept );
 		$this->assertSame( 1, $GLOBALS['wpdb']->queries['total'] );
 		$this->assertSame( $asked, $GLOBALS['wpdb']->asked );
 	}
