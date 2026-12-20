@@ -1,0 +1,126 @@
+#!/bin/zsh
+# Read-only security facts about the plugin for the weekly audit: one `ok|warn|fail  <check>: <summary>` line per check, details indented.
+set -uo pipefail
+source "${0:A:h}/lib.zsh"
+
+readonly repo="${0:A:h:h:h:h:h}"
+readonly channels="https://github.com/tomorrow-nz/tomorrow-wordpress/releases/download/channels"
+readonly core="https://api.wordpress.org/core/version-check/1.7/"
+
+readonly advisories='
+  (.advisories | if type == "object" then [.[][]] else [] end)[] |
+  "\(.packageName)  \(.severity // "unknown")  \(.cve // .advisoryId)  affects \(.affectedVersions)  \(.title)  \(.link)"
+'
+readonly abandoned='
+  (.abandoned | if type == "object" then to_entries else [] end)[] | "\(.key)  abandoned  \(.value // "no replacement")"
+'
+readonly updates='
+  (.installed // .locked // [])[] | select(."latest-status" != "up-to-date") |
+  "\(if ."latest-status" == "semver-safe-update" then "update" else "major " end)  \(.name)  \(.version) -> \(.latest)"
+'
+
+check_packages() {
+  local name=$1 dir=$2 level=$3 json found dropped
+
+  json=$(composer audit --locked --format=json --no-interaction -d "$repo/$dir" 2>/dev/null)
+
+  if ! jq -e 'type == "object"' <<< "$json" >/dev/null 2>&1; then
+    line warn "$name" "composer audit could not run"
+    return
+  fi
+
+  found=$(jq -r "$advisories" <<< "$json")
+  dropped=$(jq -r "$abandoned" <<< "$json")
+
+  if [[ -z "$found$dropped" ]]; then
+    line ok "$name" "no advisories, $(jq '.packages + ."packages-dev" | length' "$repo/$dir/composer.lock") packages"
+    return
+  fi
+
+  [[ -n "$found" ]] || level=warn
+  line "$level" "$name" "$(grep -c . <<< "$found") advisories, $(grep -c . <<< "$dropped") abandoned"
+  grep . <<< "$found"$'\n'"$dropped" | indent
+}
+
+check_updates() {
+  local json waiting
+
+  json=$(composer outdated --direct --locked --format=json --no-interaction -d "$repo/lib" 2>/dev/null)
+
+  if ! jq -e 'type == "object"' <<< "$json" >/dev/null 2>&1; then
+    line warn updates "composer outdated could not run"
+    return
+  fi
+
+  waiting=$(jq -r "$updates" <<< "$json")
+
+  if [[ -z "$waiting" ]]; then
+    line ok updates "every shipped package is current"
+    return
+  fi
+
+  line ok updates "$(grep -c . <<< "$waiting") shipped packages have a newer version"
+  indent <<< "$waiting"
+}
+
+check_wordpress() {
+  local latest tested
+
+  latest=$(curl -fsS -m 15 "$core" | jq -r '.offers[0].current // empty')
+  tested=$(sed -n 's/^ \* Tested up to: //p' "$repo/tomorrow-wordpress.php")
+
+  if [[ -z "$latest" ]]; then
+    line warn wordpress "api.wordpress.org did not answer"
+    return
+  fi
+
+  if [[ "${latest%.*}" != "$tested" && "$latest" != "$tested" ]]; then
+    line warn wordpress "WordPress $latest is out, the plugin is tested up to $tested"
+    return
+  fi
+
+  line ok wordpress "newest is $latest, the plugin is tested up to $tested"
+}
+
+channel_version() {
+  curl -fsSL -m 15 "$channels/$1.json" | jq -r '.release | fromjson | .version' 2>/dev/null
+}
+
+check_channels() {
+  local tagged early stable
+
+  tagged=$(git -C "$repo" tag --list 'v*' --sort=-v:refname | head -1)
+  tagged=${tagged#v}
+  early=$(channel_version early)
+  stable=$(channel_version stable)
+
+  if [[ -z "$early" || -z "$stable" ]]; then
+    line warn channels "a channel manifest could not be read"
+    return
+  fi
+
+  if [[ "$stable" != "$tagged" ]]; then
+    line warn channels "newest tag $tagged, Early on $early, Stable on $stable"
+    sed -n "/^## $tagged /,/^## $stable /p" "$repo/CHANGELOG.md" | grep -E '^(## |- Fixed)' | grep -v "^## $stable " | cut -c1-200 | indent
+    return
+  fi
+
+  line ok channels "Early and Stable are both on $tagged"
+}
+
+check_watchlist() {
+  if [[ ! -s "$state/watchlist" ]]; then
+    line warn watchlist "$state/watchlist is missing, only the plugin itself is audited"
+    return
+  fi
+
+  line ok watchlist "$(grep -c . "$state/watchlist") plugins the studio's sites run"
+  indent < "$state/watchlist"
+}
+
+check_packages "shipped packages" lib fail
+check_packages "build tools" . warn
+check_updates
+check_wordpress
+check_channels
+check_watchlist

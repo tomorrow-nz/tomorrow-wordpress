@@ -1,0 +1,36 @@
+#!/bin/zsh
+# Emails the audit report through Resend. For run.sh only: the agent has no way to send anything.
+set -euo pipefail
+source "${0:A:h}/lib.zsh"
+
+readonly shape='(.date | type == "string") and all(.needs_you, .checked; type == "array")'
+readonly subject='
+  (.date | strptime("%Y-%m-%d") | strftime("%a %-d %b")) as $day |
+  (.needs_you | length) as $count |
+  "WordPress audit, \($day): " + (if $count == 0 then "nothing for you" elif $count == 1 then "1 thing for you" else "\($count) things for you" end)
+'
+readonly body='
+  def items: map("<li><strong>\(.title | @html)</strong>" + ((.detail // []) | map("<br>\(. | @html)") | join("")) +
+    (if .command then "<br><code>\(.command | @html)</code>" else "" end) + "</li>") | join("");
+  "<h2>Needs you</h2>" + (if (.needs_you | length) == 0 then "<p>Nothing.</p>" else "<ul>\(.needs_you | items)</ul>" end) +
+  "<h2>Checked</h2><ul>" + (.checked | map("<li>\(.summary | @html)</li>") | join("")) + "</ul>"
+'
+file="${1:-}"
+
+[[ -f "$file" ]] || refuse "usage: send-report <report.json>"
+jq -e "$shape" "$file" >/dev/null 2>&1 || refuse "$file is not an audit report"
+
+if [[ -n "${AUDIT_DRY_RUN:-}" ]]; then
+  jq -r "($subject), ($body)" "$file"
+  exit 0
+fi
+
+[[ -r "$secrets" ]] || refuse "$secrets is missing"
+source "$secrets"
+
+payload=$(jq --arg from "$AUDIT_FROM" --arg to "$AUDIT_TO" "{from: \$from, to: [\$to], subject: ($subject), html: ($body)}" "$file")
+
+curl -fsS -m 30 -X POST https://api.resend.com/emails -H 'Content-Type: application/json' -d "$payload" -K - >/dev/null <<CONFIG
+header = "Authorization: Bearer $RESEND_API_KEY"
+CONFIG
+jq -r '.subject' <<< "$payload"
