@@ -12,6 +12,12 @@
         <mj-style>
             @font-face {
                 font-family: 'Saans';
+                src: url('https://cactus.tmrw.nz/assets/saans-light-CQDHqHPK.woff2') format('woff2');
+                font-weight: 300;
+                font-display: swap;
+            }
+            @font-face {
+                font-family: 'Saans';
                 src: url('https://cactus.tmrw.nz/assets/saans-regular-vwtfJXYG.woff2') format('woff2');
                 font-weight: 400;
                 font-display: swap;
@@ -55,7 +61,7 @@
                     Security audit &nbsp;&middot;&nbsp; %%DAY%%
                 </mj-text>
 
-                <mj-text css-class="text" font-size="24px" line-height="32px" font-weight="500" letter-spacing="-0.025em" padding="4px 0 12px">
+                <mj-text css-class="text" font-size="34px" line-height="42px" font-weight="300" letter-spacing="-0.03em" padding="6px 0 14px">
                     %%HEADING%%
                 </mj-text>
 
@@ -69,7 +75,7 @@
                     </table>
                 </mj-text>
 
-                <mj-text css-class="text" font-size="14px" line-height="20px" font-weight="500" letter-spacing="-0.01em" padding="20px 0 8px">
+                <mj-text css-class="text" font-size="20px" line-height="28px" font-weight="300" letter-spacing="-0.02em" padding="24px 0 10px">
                     Patched this week
                 </mj-text>
 
@@ -79,7 +85,7 @@
                     </table>
                 </mj-text>
 
-                <mj-text css-class="text" font-size="14px" line-height="20px" font-weight="500" letter-spacing="-0.01em" padding="28px 0 8px">
+                <mj-text css-class="text" font-size="20px" line-height="28px" font-weight="300" letter-spacing="-0.02em" padding="32px 0 10px">
                     Checked and fine
                 </mj-text>
 

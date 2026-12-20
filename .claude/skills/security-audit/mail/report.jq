@@ -81,7 +81,7 @@ def links:
 def card($today):
   "<tr><td class=\"card\" bgcolor=\"#ffffff\" style=\"\(font) background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px; padding: 20px;\">" +
   (.severity | badge) + links +
-  "<div class=\"text\" style=\"font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; color: #09090b; padding: 12px 0 4px;\">\(icon(logo; 24))\(.title | @html)</div>" +
+  "<div class=\"text\" style=\"font-size: 21px; line-height: 28px; font-weight: 300; letter-spacing: -0.02em; color: #09090b; padding: 14px 0 6px;\">\(icon(logo; 24))\(.title | @html)</div>" +
   ((.detail // []) | map("<div class=\"soft\" style=\"font-size: 14px; line-height: 22px; color: #52525b;\">\(@html)</div>") | join("")) +
   facts($today) + command +
   "</td></tr><tr><td style=\"height: 12px; line-height: 12px; font-size: 0;\">&nbsp;</td></tr>";
