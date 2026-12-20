@@ -41,7 +41,7 @@ class PageTest extends TestCase {
 		$placed = array_map( fn ( $feature ): string => $feature->page->name, Features::all() );
 
 		$this->assertSame(
-			[ 'Security' => 9, 'General' => 6, 'Writing' => 5, 'Reading' => 2, 'Media' => 2, 'Email' => 2 ],
+			[ 'Security' => 10, 'General' => 6, 'Writing' => 5, 'Reading' => 2, 'Media' => 2, 'Email' => 2 ],
 			array_count_values( $placed ),
 		);
 	}

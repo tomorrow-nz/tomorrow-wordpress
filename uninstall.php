@@ -5,6 +5,7 @@ use Tomorrow\WordPress\Autoloader;
 use Tomorrow\WordPress\Features;
 use Tomorrow\WordPress\Features\SiteOverview;
 use Tomorrow\WordPress\Field;
+use Tomorrow\WordPress\Monitor\Throttle;
 use Tomorrow\WordPress\Overview\Cache;
 use Tomorrow\WordPress\Packages\Packagist;
 use Tomorrow\WordPress\Updates\Channel;
@@ -26,6 +27,7 @@ foreach ( Features::all() as $feature ) {
 
 delete_option( ActivityLog::OPTION );
 delete_option( Channel::OPTION );
+delete_option( Throttle::OPTION );
 delete_site_option( Updater::ENABLED_OPTION );
 delete_site_transient( Updater::CACHE_KEY );
 delete_site_transient( Packagist::CACHE_KEY );

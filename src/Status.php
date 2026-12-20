@@ -2,6 +2,7 @@
 
 namespace Tomorrow\WordPress;
 
+use Tomorrow\WordPress\Monitor\Reporter;
 use Tomorrow\WordPress\Packages\Packages;
 use Tomorrow\WordPress\Updates\Channel;
 use Tomorrow\WordPress\Updates\Updater;
@@ -29,6 +30,7 @@ final class Status {
 			'packages_from_plugin' => Library::isLoaded(),
 			'packages'             => array_column( Packages::installed(), 'version', 'name' ),
 			'cron_overdue_minutes' => self::cronOverdue(),
+			'fatal_reports'        => Reporter::state()->value,
 			'environment'          => self::environment(),
 		];
 	}

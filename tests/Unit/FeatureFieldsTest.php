@@ -31,7 +31,7 @@ class FeatureFieldsTest extends TestCase {
 	public function test_features_share_a_row_with_their_group_on_the_screen_they_belong_to(): void {
 		new FeatureFields()->register();
 
-		$this->assertSame( [ 'tomorrow-security: Security', 'tomorrow-security: Signing in', 'general: Admin area', 'general: Test sites', 'general: Forms', 'writing: Content', 'writing: Post lists', 'reading: Content', 'reading: Test sites', 'media: Uploads', 'tomorrow-email: Email' ], $this->rows );
+		$this->assertSame( [ 'tomorrow-security: Security', 'tomorrow-security: Signing in', 'tomorrow-security: Monitoring', 'general: Admin area', 'general: Test sites', 'general: Forms', 'writing: Content', 'writing: Post lists', 'reading: Content', 'reading: Test sites', 'media: Uploads', 'tomorrow-email: Email' ], $this->rows );
 		$this->assertSame( 'reading', $this->settings['tomorrow_wordpress_disable_comments'] );
 		$this->assertSame( 'tomorrow-security', $this->settings['tomorrow_wordpress_move_login_value'] );
 		$this->assertSame( 'writing', $this->settings['tomorrow_wordpress_order_posts_types'] );

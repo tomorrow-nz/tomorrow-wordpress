@@ -25,6 +25,7 @@ use Tomorrow\WordPress\Features\LimitRevisions;
 use Tomorrow\WordPress\Features\MoveLogin;
 use Tomorrow\WordPress\Features\OrderPosts;
 use Tomorrow\WordPress\Features\RemoveEmoji;
+use Tomorrow\WordPress\Features\ReportFatalErrors;
 use Tomorrow\WordPress\Features\RunForms;
 use Tomorrow\WordPress\Features\SecurityHeaders;
 use Tomorrow\WordPress\Features\SendWithSmtp2go;
@@ -50,6 +51,7 @@ final class Features {
 		LimitLoginAttempts::class,
 		MoveLogin::class,
 		DisableApplicationPasswords::class,
+		ReportFatalErrors::class,
 		BrandLogin::class,
 		TidyDashboard::class,
 		SiteOverview::class,

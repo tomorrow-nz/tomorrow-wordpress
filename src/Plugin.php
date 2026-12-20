@@ -8,6 +8,8 @@ use Tomorrow\WordPress\Admin\SettingsPage;
 use Tomorrow\WordPress\Admin\SupportForm;
 use Tomorrow\WordPress\Admin\TestEmail;
 use Tomorrow\WordPress\Cli\Command;
+use Tomorrow\WordPress\Cli\MonitorCommand;
+use Tomorrow\WordPress\Monitor\Reporter;
 use Tomorrow\WordPress\Updates\Updater;
 use WP_CLI;
 
@@ -24,6 +26,8 @@ final class Plugin {
 	const BASENAME = self::SLUG . '/' . self::SLUG . '.php';
 
 	public static function init(): void {
+		Reporter::watch();
+
 		array_map( Hook::register( ... ), [
 			new Library(),
 			new FormsLibrary(),
@@ -42,6 +46,7 @@ final class Plugin {
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			WP_CLI::add_command( 'tomorrow', Command::class );
+			WP_CLI::add_command( 'tomorrow monitor', MonitorCommand::class );
 		}
 	}
 

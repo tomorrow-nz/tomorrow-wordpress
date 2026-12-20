@@ -19,6 +19,7 @@ PHP 8.4 and WordPress 6.8.
 | Limit password guessing | `limit-login-attempts` | Security | Off |
 | Move the login address | `move-login` | Security | Off, or on where WPS Hide Login was active |
 | Send security headers | `security-headers` | Security | Off |
+| Report fatal errors to Tomorrow | `report-fatal-errors` | Security | On. Does nothing until the site's `.env` has `TOMORROW_MONITOR_WEBHOOK` |
 | Label test sites in the admin bar | `environment-badge` | General | On |
 | Show the site's own logo on the login screen | `brand-login` | General | Off |
 | Tidy the dashboard | `tidy-dashboard` | General | Off |
@@ -59,6 +60,7 @@ A theme must always work without this plugin, so keep the `class_exists()` check
 wp tomorrow status                          # this site's state, as JSON
 wp tomorrow feature disable-comments off    # switch a feature on or off
 wp tomorrow channel early                   # choose which releases it receives
+wp tomorrow monitor test                    # post a test message to the monitoring channel
 ```
 
 ## Updates
@@ -80,7 +82,7 @@ To stop a bad release spreading, promote the previous version to Early, then to 
 
 ## Adding a feature
 
-Add a class to `src/Features/`, describe it with `#[Feature]`, mark its methods with `#[Hook]`, and list it in `Features::CLASSES`. Its checkbox then appears on the screen named by `page`, in a row shared by everything in the same `group`. New features default to off, so an update never changes how a site behaves. Keep `description` to one line of 90 characters or fewer, which a test enforces, and put anything longer in `help`: it shows in a tooltip beside the label. Give the attribute `replaces: [ 'folder/file.php' ]` and the feature switches itself on where any of those plugins is active, then deactivates them. A feature that needs the old plugin's settings implements `TakesOver`: `adopt()` copies them across, because deleting a plugin usually deletes its settings, and returns false to leave the plugin running where the feature cannot do its job. For settings of its own give it `fields: [ new Field( 'name', 'Label', FieldType::Text ) ]`, drawn under the checkbox while it is ticked, and read each with `Features::find( 'key' )->setting( 'name' )`. `FieldType::Slug` is an address on the site: it is drawn after the site's URL and saved without slashes, spaces or capitals. `FieldType::Secret` is saved sealed with the site's own keys (open it with `Secret::open()`) and `FieldType::PostTypes` is a tick list of the site's post types. A field's `placeholder` can use `{domain}` for the site's own domain.
+Add a class to `src/Features/`, describe it with `#[Feature]`, mark its methods with `#[Hook]`, and list it in `Features::CLASSES`. Its checkbox then appears on the screen named by `page`, in a row shared by everything in the same `group`. New features default to off, so an update never changes how a site behaves, unless they do nothing until a site is set up for them. Keep `description` to one line of 90 characters or fewer, which a test enforces, and put anything longer in `help`: it shows in a tooltip beside the label. Give the attribute `replaces: [ 'folder/file.php' ]` and the feature switches itself on where any of those plugins is active, then deactivates them. A feature that needs the old plugin's settings implements `TakesOver`: `adopt()` copies them across, because deleting a plugin usually deletes its settings, and returns false to leave the plugin running where the feature cannot do its job. For settings of its own give it `fields: [ new Field( 'name', 'Label', FieldType::Text ) ]`, drawn under the checkbox while it is ticked, and read each with `Features::find( 'key' )->setting( 'name' )`. `FieldType::Slug` is an address on the site: it is drawn after the site's URL and saved without slashes, spaces or capitals. `FieldType::Secret` is saved sealed with the site's own keys (open it with `Secret::open()`) and `FieldType::PostTypes` is a tick list of the site's post types. A field's `placeholder` can use `{domain}` for the site's own domain.
 
 ```php
 #[Feature(
@@ -107,6 +109,22 @@ composer test
 ## Email
 
 With **Send email through SMTP2GO** on, `wp_mail()` hands every email to SMTP2GO's API. The API key is saved sealed with the keys in `wp-config.php`, so a copy of the database on another machine cannot use it and sends the way WordPress normally does. Define `SMTP2GO_API_KEY` in `wp-config.php` or `.env` to give a copy its own key; it wins over the saved one. SMTP2GO refuses email from a sender it has not verified, so once a key is saved Settings > Email has a **Sender verification** section: whether the From address is a verified sender, and whether its domain and that domain's DKIM and return path records are verified in the account. It asks SMTP2GO at most every five minutes, and the API key needs permission for the `domain/view` and `single_sender_emails/view` endpoints; with a key that may only send it says SMTP2GO would not tell it. Settings > Email has a **Send a test email** button, and an email that fails is noted in the activity log under Settings > Tomorrow® > Debugging with SMTP2GO's reason.
+
+## Fatal error reports
+
+With **Report fatal errors to Tomorrow** on, a request on the live site that ends in a PHP fatal error or an uncaught exception posts a message to the studio's monitoring channel in Slack. The channel's incoming webhook is never saved in the database or in this repository. Each site is given it as `TOMORROW_MONITOR_WEBHOOK` in the `.env` file one level above the WordPress root, the file the bootstrap reads; the plugin reads that one line itself, so the theme does not have to load the file, and a constant of the same name in `wp-config.php` works too. Without it nothing is sent, and Settings › Security says the site is waiting for the key.
+
+```
+TOMORROW_MONITOR_WEBHOOK=https://hooks.slack.com/services/…
+```
+
+Only a site `Environment` calls production reports. The reporter is a shutdown function registered as the plugin loads, so it runs after WordPress has shown its own error screen and sent its recovery email, and sees errors in the theme and in plugins loaded after this one. It misses an error in a must-use plugin or a plugin loaded earlier that fails as its file is read, and one on a site whose `php-error.php` drop-in ends the request. Runs from WP-CLI and errors while an update is being installed are left out; WP-Cron's are reported and labelled.
+
+The message carries the site's name and address, the PHP error type, the error message cut to 500 characters, the file and line from the WordPress root, the plugin or theme the file is in, the request's method and path with parameter names but no values, whether it was the front end, admin, REST API, AJAX or cron, the PHP, WordPress and plugin versions, and the time in the site's timezone. It never carries an IP address, a user, cookies, posted fields, query values or the stack trace, and `Monitor\Scrubber` takes email addresses and anything that looks like a key, token or password out of the error message.
+
+One error, known by its type, file, line and message with numbers, ids and quoted values evened out, is reported once an hour. A site sends at most ten different errors an hour, then one notice saying further errors are muted and until when. The page is handed to the visitor before Slack is contacted where PHP runs as FastCGI, and a report Slack does not accept is noted in the activity log at most once an hour.
+
+`wp tomorrow monitor test` posts a labelled test message the same way and says why when it does not; `--force` sends it from a local or staging copy. `wp tomorrow status` gives the state as `fatal_reports`: `ready`, `off`, `no-key` or `not-live`.
 
 ## Forms
 

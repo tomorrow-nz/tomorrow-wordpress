@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 (2026-12-21)
+
+- Added: Report fatal errors to Tomorrow, a switch on Settings › Security that is on for every site. When a page on the live site ends in a PHP fatal error, the site posts the error, its file and line, the plugin or theme it is in and the page that was asked for to the studio's monitoring channel
+- Added: Nothing personal is in a report: no visitor's address, name, email, cookies, form answers or the values in a page address, and email addresses, keys, tokens and passwords are taken out of the error message
+- Added: A site reports only once it has `TOMORROW_MONITOR_WEBHOOK` in the `.env` file above its folder. Until then nothing is sent and Settings › Security says it is waiting for the key. Local and staging copies never report
+- Added: The same error is reported once an hour, and a site sends at most ten different errors an hour before one notice that the rest are muted
+- Added: `wp tomorrow monitor test` posts a test message to the channel, and `wp tomorrow status` says whether the site is reporting
+
 ## 0.7.0 (2026-12-21)
 
 - Changed: The site overview is on for every site, where it was a switch to turn on. Untick Show a site overview on the dashboard on Settings › General to go back to WordPress's own dashboard
