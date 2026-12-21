@@ -145,6 +145,25 @@ Step 6 only after the reload: until then PHP-FPM still runs the old `functions.p
 - **Lifting maintenance mode blind.** Do steps 4 and 5 behind `wp maintenance-mode activate`, as in the Timber 1 swap below, with any `composer install` inside the window. Before deactivating, check the pages render: maintenance mode answers 503, so anything else in the body's place (a 500, "critical error") means stop and roll back (`git reset --hard <previous commit>`, reload) while visitors still see the maintenance page.
 - **Another plugin's app inside the Vue root.** A plugin that draws its own form or widget with JavaScript inside the element Vue mounts on loses it when Vue 3 rebuilds that markup. Status codes do not show this. Find such pages in the audit and look at each in a browser after the swap.
 
+**A theme that keeps its own `vendor/`** (`bin/migrate-theme` printed "Theme keeps: …") cannot take step 4 as written. `vendor/` is not in git, so after the pull the server's copy still holds the packages the plugin now provides, and a theme that had `anthonybudd/wp_mail` answers 500 on every page ("Cannot redeclare class WP_Mail") until `vendor/` is pruned and PHP-FPM reloaded. Seen on NZRDA's staging copy, Dec 2026. Do the pull, the prune and the reload as one step behind a maintenance file:
+
+```sh
+# Before: build the pruned vendor beside the site, not in it
+stage=$(mktemp -d -p ~)
+git -C wp-content/themes/<theme> fetch -q origin
+for file in composer.json composer.lock; do git -C wp-content/themes/<theme> show "origin/<branch>:$file" > "$stage/$file"; done
+composer install --no-dev --no-interaction --working-dir="$stage"
+
+# The cut-over: run as one command, about 2 seconds of 503
+printf '<?php $upgrading = %s;' "$(date +%s)" > .maintenance
+git -C wp-content/themes/<theme> pull --ff-only
+mv wp-content/themes/<theme>/vendor ~/backups/<site>-theme-vendor-$(date +%F) && mv "$stage/vendor" wp-content/themes/<theme>/vendor
+# reload PHP-FPM, then:
+rm .maintenance
+```
+
+Skip step 6 for these themes: the theme's `vendor/` is already only what it keeps.
+
 Finish and verify staging before starting production. Production follows Stable without any command.
 
 **Timber 1 swap.** Step 4 changes: the pulled theme is Timber 2 code, and `timber-library` must stop providing Timber 1 at the same moment. Twig files take effect as soon as they are pulled, PHP only after the reload, so do it behind maintenance mode, in one paste from your machine. Deactivate any plugin the theme stopped needing in the same window (an `acf-to-rest-api` the theme replaced with ACF's own REST output, say):
