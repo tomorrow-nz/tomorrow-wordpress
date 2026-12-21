@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.3 (2026-12-21)
+
+- Changed: Bundled packages updated
+
 ## 0.8.2 (2026-12-21)
 
 - Changed: Internal maintenance
