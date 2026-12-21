@@ -2,7 +2,7 @@
 
 ## 0.8.1 (2026-12-21)
 
-- Changed: A release signed by the studio's weekly security audit is accepted, so an update to a bundled package can reach sites the week it is found
+- Changed: Maintenance to how updates are delivered
 
 ## 0.8.0 (2026-12-21)
 
