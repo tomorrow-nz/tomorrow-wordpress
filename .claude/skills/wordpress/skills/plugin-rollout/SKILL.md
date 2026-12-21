@@ -127,7 +127,8 @@ Take `version` and the expected `sha256` from `https://github.com/tomorrow-nz/to
 git -C wp-content/themes/<theme> pull --ff-only
 
 # 5. As a user who can sudo (on Laravel Forge, forge). Reload the PHP version this site's pool runs on
-grep -l '<site user>' /etc/php/*/fpm/pool.d/*.conf
+f=/etc/nginx/sites-available/<domain>; d=$(grep -o 'forge-conf/[0-9]*' $f | head -1)
+grep -rhso 'php[0-9.]*-fpm' $f ${d:+/etc/nginx/$d} | sort -u
 sudo -n service php<that version>-fpm reload
 
 # 6. Once section 5 passes: the old vendor is dead weight, and the plugin's Packages tab lists it as the theme's
@@ -139,7 +140,7 @@ Step 6 only after the reload: until then PHP-FPM still runs the old `functions.p
 
 **What has taken a live site down, and how to avoid each** (Dec 2026):
 
-- **Reloading the wrong PHP.** A server runs several PHP-FPM versions and `php -v` on the command line names only one of them. Reloading 8.4 for a site on 8.5 left every page on 500 until the right service was reloaded. Read the version from the site's pool file, as in step 5, every time.
+- **Reloading the wrong PHP.** A server runs several PHP-FPM versions and `php -v` on the command line names only one of them. Reloading 8.4 for a site on 8.5 left every page on 500 until the right service was reloaded. Read the version from the site's nginx config, as in step 5, every time: a site user can have pool files for several versions, and only nginx says which one serves the site.
 - **A theme that keeps `vendor/`.** `vendor/` is not in git, so after the pull the server still has the old one with its own Timber, Twig and `WP_Mail`, and every page fails on "Cannot redeclare class". Run `composer install --no-dev --no-interaction` in the theme straight after the pull, before the reload.
 - **Lifting maintenance mode blind.** Do steps 4 and 5 behind `wp maintenance-mode activate`, as in the Timber 1 swap below, with any `composer install` inside the window. Before deactivating, check the pages render: maintenance mode answers 503, so anything else in the body's place (a 500, "critical error") means stop and roll back (`git reset --hard <previous commit>`, reload) while visitors still see the maintenance page.
 - **Another plugin's app inside the Vue root.** A plugin that draws its own form or widget with JavaScript inside the element Vue mounts on loses it when Vue 3 rebuilds that markup. Status codes do not show this. Find such pages in the audit and look at each in a browser after the swap.
@@ -153,7 +154,7 @@ ssh <site user>@<server> 'set -e; cd <WordPress root>; T=wp-content/themes/<them
   wp maintenance-mode activate
   git -C $T pull --ff-only
   wp plugin deactivate timber-library --skip-themes' \
-&& ssh <forge alias> 'sudo -n service php<version from the pool file>-fpm reload' \
+&& ssh <forge alias> 'sudo -n service php<version from step 5>-fpm reload' \
 && ssh <site user>@<server> 'cd <WordPress root> && wp maintenance-mode deactivate'
 ```
 
