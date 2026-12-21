@@ -126,10 +126,10 @@ class UpdaterTest extends TestCase {
 		$this->assertFalse( $this->offer() );
 	}
 
-	public function test_the_shipped_keys_are_two_different_public_keys(): void {
+	public function test_the_shipped_keys_are_three_different_public_keys(): void {
 		$keys = array_map( base64_decode( ... ), Keys::PUBLIC );
 
-		$this->assertCount( 2, array_unique( $keys ) );
+		$this->assertCount( 3, array_unique( $keys ) );
 		$this->assertSame( [ SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES ], array_unique( array_map( strlen( ... ), $keys ) ) );
 	}
 
