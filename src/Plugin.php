@@ -31,6 +31,7 @@ final class Plugin {
 		array_map( Hook::register( ... ), [
 			new Library(),
 			new FormsLibrary(),
+			new AdvancedFormsMailchimp(),
 			new Features(),
 			new ActivityLog(),
 			new FeatureFields(),
