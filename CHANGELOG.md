@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.2 (2026-12-21)
+
+- Changed: Internal maintenance
+
 ## 0.8.1 (2026-12-21)
 
 - Changed: Maintenance to how updates are delivered
