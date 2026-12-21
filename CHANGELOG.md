@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1 (2026-12-21)
+
+- Changed: A release signed by the studio's weekly security audit is accepted, so an update to a bundled package can reach sites the week it is found
+
 ## 0.8.0 (2026-12-21)
 
 - Added: Report fatal errors to Tomorrow, a switch on Settings › Security that is on for every site. When a page on the live site ends in a PHP fatal error, the site posts the error, its file and line, the plugin or theme it is in and the page that was asked for to the studio's monitoring channel
