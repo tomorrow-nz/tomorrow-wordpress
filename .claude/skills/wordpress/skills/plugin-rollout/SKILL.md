@@ -88,7 +88,7 @@ Also confirm which branch each server's theme checkout tracks (staging and produ
    ```
 
    It copies `composer.json`, `composer.lock`, `vendor/` and `functions.php` to `~/.tmrw/backups/<theme>-composer-<stamp>`, removes the packages the plugin provides (deleting `composer.json`, `composer.lock` and `vendor/` when nothing else is left), and swaps the `vendor/autoload.php` line in `functions.php` for a check that answers 503 when the plugin is missing. A theme with no `composer.json` (Timber 1 by plugin) gets that check by hand: see the `wordpress:timber-migration` skill.
-4. Check the local site: home, an inner page of each template, a missing page, a form, the admin. Confirm where the classes come from:
+4. Check the local site: home, an inner page of each template, a missing page, a form, the admin. If the search template prints the visitor's search term inside the Vue root, give that element `v-pre` (as its own commit): Vue compiles whatever sits in its delimiters, so a search for `${7*7}` runs as code. Confirm where the classes come from:
 
    ```sh
    wp eval 'echo ( new ReflectionClass( "Timber\\Timber" ) )->getFileName(), PHP_EOL;'
@@ -126,8 +126,9 @@ Take `version` and the expected `sha256` from `https://github.com/tomorrow-nz/to
 # 4. Push the theme commit to the branch this server tracks, then on the server
 git -C wp-content/themes/<theme> pull --ff-only
 
-# 5. As a user who can sudo (on Laravel Forge, forge). This reloads every site's pool on the server
-sudo -n service php8.4-fpm reload
+# 5. As a user who can sudo (on Laravel Forge, forge). Reload the PHP version this site's pool runs on
+grep -l '<site user>' /etc/php/*/fpm/pool.d/*.conf
+sudo -n service php<that version>-fpm reload
 
 # 6. Once section 5 passes: the old vendor is dead weight, and the plugin's Packages tab lists it as the theme's
 tar -czf ~/backups/<site>-theme-vendor-$(date +%F).tar.gz -C wp-content/themes/<theme> vendor
@@ -135,6 +136,13 @@ rm -rf wp-content/themes/<theme>/vendor
 ```
 
 Step 6 only after the reload: until then PHP-FPM still runs the old `functions.php`, which requires `vendor/autoload.php`. Before removing it, confirm nothing loads from it (`wp eval` over `get_included_files()` for `/themes/<theme>/vendor/` should count 0), and skip it when `bin/migrate-theme` kept `vendor/` for packages the plugin lacks. Check the site again after.
+
+**What has taken a live site down, and how to avoid each** (Dec 2026):
+
+- **Reloading the wrong PHP.** A server runs several PHP-FPM versions and `php -v` on the command line names only one of them. Reloading 8.4 for a site on 8.5 left every page on 500 until the right service was reloaded. Read the version from the site's pool file, as in step 5, every time.
+- **A theme that keeps `vendor/`.** `vendor/` is not in git, so after the pull the server still has the old one with its own Timber, Twig and `WP_Mail`, and every page fails on "Cannot redeclare class". Run `composer install --no-dev --no-interaction` in the theme straight after the pull, before the reload.
+- **Lifting maintenance mode blind.** Do steps 4 and 5 behind `wp maintenance-mode activate`, as in the Timber 1 swap below, with any `composer install` inside the window. Before deactivating, check the pages render: maintenance mode answers 503, so anything else in the body's place (a 500, "critical error") means stop and roll back (`git reset --hard <previous commit>`, reload) while visitors still see the maintenance page.
+- **Another plugin's app inside the Vue root.** A plugin that draws its own form or widget with JavaScript inside the element Vue mounts on loses it when Vue 3 rebuilds that markup. Status codes do not show this. Find such pages in the audit and look at each in a browser after the swap.
 
 Finish and verify staging before starting production. Production follows Stable without any command.
 
@@ -145,7 +153,7 @@ ssh <site user>@<server> 'set -e; cd <WordPress root>; T=wp-content/themes/<them
   wp maintenance-mode activate
   git -C $T pull --ff-only
   wp plugin deactivate timber-library --skip-themes' \
-&& ssh <forge alias> 'sudo -n service php8.4-fpm reload' \
+&& ssh <forge alias> 'sudo -n service php<version from the pool file>-fpm reload' \
 && ssh <site user>@<server> 'cd <WordPress root> && wp maintenance-mode deactivate'
 ```
 
@@ -183,6 +191,7 @@ Not covered by those checks, so say so or do them: the admin screens, a real for
 
   Before `move-login`, check nothing already lives at the new address (a page, a redirect). After it, `/wp-login.php` answers with the theme's 404 and `/wp-admin/` sends signed-out visitors to the 404, so tell everyone who logs in. Compare the content of the home page's links before and after, as in section 5.
 - **Email through SMTP2GO is never switched on by hand.** It is for a site that was already sending with the `smtp2go` plugin: there it takes over by itself at activation, keeps that plugin's key and sender, and deactivates it. Confirm that happened (`wp tomorrow status`, and `wp plugin is-active smtp2go` should fail) and send a test email from Settings › Email. On any other site leave it off, above all on a server that already relays its mail (`postconf -h relayhost` prints a host): that site's email already goes out through the relay, and the switch would only add a second route to keep a key for. Never copy an API key or other secret from one site or machine to another.
+- **Error reports.** On production, add `TOMORROW_MONITOR_WEBHOOK=<the studio's monitor webhook>` to the `.env` one level above the WordPress root (create it mode 600, owned by the site user, if there is none). `wp tomorrow status` should then show `"fatal_reports": "ready"`. Without the key a fatal error on the site reaches nobody.
 - **Updates.** A promote to Stable now reaches this site unattended. Before promoting a release, think about what it takes over on every site that has the plugin.
 - **Later.** Once the person is happy: delete the deactivated plugins the features replaced, and the vendor archive in `~/backups`.
 
