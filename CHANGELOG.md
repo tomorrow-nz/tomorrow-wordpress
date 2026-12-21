@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.4 (2026-12-22)
+
+- Fixed: A page showing an Advanced Forms Pro form that subscribes to Mailchimp waited on Mailchimp every time it loaded, which added most of a second. Advanced Forms asked for the account's audiences on every request; it now asks only in wp-admin
+
 ## 0.8.3 (2026-12-21)
 
 - Changed: Bundled packages updated
