@@ -220,12 +220,14 @@ Not covered by those checks, so say so or do them: the admin screens, a real for
 
 **Differences that are expected**, so a comparison showing only these has passed:
 
-- After activation: the RSD link and the comments feed links leave every page's head, and the generator tag and comment links leave the feed.
+- After activation: the RSD link, the comments feed links and the emoji script and styles leave every page's head, and the generator tag and comment links leave the feed.
 - After the cut-over: `/wp-json/` lists the users route, which answers 401 signed out. Advanced Forms textarea fields gain `v-pre="1"`. A form missing from search pages (a footer newsletter form, say) comes back: the old bootstrap's search altered every query on a search page, the form lookup included.
 
 **Differences that come from the test, not the site:**
 
 - A WP-CLI render ignores the query string, so a search URL renders the home page. Check search over HTTP after the cut-over.
+- On a WPML site a WP-CLI render loses the language in `home_url()`. Render with plain `php` through `wp-blog-header.php` instead.
+- The SEO Framework prints its timings in a comment: `SNAPSHOT_STRIP='s/\| [0-9.]+ms meta \| [0-9.]+ms boot//g'`.
 - Cloudflare rewrites email addresses in live responses only (`/cdn-cgi/l/email-protection`, `__cf_email__`).
 - Requests to a local copy can start WordPress's own updates, which answer 503 for a minute. Wait and take the snapshot again.
 - A release promoted to Stable mid-rollout updates the plugin by itself: one 503 and a new version in `wp tomorrow status`. Snapshot again after it.
@@ -249,7 +251,9 @@ Not covered by those checks, so say so or do them: the admin screens, a real for
 - **Error reports.** On every production site, whether or not Oh Dear monitors it (Oh Dear only requests the home page and the pages its crawler reaches, so it misses a 500 a visitor hits on a form, a search or the admin), add `TOMORROW_MONITOR_WEBHOOK=<the studio's monitor webhook>` to the `.env` one level above the WordPress root (create it mode 600, owned by the site user, if there is none). `wp tomorrow status` should then show `"fatal_reports": "ready"`. Without the key, a fatal error a visitor hits reaches nobody. Every site shares the one webhook, and this is the one secret that is copied between sites: take the line from a site on the same server that has it, as root, so the value is never printed or moved off the server:
 
   ```sh
-  grep '^TOMORROW_MONITOR_WEBHOOK=' /home/<other user>/<other domain>/.env | sudo -u <site user> tee -a /home/<site user>/<domain>/.env > /dev/null
+  env=/home/<site user>/<domain>/.env
+  [ -z "$(tail -c1 "$env")" ] || echo | sudo -u <site user> tee -a "$env" > /dev/null
+  grep '^TOMORROW_MONITOR_WEBHOOK=' /home/<other user>/<other domain>/.env | sudo -u <site user> tee -a "$env" > /dev/null
   ```
 
   Three sites were rolled out without it on 22 Dec 2026 because this step sat below the fold.
