@@ -76,6 +76,16 @@ git -C wp-content/themes/<theme> status -sb && git -C wp-content/themes/<theme> 
 
 Also confirm which branch each server's theme checkout tracks (staging and production often differ), and that the remote has no commits the servers lack: a pull deploys those too.
 
+**Take the baseline before touching anything.** List every published URL (posts of every public type, term archives, post type archives), add a missing page, `/wp-json/`, a search, the sitemap and the feed, and snapshot the list twice with `snapshot.sh`, next to this file:
+
+```sh
+.claude/skills/wordpress/skills/plugin-rollout/snapshot.sh take urls.txt before-1
+.claude/skills/wordpress/skills/plugin-rollout/snapshot.sh take urls.txt before-2
+.claude/skills/wordpress/skills/plugin-rollout/snapshot.sh compare before-1 before-2
+```
+
+Two runs show what the site does by itself, so it is not blamed on the rollout later: pages that answer 200 with an empty body (a PHP template rendering a Twig file that is not in the theme; the script lists them), pages that already answer 500 (a search template and four category archives did, on two sites, Dec 2026), cards in random order (reported as "same lines, different order"), and values that change on every load (a clock in a JSON attribute: strip it with `SNAPSHOT_STRIP='s/…//g'`). Snapshot again after the plugin is active, and again after the cut-over.
+
 ## 3. Prepare the theme locally
 
 1. Put the plugin on the local site. Install the release zip (`wp plugin install <zip url> --activate`, URL in section 4). Only when also developing the plugin, symlink the checkout instead (`ln -s <plugin checkout> wp-content/plugins/tomorrow-wordpress`), then `wp plugin auto-updates disable tomorrow-wordpress` and never update it from wp-admin: that would overwrite the working copy.
@@ -96,6 +106,10 @@ Also confirm which branch each server's theme checkout tracks (staging and produ
 
    It should print a path under `plugins/tomorrow-wordpress/lib/`.
 5. Commit as `chore: Load packages from the Tomorrow plugin`. Do not pull it on a server yet.
+
+**No local copy of the site.** Clone the theme anywhere, run `bin/migrate-theme` on the clone and commit there. Its testing is then the copy render on production in section 4, with `composer install --no-dev` run in the copy when the theme keeps packages. Run that render before pushing the commit, from `git archive` of the clone piped over SSH into the folder outside the web root: a render that fails then leaves the branch clean, and a repository whose push deploys by itself never ships an untested theme. Say in the report that forms and the admin were not exercised.
+
+**Complete form submissions happen on the local copy only**, with `wp tomorrow feature hold-local-email on` first. A staging copy sends its notifications for real: one emailed the client's staff (Dec 2026). On production, look at the form in a browser (fields show, Vue mounted, console clean) and stop there. For a payment or donation form, prove what can be proved without paying: the gateway's SDK class loads from the theme's `vendor/`, a read-only API call answers, and the confirmation email template renders the same under the plugin's `WP_Mail` as under the old one. The hand-off to the gateway is the person's to test.
 
 ## 4. Roll out: staging first, then production
 
@@ -127,7 +141,7 @@ Take `version` and the expected `sha256` from `https://github.com/tomorrow-nz/to
 git -C wp-content/themes/<theme> pull --ff-only
 
 # 5. As a user who can sudo (on Laravel Forge, forge). Reload the PHP version this site's pool runs on
-f=/etc/nginx/sites-available/<domain>; d=$(grep -o 'forge-conf/[0-9]*' $f | head -1)
+f=/etc/nginx/sites-available/<domain>; d=$(grep -oE 'forge-conf/[^/;*[:space:]]+' $f | head -1)
 grep -rhso 'php[0-9.]*-fpm' $f ${d:+/etc/nginx/$d} | sort -u
 sudo -n service php<that version>-fpm reload
 
@@ -145,7 +159,7 @@ Step 6 only after the reload: until then PHP-FPM still runs the old `functions.p
 - **Lifting maintenance mode blind.** Do steps 4 and 5 behind `wp maintenance-mode activate`, as in the Timber 1 swap below, with any `composer install` inside the window. Before deactivating, check the pages render: maintenance mode answers 503, so anything else in the body's place (a 500, "critical error") means stop and roll back (`git reset --hard <previous commit>`, reload) while visitors still see the maintenance page.
 - **Another plugin's app inside the Vue root.** A plugin that draws its own form or widget with JavaScript inside the element Vue mounts on loses it when Vue 3 rebuilds that markup. Status codes do not show this. Find such pages in the audit and look at each in a browser after the swap.
 
-**A theme that keeps its own `vendor/`** (`bin/migrate-theme` printed "Theme keeps: …") cannot take step 4 as written. `vendor/` is not in git, so after the pull the server's copy still holds the packages the plugin now provides, and a theme that had `anthonybudd/wp_mail` answers 500 on every page ("Cannot redeclare class WP_Mail") until `vendor/` is pruned and PHP-FPM reloaded. Seen on NZRDA's staging copy, Dec 2026. Do the pull, the prune and the reload as one step behind a maintenance file:
+**A theme that keeps its own `vendor/`** (`bin/migrate-theme` printed "Theme keeps: …") cannot take step 4 as written. `vendor/` is not in git, so after the pull the server's copy still holds the packages the plugin now provides, and a theme that had `anthonybudd/wp_mail` answers 500 on every page ("Cannot redeclare class WP_Mail") until `vendor/` is pruned and PHP-FPM reloaded. Seen on a staging copy, Dec 2026. Do the pull, the prune and the reload as one step behind a maintenance file:
 
 ```sh
 # Before: build the pruned vendor beside the site, not in it
@@ -163,6 +177,14 @@ rm .maintenance
 ```
 
 Skip step 6 for these themes: the theme's `vendor/` is already only what it keeps.
+
+**`cutover.sh`, next to this file, does steps 4 to 6 as that one step**, for a theme that keeps `vendor/` and for one that does not. It reads the PHP-FPM version from the site's nginx config, refuses when the plugin is not active or the pull would touch an uncommitted file, and leaves the old `vendor/` in the site user's home to delete once section 5 passes. Run it as root on the server, `--dry-run` first, with a loop polling the home page from your machine so the 503s are counted:
+
+```sh
+ssh root@<server> 'bash -s -- --dry-run <site user> <WordPress root> <theme folder> [<vendor folder kept, e.g. stripe>]' < .claude/skills/wordpress/skills/plugin-rollout/cutover.sh
+```
+
+The same steps took about 2.3 seconds of 503 on each of ten sites (Dec 2026). One request in 160 got no answer at the reload.
 
 Finish and verify staging before starting production. Production follows Stable without any command.
 
@@ -194,7 +216,20 @@ wp eval 'foreach ( array_slice( (array) get_option( "tomorrow_wordpress_log", []
 
 From outside: the home page returns 200, a missing page returns the theme's 404, `/wp-json/` returns 200, and every link on the home page returns 200. Compare each page's content with a snapshot taken before, not only its status and size: a list that changes order keeps its size. Hash the HTML after stripping what changes on every load (random element IDs, nonces). WP-CLI reads new files straight away and PHP-FPM does not, so trust the rendered pages over the CLI.
 
-Not covered by those checks, so say so or do them: the admin screens, a real form submission, and the PHP error log (an isolated site user cannot read it; a sudo user can).
+Not covered by those checks, so say so or do them: the admin screens, a real form submission, and the PHP error log (an isolated site user cannot read it; a sudo user can). On Forge the nginx error log is `/var/log/nginx/<site id>-error.log`: find it with `grep -l <domain> /var/log/nginx/*-error.log`.
+
+**Differences that are expected**, so a comparison showing only these has passed:
+
+- After activation: the RSD link and the comments feed links leave every page's head, and the generator tag and comment links leave the feed.
+- After the cut-over: `/wp-json/` lists the users route, which answers 401 signed out. Advanced Forms textarea fields gain `v-pre="1"`. A form missing from search pages (a footer newsletter form, say) comes back: the old bootstrap's search altered every query on a search page, the form lookup included.
+
+**Differences that come from the test, not the site:**
+
+- A WP-CLI render ignores the query string, so a search URL renders the home page. Check search over HTTP after the cut-over.
+- Cloudflare rewrites email addresses in live responses only (`/cdn-cgi/l/email-protection`, `__cf_email__`).
+- Requests to a local copy can start WordPress's own updates, which answer 503 for a minute. Wait and take the snapshot again.
+- A release promoted to Stable mid-rollout updates the plugin by itself: one 503 and a new version in `wp tomorrow status`. Snapshot again after it.
+- Another site's PHP-FPM reload on the same server can give one 502 or an empty answer. Fetch that page again.
 
 ## 6. After
 
@@ -211,9 +246,18 @@ Not covered by those checks, so say so or do them: the admin screens, a real for
 
   Before `move-login`, check nothing already lives at the new address (a page, a redirect). After it, `/wp-login.php` answers with the theme's 404 and `/wp-admin/` sends signed-out visitors to the 404, so tell everyone who logs in. Compare the content of the home page's links before and after, as in section 5.
 - **Email through SMTP2GO is never switched on by hand.** It is for a site that was already sending with the `smtp2go` plugin: there it takes over by itself at activation, keeps that plugin's key and sender, and deactivates it. Confirm that happened (`wp tomorrow status`, and `wp plugin is-active smtp2go` should fail) and send a test email from Settings › Email. On any other site leave it off, above all on a server that already relays its mail (`postconf -h relayhost` prints a host): that site's email already goes out through the relay, and the switch would only add a second route to keep a key for. Never copy an API key or other secret from one site or machine to another.
-- **Error reports.** On every production site, whether or not Oh Dear monitors it (Oh Dear only requests the home page and the pages its crawler reaches, so it misses a 500 a visitor hits on a form, a search or the admin), add `TOMORROW_MONITOR_WEBHOOK=<the studio's monitor webhook>` to the `.env` one level above the WordPress root (create it mode 600, owned by the site user, if there is none). `wp tomorrow status` should then show `"fatal_reports": "ready"`. Without the key, a fatal error a visitor hits reaches nobody.
+- **Error reports.** On every production site, whether or not Oh Dear monitors it (Oh Dear only requests the home page and the pages its crawler reaches, so it misses a 500 a visitor hits on a form, a search or the admin), add `TOMORROW_MONITOR_WEBHOOK=<the studio's monitor webhook>` to the `.env` one level above the WordPress root (create it mode 600, owned by the site user, if there is none). `wp tomorrow status` should then show `"fatal_reports": "ready"`. Without the key, a fatal error a visitor hits reaches nobody. Every site shares the one webhook, and this is the one secret that is copied between sites: take the line from a site on the same server that has it, as root, so the value is never printed or moved off the server:
+
+  ```sh
+  grep '^TOMORROW_MONITOR_WEBHOOK=' /home/<other user>/<other domain>/.env | sudo -u <site user> tee -a /home/<site user>/<domain>/.env > /dev/null
+  ```
+
+  Three sites were rolled out without it on 22 Dec 2026 because this step sat below the fold.
+
+  Add it last, after the final snapshot. From then on every fatal error a request hits posts to the monitoring channel, a snapshot's requests included: re-running a snapshot over a search page that already answered 500 put an alert in the channel (Dec 2026). So an error the baseline found is no longer silent. Before adding the key, either fix it in the theme as its own commit (a template that includes a file that is not there was the cause both times) or give the person the template and line and leave that URL out of later snapshots. The same error is reported at most once an hour.
 - **Updates.** A promote to Stable now reaches this site unattended. Before promoting a release, think about what it takes over on every site that has the plugin.
-- **Later.** Once the person is happy: delete the deactivated plugins the features replaced, and the vendor archive in `~/backups`.
+- **Backups.** Once section 5 passes, delete the database export and the old `vendor/` from the server: the servers are already backed up nightly to Backblaze, and copies left in the site user's home are clutter (decided 22 Dec 2026).
+- **Later.** Once the person is happy: delete the deactivated plugins the features replaced.
 
 ## 7. Before switching on Tomorrow Forms
 
