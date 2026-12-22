@@ -224,13 +224,14 @@ Not covered by those checks, so say so or do them: the admin screens, a real for
 **Differences that are expected**, so a comparison showing only these has passed:
 
 - After activation: the RSD link, the comments feed links and the emoji script and styles leave every page's head, and the generator tag and comment links leave the feed.
-- After the cut-over: `/wp-json/` lists the users route, which answers 401 signed out. Advanced Forms textarea fields gain `v-pre="1"`. A form missing from search pages (a footer newsletter form, say) comes back: the old bootstrap's search altered every query on a search page, the form lookup included.
+- After the cut-over: `/wp-json/` lists the users route, which answers 401 signed out. Advanced Forms textarea fields gain `v-pre="1"`. A form missing from search pages (a footer newsletter form, say) comes back: the old bootstrap's search altered every query on a search page, the form lookup included. A theme that was on Timber 2.0 to 2.2 gains a `menu-item-<id>` class on its menu links.
+- A page that answered 500 before and 200 after is not proven by the 200: open it in a browser, since a template that never rendered can still be blanked by Vue.
 
 **Differences that come from the test, not the site:**
 
 - A WP-CLI render ignores the query string, so a search URL renders the home page. Pass the query yourself (`wp( [ 's' => 'term' ] )`) or check search over HTTP after the cut-over.
 - A WP-CLI render includes the template inside a function, so a template that reads `$post` without declaring it global warns and renders differently from the live page. Declare WordPress's globals before the include, render the live theme and the copy the same way, and compare those two with each other, not the copy with the HTTP response. On a production server run each render under `nice`, one stream per theme: 633 pages took 35 minutes on two cores.
-- WooCommerce prints a random `quantity_<id>` on every load, and a theme may order related products by `RAND()`: strip both. Its order notes are comments, and the disable-comments feature leaves them alone.
+- WooCommerce prints a random `quantity_<id>` on every load, and a theme may order related products by `RAND()`: strip both. To compare blocks in random order in a WP-CLI render, pin them in the `--require` file: `WP_CLI::add_wp_hook( 'posts_orderby', fn ( $orderby ) => preg_replace( '/RAND\(\s*\d*\s*\)/i', 'ID', $orderby ) );`. Its order notes are comments, and the disable-comments feature leaves them alone.
 - On a WPML site a WP-CLI render loses the language in `home_url()`. Render with plain `php` through `wp-blog-header.php` instead.
 - The SEO Framework prints its timings in a comment: `SNAPSHOT_STRIP='s/\| [0-9.]+ms meta \| [0-9.]+ms boot//g'`.
 - Cloudflare rewrites email addresses in live responses only (`/cdn-cgi/l/email-protection`, `__cf_email__`).
