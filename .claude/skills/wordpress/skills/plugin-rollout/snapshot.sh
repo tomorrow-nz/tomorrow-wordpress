@@ -14,7 +14,7 @@ take() {
     name=$(printf '%s' "$url" | sed -E 's#^https?://[^/]+##; s#[^A-Za-z0-9]+#_#g'); name=${name:-_root}
     code=$(curl -s -m 60 -o "$folder/$name.raw" -w '%{http_code}' "$url")
     case "$code" in 000|502|503|504) sleep 3; code=$(curl -s -m 60 -o "$folder/$name.raw" -w '%{http_code}' "$url") ;; esac
-    [ -s "$folder/$name.raw" ] || empty+=("$url")
+    [ "$code" != "200" ] || [ -s "$folder/$name.raw" ] || empty+=("$url")
 
     sed -E \
       -e 's/(nonce|_wpnonce|gform_ajax|state_[0-9]+|gform_unique_id)(["'"'"' :=]+(value=)?["'"'"']?)[A-Za-z0-9+\/=_-]+/\1\2X/g' \

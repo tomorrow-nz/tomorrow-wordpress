@@ -74,7 +74,9 @@ git -C wp-content/themes/<theme> status -sb && git -C wp-content/themes/<theme> 
 
 **On by default at activation:** `disable-xmlrpc`, `hide-users`, `disable-file-editor`, `hide-version`, `remove-emoji`, `disable-comments`, `clean-svg-uploads`, `environment-badge`, `hide-test-sites`. If the site uses comments, save the switch off before installing: `wp option add tomorrow_wordpress_disable_comments 0`.
 
-Also confirm which branch each server's theme checkout tracks (staging and production often differ), and that the remote has no commits the servers lack: a pull deploys those too.
+Also confirm which branch each server's theme checkout tracks (staging and production often differ), and that the remote has no commits the servers lack: a pull deploys those too. Just before the push, `git log origin/<branch>..HEAD` must list the migration commit and nothing else: a staging copy on a feature branch holds someone's unreleased work, and none of it may ride along. A checkout that says it is ahead of its remote may hold only old merge commits: `git diff origin/<branch> HEAD --stat` says whether any code differs.
+
+A package in `composer.json` is not proof the theme uses it: grep the theme for its classes before planning a kept `vendor/` or a payment check (three themes required Stripe and never called it, Dec 2026). Check Redirection before naming pages to test: a donation page may already redirect to another site.
 
 **Take the baseline before touching anything.** List every published URL (posts of every public type, term archives, post type archives), add a missing page, `/wp-json/`, a search, the sitemap and the feed, and snapshot the list twice with `snapshot.sh`, next to this file:
 
@@ -109,7 +111,7 @@ Two runs show what the site does by itself, so it is not blamed on the rollout l
 
 **No local copy of the site.** Clone the theme anywhere, run `bin/migrate-theme` on the clone and commit there. Its testing is then the copy render on production in section 4, with `composer install --no-dev` run in the copy when the theme keeps packages. Run that render before pushing the commit, from `git archive` of the clone piped over SSH into the folder outside the web root: a render that fails then leaves the branch clean, and a repository whose push deploys by itself never ships an untested theme. Say in the report that forms and the admin were not exercised.
 
-**Complete form submissions happen on the local copy only**, with `wp tomorrow feature hold-local-email on` first. A staging copy sends its notifications for real: one emailed the client's staff (Dec 2026). On production, look at the form in a browser (fields show, Vue mounted, console clean) and stop there. For a payment or donation form, prove what can be proved without paying: the gateway's SDK class loads from the theme's `vendor/`, a read-only API call answers, and the confirmation email template renders the same under the plugin's `WP_Mail` as under the old one. The hand-off to the gateway is the person's to test.
+**Complete form submissions happen on the local copy only**, with `wp tomorrow feature hold-local-email on` first. Bring the local copy's ACF and forms plugins to production's versions first (an older Advanced Forms under a newer ACF answers "Invalid form submission"). reCAPTCHA refuses a `.test` domain without an error on the page: switch it off on that one local form for the test and put it back. A staging copy sends its notifications for real: one emailed the client's staff (Dec 2026). On production, look at the form in a browser (fields show, Vue mounted, console clean) and stop there. For a payment or donation form, prove what can be proved without paying: the gateway's SDK class loads from the theme's `vendor/`, a read-only API call answers, and the confirmation email template renders the same under the plugin's `WP_Mail` as under the old one. The hand-off to the gateway is the person's to test.
 
 ## 4. Roll out: staging first, then production
 
@@ -184,7 +186,7 @@ Skip step 6 for these themes: the theme's `vendor/` is already only what it keep
 ssh root@<server> 'bash -s -- --dry-run <site user> <WordPress root> <theme folder> [<vendor folder kept, e.g. stripe>]' < .claude/skills/wordpress/skills/plugin-rollout/cutover.sh
 ```
 
-The same steps took about 2.3 seconds of 503 on each of ten sites (Dec 2026). One request in 160 got no answer at the reload.
+The same steps took about 2.3 seconds of 503 on each of seventeen sites (Dec 2026). One request in 160 got no answer at the reload.
 
 Finish and verify staging before starting production. Production follows Stable without any command.
 
@@ -205,6 +207,7 @@ Run on a production site with no staging copy (Dec 2026): the window lasted unde
 - **Commit `dist/`.** The server has no Node. Without `dist/manifest.json` in the commit, the new render logs "Manifest file does not exist" and the page has no assets.
 - **acf-json edited in wp-admin.** ACF on production writes field group edits into the theme's `acf-json/`, which leaves the checkout dirty and makes `--ff-only` refuse. Copy those files into a commit before the migration. Just before the swap, compare their hashes with that commit (`git hash-object` against `git ls-tree`). Clear them inside the window (`git checkout -- acf-json && git clean -f -- acf-json`), not before, because ACF reads the JSON on every request. That commit is also the rollback target: `git reset --hard <it>` puts back exactly what production served.
 - **Takeovers.** `simple-custom-post-order` with no `scporder_options` saved was ordering nothing, so the order-posts feature took over with no types ticked and no list changed.
+- **A Timber 1 theme that also keeps `vendor/`.** `cutover.sh` does not deactivate `timber-library`, so it cannot do this swap yet. The window needs both: the staged `vendor/` moved in and `timber-library` deactivated, before the reload. Done once by hand in 4.3 seconds (Dec 2026).
 
 ## 5. Verify
 
@@ -225,7 +228,9 @@ Not covered by those checks, so say so or do them: the admin screens, a real for
 
 **Differences that come from the test, not the site:**
 
-- A WP-CLI render ignores the query string, so a search URL renders the home page. Check search over HTTP after the cut-over.
+- A WP-CLI render ignores the query string, so a search URL renders the home page. Pass the query yourself (`wp( [ 's' => 'term' ] )`) or check search over HTTP after the cut-over.
+- A WP-CLI render includes the template inside a function, so a template that reads `$post` without declaring it global warns and renders differently from the live page. Declare WordPress's globals before the include, render the live theme and the copy the same way, and compare those two with each other, not the copy with the HTTP response. On a production server run each render under `nice`, one stream per theme: 633 pages took 35 minutes on two cores.
+- WooCommerce prints a random `quantity_<id>` on every load, and a theme may order related products by `RAND()`: strip both. Its order notes are comments, and the disable-comments feature leaves them alone.
 - On a WPML site a WP-CLI render loses the language in `home_url()`. Render with plain `php` through `wp-blog-header.php` instead.
 - The SEO Framework prints its timings in a comment: `SNAPSHOT_STRIP='s/\| [0-9.]+ms meta \| [0-9.]+ms boot//g'`.
 - Cloudflare rewrites email addresses in live responses only (`/cdn-cgi/l/email-protection`, `__cf_email__`).
@@ -255,6 +260,8 @@ Not covered by those checks, so say so or do them: the admin screens, a real for
   [ -z "$(tail -c1 "$env")" ] || echo | sudo -u <site user> tee -a "$env" > /dev/null
   grep '^TOMORROW_MONITOR_WEBHOOK=' /home/<other user>/<other domain>/.env | sudo -u <site user> tee -a "$env" > /dev/null
   ```
+
+  A server where no site has the key yet: with the person's approval, pipe the line from a server that has it, still without printing it (`ssh root@<has it> "grep '^TOMORROW_MONITOR_WEBHOOK=' <its .env>" | ssh root@<server> 'sudo -u <site user> tee -a <env> > /dev/null'`). No `.env` at all: `install -m 600 -o <site user> -g <site user> /dev/null "$env"` first. Afterwards compare a hash of the value with the source's and count the lines.
 
   Three sites were rolled out without it on 22 Dec 2026 because this step sat below the fold.
 
