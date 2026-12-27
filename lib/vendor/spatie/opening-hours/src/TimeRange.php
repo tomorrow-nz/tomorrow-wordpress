@@ -76,19 +76,23 @@ readonly class TimeRange implements TimeDataContainer
         }
 
         $start = $ranges[0]->start;
-        $end = $ranges[0]->end;
+        $endRange = $ranges[0];
 
         foreach (array_slice($ranges, 1) as $range) {
             if ($range->start->isBefore($start)) {
                 $start = $range->start;
             }
 
-            if ($range->end->isAfter($end)) {
-                $end = $range->end;
+            if (
+                $range->overflowsNextDay() === $endRange->overflowsNextDay()
+                ? $range->end->isAfter($endRange->end)
+                : $range->overflowsNextDay()
+            ) {
+                $endRange = $range;
             }
         }
 
-        return new self($start, $end, $data);
+        return new self($start, $endRange->end, $data);
     }
 
     public static function fromMidnight(Time $end, $data = null): self
@@ -133,7 +137,10 @@ readonly class TimeRange implements TimeDataContainer
 
     public function overlaps(self $timeRange): bool
     {
-        return $this->containsTime($timeRange->start) || $this->containsTime($timeRange->end);
+        return $this->containsTime($timeRange->start)
+            || $timeRange->containsTime($this->start)
+            // The end of an overnight range is on the next day
+            || (! $timeRange->overflowsNextDay() && $this->containsTime($timeRange->end));
     }
 
     public function format(string $timeFormat = self::TIME_FORMAT, string $rangeFormat = '%s-%s', $timezone = null): string
