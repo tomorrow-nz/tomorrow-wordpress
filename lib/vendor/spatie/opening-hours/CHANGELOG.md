@@ -2,6 +2,22 @@
 
 All notable changes to `opening-hours` will be documented in this file
 
+## 4.2.15 - 2026-12-25
+
+- Fix `overlaps()` for overnight ranges and for ranges inside another one
+
+## 4.2.14 - 2026-12-24
+
+- Fix opening and closing searches across spring-forward daylight-saving transitions
+
+## 4.2.13 - 2026-12-23
+
+- Preserve the next-day closing time when merging overlapping or touching ranges that cross midnight
+
+## 4.2.12 - 2026-12-23
+
+- Preserve overflow, timezone, filters, data and dateTimeClass options in `createAndMergeOverlappingRanges()`
+
 ## 4.2.11 - 2026-12-17
 
 - Skip false opening and closing boundaries where ranges touch, including overnight ranges

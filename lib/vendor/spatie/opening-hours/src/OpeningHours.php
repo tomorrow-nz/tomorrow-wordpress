@@ -215,7 +215,10 @@ class OpeningHours
      */
     public static function createAndMergeOverlappingRanges(array $data, $timezone = null, $outputTimezone = null, bool $ignoreData = true): self
     {
-        return static::create(static::mergeOverlappingRanges($data, $ignoreData), $timezone, $outputTimezone);
+        $options = array_intersect_key($data, array_flip(['data', 'dateTimeClass', 'filters', 'overflow', 'timezone']));
+        $ranges = static::mergeOverlappingRanges(array_diff_key($data, $options), $ignoreData);
+
+        return static::create($ranges + $options, $timezone, $outputTimezone);
     }
 
     /**
@@ -435,7 +438,7 @@ class OpeningHours
         }
 
         return $this->getDateWithTimezone(
-            $dateTime->setTime($nextDateTime->format('G'), $nextDateTime->format('i'), 0),
+            $this->setClockTime($dateTime, $range->start()),
             $outputTimezone
         );
     }
@@ -468,7 +471,7 @@ class OpeningHours
         }
 
         return $this->getDateWithTimezone(
-            $dateTime->setTime($nextDateTime->format('G'), $nextDateTime->format('i'), 0),
+            $this->setClockTime($dateTime, $end),
             $outputTimezone
         );
     }
@@ -573,11 +576,11 @@ class OpeningHours
 
             $scheduleDate = $this->getDateWithTimezone($found, $scheduleTimezone);
 
-            if (! $this->isOpenAt($open ? $this->copyAndModify($scheduleDate, '-1 second') : $scheduleDate)) {
+            if (! $this->isOpenAt($open ? $this->oneSecondBefore($scheduleDate) : $scheduleDate)) {
                 return $this->getDateWithTimezone($found, $outputTimezone);
             }
 
-            $found = $search($scheduleDate);
+            $found = $search($backward ? $this->oneSecondBefore($scheduleDate) : $scheduleDate);
         }
     }
 
@@ -623,7 +626,7 @@ class OpeningHours
         }
 
         if ($dateTime->format(TimeDataContainer::TIME_FORMAT) === TimeDataContainer::MIDNIGHT &&
-            $this->isOpenAt($this->copyAndModify($dateTime, '-1 second'))
+            $this->isOpenAt($this->oneSecondBefore($dateTime))
         ) {
             return $this->getDateWithTimezone(
                 $this->findNextOpen($dateTime->modify('+1 second'), $searchUntil, $cap),
@@ -631,10 +634,8 @@ class OpeningHours
             );
         }
 
-        $nextDateTime = $nextOpen->toDateTime();
-
         return $this->getDateWithTimezone(
-            $dateTime->setTime($nextDateTime->format('G'), $nextDateTime->format('i'), 0),
+            $this->setClockTime($dateTime, $nextOpen),
             $outputTimezone
         );
     }
@@ -651,7 +652,7 @@ class OpeningHours
 
         if ($openRangeEnd && $openRangeEnd->hours() < 24) {
             return $this->getDateWithTimezone(
-                $openRangeEnd->date() ?? $openRangeEnd->toDateTime($dateTime),
+                $openRangeEnd->date() ?? $this->setClockTime($dateTime, $openRangeEnd),
                 $outputTimezone
             );
         }
@@ -724,10 +725,8 @@ class OpeningHours
             }
         }
 
-        $nextDateTime = $nextClose->toDateTime();
-
         return $this->getDateWithTimezone(
-            $dateTime->setTime($nextDateTime->format('G'), $nextDateTime->format('i'), 0),
+            $this->setClockTime($dateTime, $nextClose),
             $outputTimezone
         );
     }
@@ -753,7 +752,7 @@ class OpeningHours
             }
 
             $midnight = $dateTime->setTime(0, 0, 0);
-            $dateTime = $this->copyAndModify($midnight, '-1 second');
+            $dateTime = $this->oneSecondBefore($midnight);
 
             $openingHoursForDay = $this->forDate($dateTime);
 
@@ -772,10 +771,8 @@ class OpeningHours
             $previousOpen = $openingHoursForDay->previousOpen(PreciseTime::fromDateTime($dateTime));
         }
 
-        $nextDateTime = $previousOpen->toDateTime();
-
         return $this->getDateWithTimezone(
-            $dateTime->setTime($nextDateTime->format('G'), $nextDateTime->format('i'), 0),
+            $this->setClockTime($dateTime, $previousOpen),
             $outputTimezone
         );
     }
@@ -801,7 +798,7 @@ class OpeningHours
             }
 
             $midnight = $dateTime->setTime(0, 0, 0);
-            $dateTime = $this->copyAndModify($midnight, '-1 second');
+            $dateTime = $this->oneSecondBefore($midnight);
             $openingHoursForDay = $this->forDate($dateTime);
 
             if ($midnight < $searchFrom && $this->isClosedAt($midnight) && $openingHoursForDay->isOpenAtTheEndOfTheDay()) {
@@ -819,10 +816,8 @@ class OpeningHours
             $previousClose = $this->previousCloseOnDay($dateTime);
         }
 
-        $previousDateTime = $previousClose->toDateTime();
-
         return $this->getDateWithTimezone(
-            $dateTime->setTime($previousDateTime->format('G'), $previousDateTime->format('i'), 0),
+            $this->setClockTime($dateTime, $previousClose),
             $outputTimezone
         );
     }
