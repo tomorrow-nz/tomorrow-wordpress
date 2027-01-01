@@ -193,17 +193,17 @@
         },
         {
             "name": "spatie/opening-hours",
-            "version": "4.2.15",
-            "version_normalized": "4.2.15.0",
+            "version": "4.2.16",
+            "version_normalized": "4.2.16.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/opening-hours.git",
-                "reference": "34463273f598d095ee1f04b045b1ddf59e66fe24"
+                "reference": "e8591fe51d158c6596ec8730d3bb0c14b94d9c50"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/opening-hours/zipball/34463273f598d095ee1f04b045b1ddf59e66fe24",
-                "reference": "34463273f598d095ee1f04b045b1ddf59e66fe24",
+                "url": "https://api.github.com/repos/spatie/opening-hours/zipball/e8591fe51d158c6596ec8730d3bb0c14b94d9c50",
+                "reference": "e8591fe51d158c6596ec8730d3bb0c14b94d9c50",
                 "shasum": ""
             },
             "require": {
@@ -213,7 +213,8 @@
                 "kylekatarnls/multi-tester": "^2.5",
                 "phpunit/phpunit": "^11.5.43 || ^12.4.2"
             },
-            "time": "2026-12-25T15:36:01+00:00",
+            "time": "2026-12-31T15:03:36+00:00",
+            "published-time": "2026-12-31T15:06:47+00:00",
             "type": "library",
             "extra": {
                 "branch-alias": {
@@ -256,7 +257,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/opening-hours/issues",
-                "source": "https://github.com/spatie/opening-hours/tree/4.2.15"
+                "source": "https://github.com/spatie/opening-hours/tree/4.2.16"
             },
             "install-path": "../spatie/opening-hours"
         },

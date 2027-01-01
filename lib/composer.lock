@@ -49,7 +49,8 @@
                 "issues": "https://github.com/darylldoyle/svg-sanitizer/issues",
                 "source": "https://github.com/darylldoyle/svg-sanitizer/tree/1.1.1"
             },
-            "time": "2026-10-20T09:45:10+00:00"
+            "time": "2026-10-20T09:45:10+00:00",
+            "published-time": "2026-10-20T09:46:58+00:00"
         },
         {
             "name": "graham-campbell/result-type",
@@ -111,7 +112,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-24T09:06:52+00:00"
+            "time": "2026-08-24T09:06:52+00:00",
+            "published-time": "2026-08-24T09:07:57+00:00"
         },
         {
             "name": "phpoption/phpoption",
@@ -186,20 +188,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-24T00:54:40+00:00"
+            "time": "2026-08-24T00:54:40+00:00",
+            "published-time": "2026-08-24T01:09:05+00:00"
         },
         {
             "name": "spatie/opening-hours",
-            "version": "4.2.15",
+            "version": "4.2.16",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/opening-hours.git",
-                "reference": "34463273f598d095ee1f04b045b1ddf59e66fe24"
+                "reference": "e8591fe51d158c6596ec8730d3bb0c14b94d9c50"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/opening-hours/zipball/34463273f598d095ee1f04b045b1ddf59e66fe24",
-                "reference": "34463273f598d095ee1f04b045b1ddf59e66fe24",
+                "url": "https://api.github.com/repos/spatie/opening-hours/zipball/e8591fe51d158c6596ec8730d3bb0c14b94d9c50",
+                "reference": "e8591fe51d158c6596ec8730d3bb0c14b94d9c50",
                 "shasum": ""
             },
             "require": {
@@ -250,9 +253,10 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/opening-hours/issues",
-                "source": "https://github.com/spatie/opening-hours/tree/4.2.15"
+                "source": "https://github.com/spatie/opening-hours/tree/4.2.16"
             },
-            "time": "2026-12-25T15:36:01+00:00"
+            "time": "2026-12-31T15:03:36+00:00",
+            "published-time": "2026-12-31T15:06:47+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
@@ -323,7 +327,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-16T14:15:10+00:00"
+            "time": "2026-09-16T14:15:10+00:00",
+            "published-time": "2026-11-04T11:25:34+00:00"
         },
         {
             "name": "symfony/polyfill-ctype",
@@ -406,7 +411,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-04-10T16:19:22+00:00"
+            "time": "2026-04-10T16:19:22+00:00",
+            "published-time": "2026-04-26T14:44:50+00:00"
         },
         {
             "name": "symfony/polyfill-mbstring",
@@ -491,7 +497,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-05T12:29:41+00:00"
+            "time": "2026-12-05T12:29:41+00:00",
+            "published-time": "2026-12-05T15:40:28+00:00"
         },
         {
             "name": "symfony/polyfill-php80",
@@ -575,7 +582,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-25T15:50:05+00:00"
+            "time": "2026-09-25T15:50:05+00:00",
+            "published-time": "2026-09-30T10:23:35+00:00"
         },
         {
             "name": "timber/timber",
@@ -697,7 +705,8 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-12-11T15:31:51+00:00"
+            "time": "2026-12-11T15:31:51+00:00",
+            "published-time": "2026-12-11T15:46:57+00:00"
         },
         {
             "name": "twig/twig",
@@ -777,7 +786,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-21T07:59:46+00:00"
+            "time": "2026-12-21T07:59:46+00:00",
+            "published-time": "2026-12-21T08:00:16+00:00"
         },
         {
             "name": "vlucas/phpdotenv",
@@ -861,7 +871,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-23T00:53:11+00:00"
+            "time": "2026-11-23T00:53:11+00:00",
+            "published-time": "2026-11-23T00:53:39+00:00"
         }
     ],
     "packages-dev": [],
@@ -877,5 +888,5 @@
     "platform-overrides": {
         "php": "8.4.0"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

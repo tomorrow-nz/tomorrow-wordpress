@@ -38,9 +38,9 @@
             'dev_requirement' => false,
         ),
         'spatie/opening-hours' => array(
-            'pretty_version' => '4.2.15',
-            'version' => '4.2.15.0',
-            'reference' => '34463273f598d095ee1f04b045b1ddf59e66fe24',
+            'pretty_version' => '4.2.16',
+            'version' => '4.2.16.0',
+            'reference' => 'e8591fe51d158c6596ec8730d3bb0c14b94d9c50',
             'type' => 'library',
             'install_path' => __DIR__ . '/../spatie/opening-hours',
             'aliases' => array(),
