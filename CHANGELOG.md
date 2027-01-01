@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.6 (2027-01-02)
+
+- Changed: Bundled packages updated
+- Fixed: Opening hours lost the note saved with a time range when a theme asked for the range open now, and failed on a midnight closing time shown with seconds
+
 ## 0.8.5 (2026-12-28)
 
 - Changed: Bundled packages updated
